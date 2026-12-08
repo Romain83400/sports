@@ -9,8 +9,7 @@ describe('sign-up form rules', () => {
   });
 
   it('rejects bad pseudos', () => {
-    for (const pseudo of ['ab', 'a'.repeat(21), 'avec espace', '<script>', 'été'])
-      expect(checkSignup({ ...ok, pseudo })).toMatch(/Pseudo/);
+    for (const pseudo of ['ab', 'a'.repeat(21), 'avec espace', '<script>', 'été']) expect(checkSignup({ ...ok, pseudo })).toMatch(/Pseudo/);
   });
 
   it('checks e-mail and password', () => {
