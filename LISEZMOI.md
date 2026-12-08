@@ -1,12 +1,28 @@
-# SportsMasters v9.3
+# SportsMasters v9.4
 
 Jeu de collection de cartes sportives (web app installable / PWA), 1 809 cartes, 48 sports.
 
 ## Lancer
 
-- Le plus simple : double-cliquer sur `sportsmasters.html` (un seul fichier, tout est dedans). Les photos des athlètes se chargent automatiquement depuis Wikipédia / Wikimedia Commons (connexion internet nécessaire).
-- Installable sur mobile : héberger ce dossier en HTTPS (Netlify Drop, GitHub Pages, Vercel…), ouvrir l'URL sur le téléphone puis « Ajouter à l'écran d'accueil ». Le service worker (`sw.js`) le rend jouable hors ligne.
-- Dans l'aperçu Claude, les photos sont bloquées : les cartes affichent alors les silhouettes stylisées.
+Il faut [Node.js](https://nodejs.org) 20 ou plus.
+
+```bash
+npm install        # une seule fois
+npm run dev        # serveur de développement : ouvre l'adresse affichée (ajoute ?nosplash pour sauter l'accueil)
+npm test           # tests (tirages, collection, sauvegarde)
+npm run lint       # vérification du code (ESLint)
+npm run format     # mise en forme (Prettier)
+npm run check      # tout d'un coup : lint + format + tests + build
+```
+
+- Les photos des athlètes se chargent depuis Wikipédia / Wikimedia Commons (connexion internet nécessaire). Dans l'aperçu Claude, elles sont bloquées : les cartes affichent les silhouettes stylisées.
+
+## Construire et mettre en ligne
+
+- `npm run build` crée le dossier `dist/` : c'est lui qu'on héberge en HTTPS (Netlify Drop : glisser `dist/` sur https://app.netlify.com/drop ; ou GitHub Pages, Vercel…). Ouvrir l'URL sur le téléphone puis « Ajouter à l'écran d'accueil ».
+- Le service worker `sw.js` est généré au build avec la liste exacte des fichiers : le jeu marche hors ligne après la première visite, et chaque nouvelle version remplace l'ancienne automatiquement.
+- `npm run preview` sert `dist/` en local pour vérifier le build.
+- **Version un seul fichier** : `npm run build:single` crée `dist-single/index.html`, tout le jeu dans un fichier qui s'ouvre d'un double-clic (comme l'ancien `sportsmasters.html`). C'est un résultat de build : on ne le modifie jamais à la main.
 
 ## Raretés
 
@@ -19,27 +35,75 @@ Holo, Glace brisée, Réfracteur, Or (numérotée /50), Galaxie, Prisme, Autogra
 ## Photos
 
 - Recherche automatique : Wikipédia (en, puis fr), puis Commons. Mise en cache dans le navigateur.
-- Moments : `js/data-moments-photos.js` donne pour chaque moment des fichiers Commons précis et les catégories de l'événement ; le jeu y prend la photo où figure l'athlète. Les photos de presse (AFP, Getty) sont protégées : quand l'instant n'existe pas en photo libre, on prend la plus proche.
+- Moments : `src/data/moment-photos.js` donne pour chaque moment des fichiers Commons précis et les catégories de l'événement ; le jeu y prend la photo où figure l'athlète. Les photos de presse (AFP, Getty) sont protégées : quand l'instant n'existe pas en photo libre, on prend la plus proche.
 - Fiche d'une carte possédée : « Autre photo » (choix parmi les photos trouvées), « Recadrer » (glisser + zoom), « Ma photo » (image de l'appareil, gardée dans le navigateur). Réglages → « Recharger toutes les photos ».
 
-## Structure
+## Structure du code
 
-- `js/data-sports.js` : sports, catégories, pays
-- `js/data-athletes.js` + `js/data-extra.js` : athlètes (`Nom|PAYS|NOTE`), Moments supplémentaires, Rivalités, Pépites, titres Wikipédia
-- `js/data-specials.js` : Moments de légende + Icônes
-- `js/core.js` : raretés, finitions, sauvegarde, sons, effets, rendu des cartes, photos
-- `js/packs.js` : boosters, taux, garanties, ouverture, walkout
-- `js/packart.js` : visuels des boosters, un style par gamme (Classique alu brossé, Premium holo, Légendes stade de nuit, Prestige noir et or, Édition limitée aux couleurs de la saison)
-- `js/faceframe.js` : recadrage automatique des photos sur le visage (détecteur face-api chargé à la demande depuis jsDelivr)
-- `js/v9.js` : écran d'accueil et transitions entre onglets (ajoute `?nosplash` à l'adresse pour le sauter)
-- `js/ui.js`, `js/modes.js` : écrans, modes de jeu, réglages, mode test (forcer rareté et finition)
-- `css/app.css` : tout le style
+`index.html` est une simple coquille ; tout le jeu est dans `src/`, en modules ES chargés par `src/main.js`.
 
-Sauvegarde dans le navigateur (localStorage, clé `sportsmasters_v7`), export/import dans les réglages.
+```
+src/
+  main.js              point d'entrée : importe tout, dans l'ordre
+  core/                logique sans écran
+    sm.js              espace partagé SM (remplace l'ancien window.SM)
+    utils.js           utilitaires (U)
+    rarity.js          raretés et finitions
+    cards.js           construction des 1 809 cartes, éditions limitées
+    save.js            sauvegarde, migration, XP et niveaux
+    collection.js      retrait d'exemplaires
+    audio.js, fx.js    sons synthétiques, particules
+  data/                données pures : sports, athlètes (Nom|PAYS|NOTE), Moments, Icônes, Pépites, Rivalités, photos des Moments
+  ui/                  briques d'interface : ui.js (onglets, modales, toasts), rendu des cartes, visuels des boosters,
+                       inclinaison 3D, écran d'accueil, transitions, plein écran, badges
+  features/            un dossier par partie du jeu
+    packs/             boosters, taux, garanties, scène d'ouverture, walkout
+    shop/              boutique
+    collection/        collection, fiche carte, recadrage, dos des cartes, album
+    quests/            quêtes, succès, récompense du jour, écran Défis
+    play/              écran Jouer, Arène, Plus ou Moins, Qui suis-je, Roue
+    forge/             forge et marché local
+    seasons/           saisons et passe
+    league/            ligue
+    online/            Supabase : compte, sauvegarde cloud, classement, échanges, marché, duels
+    photos/            photos Wikipédia/Commons, recadrage visage, atelier photos
+    settings/          réglages, import/export, mode test
+    onboarding/        premier lancement
+  styles/              CSS découpé par zone ; index.css les importe dans l'ordre (l'ordre compte)
+public/                icônes et manifeste de l'appli (copiés tels quels)
+tests/                 tests Vitest
+supabase.sql           base de données du jeu en ligne
+```
+
+Règles pour que le code reste propre :
+
+- Une fonctionnalité = un module dans `features/`. Pas de nouveau gros fichier, pas de variable globale.
+- Les modules partagent leurs fonctions via l'objet `SM` (importé depuis `core/sm.js`) ou par `import`/`export`.
+- Certains modules enveloppent une fonction définie avant eux (ex. `card-back.js` enrichit `ui.inspect`) : l'ordre des imports dans `main.js` compte.
+- Les données de jeu restent dans `src/data/` et ne dépendent de rien.
+
+Où est passé l'ancien code (v9.3 → v9.4) :
+
+| Avant                                                 | Maintenant                                                                                                                       |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `sportsmasters.html` (430 Ko, copie de tout le reste) | supprimé ; `npm run build:single` le régénère                                                                                    |
+| `js/data-*.js`                                        | `src/data/*.js`                                                                                                                  |
+| `js/core.js`                                          | `src/core/` (utils, rarity, cards, save, audio, fx) + `src/ui/` (sport-art, card-render, tilt) + `src/features/photos/photos.js` |
+| `js/packs.js`                                         | `src/features/packs/` + `src/core/collection.js`                                                                                 |
+| `js/packart.js`, `js/v9.js`                           | `src/ui/` (packart, splash, transitions, fullscreen)                                                                             |
+| `js/ui.js`                                            | `src/ui/ui.js` + `src/features/shop/` + `src/features/collection/`                                                               |
+| `js/modes.js`                                         | `src/features/` (quests, play, forge, settings, photos/workshop, onboarding)                                                     |
+| `js/extras.js`                                        | `src/features/` (collection/card-back, collection/album, seasons, league, online, play/play-extras) + `src/ui/badges.js`         |
+| `js/faceframe.js`                                     | `src/features/photos/faceframe.js`                                                                                               |
+| `js/main.js`                                          | `src/app/init.js`                                                                                                                |
+| `css/app.css`                                         | `src/styles/01-base.css` … `11-polish.css`                                                                                       |
+| `sw.js`                                               | généré par `vite.config.js` au build                                                                                             |
+
+Sauvegarde dans le navigateur (localStorage, clé `sportsmasters_v7`, format inchangé : les collections existantes sont conservées), export/import dans les réglages. Si une sauvegarde est illisible, une copie est gardée sous `sportsmasters_v7_backup` au lieu d'être écrasée.
 
 ## Atelier photos
 
-Réglages → « Atelier photos des Moments » : pour chaque Moment, choisir la bonne photo parmi ~30 trouvées sur Commons (ou faire sa propre recherche). « Exporter mes choix » donne une liste `Titre|Fichier` à intégrer dans `js/data-moments-photos.js` (champ `f`).
+Réglages → « Atelier photos des Moments » : pour chaque Moment, choisir la bonne photo parmi ~30 trouvées sur Commons (ou faire sa propre recherche). « Exporter mes choix » donne une liste `Titre|Fichier` à intégrer dans `src/data/moment-photos.js` (champ `f`).
 
 ## Nouveautés v8
 
@@ -56,7 +120,8 @@ Réglages → « Atelier photos des Moments » : pour chaque Moment, choisir la 
 3. Menu « Authentication → Sign In / Providers → Email » : pour les tests, désactiver « Confirm email » (sinon chaque joueur doit cliquer le lien reçu avant de se connecter).
 4. Menu « Project Settings → API » : copier l'URL du projet et la clé « anon public ».
 5. Dans le jeu : Jouer → En ligne → coller l'URL et la clé → Enregistrer. Puis créer son compte.
-   Pour une vraie mise en ligne, l'URL et la clé peuvent être écrites une fois pour toutes dans le code (`js/extras.js`, objet `cfg`) pour que les joueurs n'aient rien à saisir.
+   Pour une vraie mise en ligne, l'URL et la clé peuvent être écrites une fois pour toutes dans le code (`src/features/online/client.js`, objet `cfg`) pour que les joueurs n'aient rien à saisir. N'utiliser que la clé « anon public » : jamais la clé « service_role », qui contourne toutes les règles de sécurité.
+6. **Sécurité (v9.4)** : exécuter aussi la partie « Sécurité (v9.4) » à la fin de `supabase.sql` (même sur une base existante).
 
 ## Éditions limitées (v8.1)
 
@@ -88,3 +153,12 @@ Elles ne s'obtiennent que pendant la saison : booster « Édition limitée » (5
 ## Nouveautés v9.3
 
 - Finitions (Or, Matière noire, Autographe…) : plus de numéro de série, juste le nom, rangé sur le filet au-dessus des stats. Plus rien ne recouvre la photo.
+
+## Nouveautés v9.4 (refonte du code)
+
+- Le code est découpé en 51 modules (Vite + modules ES) au lieu d'un fichier HTML de 430 Ko. Le jeu est strictement le même : un test automatique joue le même scénario sur l'ancienne et la nouvelle version et obtient les mêmes écrans et la même sauvegarde.
+- Tests automatiques (Vitest) : contenu et garanties des boosters, compteurs de pitié, taux des raretés et finitions, collection, sauvegarde.
+- ESLint + Prettier ; intégration continue GitHub (lint, tests, build) à chaque push.
+- Jeu en ligne plus sûr : les données des autres joueurs sont filtrées avant affichage, et `supabase.sql` gagne une partie « Sécurité ».
+- Accessibilité : Échap ferme les fenêtres, contour visible au clavier, onglet actif annoncé, effets réduits par défaut si le téléphone le demande.
+- Une sauvegarde illisible n'est plus écrasée : une copie est conservée.
