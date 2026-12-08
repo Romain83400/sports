@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { viteSingleFile } from 'vite-plugin-singlefile';
 import { createHash } from 'node:crypto';
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -36,9 +37,11 @@ self.addEventListener('fetch', (e) => {
   };
 }
 
-export default defineConfig({
+/* `npm run build:single` (mode "single") builds dist-single/index.html: the whole game in one
+   file that opens with a double-click, like the old sportsmasters.html. It is a build output only. */
+export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [serviceWorker()],
-  build: { target: 'es2020', sourcemap: true },
+  plugins: mode === 'single' ? [viteSingleFile()] : [serviceWorker()],
+  build: mode === 'single' ? { target: 'es2020', outDir: 'dist-single', copyPublicDir: false } : { target: 'es2020', sourcemap: true },
   test: { environment: 'jsdom' },
-});
+}));

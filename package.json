@@ -3,7 +3,7 @@
   "version": "9.4.0",
   "private": true,
   "type": "module",
-  "description": "SportsMasters — jeu de collection de cartes sportives (PWA)",
+  "description": "SportsMasters \u2014 jeu de collection de cartes sportives (PWA)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "build:single": "vite build --mode single"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -21,6 +22,7 @@
     "jsdom": "^31.0.1",
     "prettier": "^3.10.2",
     "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.2"
   }
 }
