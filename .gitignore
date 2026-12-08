@@ -6,3 +6,4 @@ coverage/
 dist-single/
 .env.local
 .env.*.local
+.cache/

@@ -1,0 +1,352 @@
+# Photos à vérifier
+
+Généré par `node scripts/find-action-photos.mjs` le 2026-12-08.
+
+- Athlètes avec une vraie photo d'action : **1279** / 1608 (80 %)
+- Seulement un portrait : **234** (15 %)
+- Rien de correct (la carte garde son dessin) : **95** (6 %)
+- Moments : 78 avec une photo d'action, 15 avec une photo de secours, 12 sans photo
+
+Pour corriger une carte : Réglages → Atelier photos (ou « 🔬 Atelier » dans la fiche de la carte), choisir la photo, « Exporter », coller la ligne dans `src/data/action-photos.js`.
+
+- [ ] `foot-paolo-maldini` Paolo Maldini (foot) — portrait
+- [ ] `foot-romario` Romário (foot) — portrait
+- [ ] `foot-roberto-baggio` Roberto Baggio (foot) — portrait
+- [ ] `foot-rivaldo` Rivaldo (foot) — rien
+- [ ] `foot-cafu` Cafu (foot) — portrait
+- [ ] `foot-eric-cantona` Éric Cantona (foot) — portrait
+- [ ] `foot-gheorghe-hagi` Gheorghe Hagi (foot) — portrait
+- [ ] `foot-marcel-desailly` Marcel Desailly (foot) — portrait
+- [ ] `foot-marcelo` Marcelo (foot) — portrait, pas de catégorie Commons
+- [ ] `foot-roger-milla` Roger Milla (foot) — portrait
+- [ ] `foot-didier-deschamps` Didier Deschamps (foot) — portrait
+- [ ] `foot-robert-pires` Robert Pirès (foot) — portrait
+- [ ] `foot-jay-jay-okocha` Jay-Jay Okocha (foot) — rien
+- [ ] `foot-khadija-shaw` Khadija Shaw (foot) — rien, pas de catégorie Commons
+- [ ] `foot-victor-osimhen` Victor Osimhen (foot) — portrait
+- [ ] `foot-nuno-mendes` Nuno Mendes (foot) — rien, pas de catégorie Commons
+- [ ] `foot-hugo-ekitike` Hugo Ekitike (foot) — portrait
+- [ ] `foot-teji-savanier` Téji Savanier (foot) — rien
+- [ ] `foot-ruud-van-nistelrooy` Ruud van Nistelrooy (foot) — portrait
+- [ ] `foot-gary-lineker` Gary Lineker (foot) — portrait
+- [ ] `foot-gabriel-batistuta` Gabriel Batistuta (foot) — portrait
+- [ ] `foot-hernan-crespo` Hernán Crespo (foot) — portrait
+- [ ] `foot-hugo-sanchez` Hugo Sánchez (foot) — portrait
+- [ ] `foot-franco-baresi` Franco Baresi (foot) — rien
+- [ ] `foot-christian-vieri` Christian Vieri (foot) — portrait
+- [ ] `foot-filippo-inzaghi` Filippo Inzaghi (foot) — portrait
+- [ ] `foot-deco` Deco (foot) — portrait
+- [ ] `foot-fernando-hierro` Fernando Hierro (foot) — portrait
+- [ ] `foot-davor-suker` Davor Šuker (foot) — portrait
+- [ ] `foot-zvonimir-boban` Zvonimir Boban (foot) — portrait
+- [ ] `foot-patrick-kluivert` Patrick Kluivert (foot) — portrait
+- [ ] `foot-abedi-pele` Abedi Pelé (foot) — rien
+- [ ] `foot-emmanuel-petit` Emmanuel Petit (foot) — portrait
+- [ ] `foot-youri-djorkaeff` Youri Djorkaeff (foot) — portrait
+- [ ] `foot-bixente-lizarazu` Bixente Lizarazu (foot) — portrait
+- [ ] `foot-laurent-blanc` Laurent Blanc (foot) — portrait
+- [ ] `foot-david-trezeguet` David Trezeguet (foot) — portrait
+- [ ] `foot-alain-giresse` Alain Giresse (foot) — portrait
+- [ ] `foot-sonny-anderson` Sonny Anderson (foot) — portrait
+- [ ] `basket-jerry-west` Jerry West (basket) — portrait
+- [ ] `basket-scottie-pippen` Scottie Pippen (basket) — portrait
+- [ ] `basket-anthony-edwards` Anthony Edwards (basket) — portrait
+- [ ] `basket-arvydas-sabonis` Arvydas Sabonis (basket) — portrait
+- [ ] `basket-drazen-petrovic` Dražen Petrović (basket) — portrait
+- [ ] `basket-lisa-leslie` Lisa Leslie (basket) — portrait
+- [ ] `basket-sheryl-swoopes` Sheryl Swoopes (basket) — portrait
+- [ ] `basket-dennis-rodman` Dennis Rodman (basket) — portrait
+- [ ] `basket-tyrese-haliburton` Tyrese Haliburton (basket) — portrait
+- [ ] `basket-antoine-rigaudeau` Antoine Rigaudeau (basket) — rien, pas de catégorie Commons
+- [ ] `basket-mathias-lessort` Mathias Lessort (basket) — portrait
+- [ ] `basket-alexandre-sarr` Alexandre Sarr (basket) — portrait
+- [ ] `basket-bilal-coulibaly` Bilal Coulibaly (basket) — portrait
+- [ ] `rugby-gareth-edwards` Gareth Edwards (rugby) — portrait
+- [ ] `rugby-serge-blanco` Serge Blanco (rugby) — portrait
+- [ ] `rugby-david-campese` David Campese (rugby) — portrait
+- [ ] `rugby-john-eales` John Eales (rugby) — rien, pas de catégorie Commons
+- [ ] `rugby-philippe-sella` Philippe Sella (rugby) — portrait
+- [ ] `rugby-portia-woodman` Portia Woodman (rugby) — portrait
+- [ ] `rugby-sean-fitzpatrick` Sean Fitzpatrick (rugby) — rien
+- [ ] `rugby-fabien-galthie` Fabien Galthié (rugby) — portrait
+- [ ] `rugby-ruby-tui` Ruby Tui (rugby) — rien
+- [ ] `hand-jackson-richardson` Jackson Richardson (hand) — portrait
+- [ ] `hand-pauletta-foppa` Pauletta Foppa (hand) — portrait
+- [ ] `volley-karch-kiraly` Karch Kiraly (volley) — rien
+- [ ] `volley-paola-egonu` Paola Egonu (volley) — portrait
+- [ ] `volley-zhu-ting` Zhu Ting (volley) — portrait, pas de catégorie Commons
+- [ ] `volley-ekaterina-gamova` Ekaterina Gamova (volley) — portrait
+- [ ] `volley-jenia-grebennikov` Jenia Grebennikov (volley) — portrait
+- [ ] `volley-gabi-guimaraes` Gabi Guimarães (volley) — rien, pas de catégorie Commons
+- [ ] `volley-yuji-nishida` Yuji Nishida (volley) — rien, pas de catégorie Commons
+- [ ] `volley-ivan-zaytsev` Ivan Zaytsev (volley) — rien, pas de catégorie Commons
+- [ ] `volley-ana-patricia` Ana Patrícia (volley) — rien
+- [ ] `hockey-gordie-howe` Gordie Howe (hockey) — portrait
+- [ ] `nfl-jerry-rice` Jerry Rice (nfl) — portrait
+- [ ] `nfl-jim-brown` Jim Brown (nfl) — portrait
+- [ ] `nfl-joe-montana` Joe Montana (nfl) — portrait
+- [ ] `nfl-barry-sanders` Barry Sanders (nfl) — portrait
+- [ ] `baseball-willie-mays` Willie Mays (baseball) — portrait
+- [ ] `baseball-hank-aaron` Hank Aaron (baseball) — portrait
+- [ ] `baseball-roberto-clemente` Roberto Clemente (baseball) — portrait
+- [ ] `baseball-cal-ripken-jr` Cal Ripken Jr. (baseball) — rien
+- [ ] `cricket-viv-richards` Viv Richards (cricket) — portrait
+- [ ] `cricket-wasim-akram` Wasim Akram (cricket) — portrait
+- [ ] `tennis-martina-navratilova` Martina Navratilova (tennis) — portrait
+- [ ] `tennis-jimmy-connors` Jimmy Connors (tennis) — portrait
+- [ ] `tennis-ivan-lendl` Ivan Lendl (tennis) — portrait
+- [ ] `tennis-billie-jean-king` Billie Jean King (tennis) — rien
+- [ ] `tennis-mats-wilander` Mats Wilander (tennis) — portrait
+- [ ] `tennis-henri-leconte` Henri Leconte (tennis) — portrait
+- [ ] `tennis-lois-boisson` Loïs Boisson (tennis) — portrait
+- [ ] `tennis-arantxa-sanchez-vicario` Arantxa Sánchez Vicario (tennis) — portrait
+- [ ] `badminton-toma-junior-popov` Toma Junior Popov (badminton) — portrait
+- [ ] `pingpong-jan-ove-waldner` Jan-Ove Waldner (pingpong) — portrait
+- [ ] `pingpong-deng-yaping` Deng Yaping (pingpong) — rien, pas de catégorie Commons
+- [ ] `pingpong-jean-philippe-gatien` Jean-Philippe Gatien (pingpong) — portrait
+- [ ] `padel-fernando-belasteguin` Fernando Belasteguín (padel) — portrait
+- [ ] `padel-agustin-tapia` Agustín Tapia (padel) — portrait
+- [ ] `padel-arturo-coello` Arturo Coello (padel) — portrait
+- [ ] `padel-juan-lebron` Juan Lebrón (padel) — portrait
+- [ ] `padel-ariana-sanchez` Ariana Sánchez (padel) — rien, pas de catégorie Commons
+- [ ] `padel-paula-josemaria` Paula Josemaría (padel) — portrait
+- [ ] `padel-federico-chingotto` Federico Chingotto (padel) — portrait
+- [ ] `padel-gemma-triay` Gemma Triay (padel) — rien, pas de catégorie Commons
+- [ ] `padel-bea-gonzalez` Bea González (padel) — rien, pas de catégorie Commons
+- [ ] `padel-delfina-brea` Delfina Brea (padel) — rien, pas de catégorie Commons
+- [ ] `padel-benjamin-tison` Benjamin Tison (padel) — rien, pas de catégorie Commons
+- [ ] `squash-jahangir-khan` Jahangir Khan (squash) — portrait
+- [ ] `squash-jansher-khan` Jansher Khan (squash) — portrait, pas de catégorie Commons
+- [ ] `squash-mohamed-el-shorbagy` Mohamed El Shorbagy (squash) — portrait
+- [ ] `squash-thierry-lincou` Thierry Lincou (squash) — rien, pas de catégorie Commons
+- [ ] `squash-diego-elias` Diego Elías (squash) — portrait
+- [ ] `boxe-roberto-duran` Roberto Durán (boxe) — portrait
+- [ ] `boxe-naoya-inoue` Naoya Inoue (boxe) — rien, pas de catégorie Commons
+- [ ] `boxe-terence-crawford` Terence Crawford (boxe) — rien
+- [ ] `boxe-vasyl-lomachenko` Vasyl Lomachenko (boxe) — portrait
+- [ ] `boxe-dmitry-bivol` Dmitry Bivol (boxe) — rien
+- [ ] `boxe-artur-beterbiev` Artur Beterbiev (boxe) — portrait
+- [ ] `boxe-brahim-asloum` Brahim Asloum (boxe) — portrait
+- [ ] `boxe-jean-marc-mormeck` Jean-Marc Mormeck (boxe) — portrait
+- [ ] `boxe-estelle-mossely` Estelle Mossely (boxe) — portrait
+- [ ] `boxe-fabrice-benichou` Fabrice Bénichou (boxe) — rien
+- [ ] `boxe-tony-yoka` Tony Yoka (boxe) — portrait
+- [ ] `mma-khabib-nurmagomedov` Khabib Nurmagomedov (mma) — portrait
+- [ ] `mma-jon-jones` Jon Jones (mma) — portrait
+- [ ] `mma-georges-st-pierre` Georges St-Pierre (mma) — portrait
+- [ ] `mma-amanda-nunes` Amanda Nunes (mma) — rien
+- [ ] `mma-islam-makhachev` Islam Makhachev (mma) — portrait
+- [ ] `mma-ilia-topuria` Ilia Topuria (mma) — portrait
+- [ ] `mma-demetrious-johnson` Demetrious Johnson (mma) — portrait
+- [ ] `mma-daniel-cormier` Daniel Cormier (mma) — portrait
+- [ ] `mma-alexander-volkanovski` Alexander Volkanovski (mma) — portrait
+- [ ] `mma-alex-pereira` Alex Pereira (mma) — rien
+- [ ] `mma-francis-ngannou` Francis Ngannou (mma) — portrait
+- [ ] `mma-zhang-weili` Zhang Weili (mma) — rien
+- [ ] `mma-merab-dvalishvili` Merab Dvalishvili (mma) — portrait
+- [ ] `mma-israel-adesanya` Israel Adesanya (mma) — portrait
+- [ ] `mma-charles-oliveira` Charles Oliveira (mma) — portrait
+- [ ] `mma-tom-aspinall` Tom Aspinall (mma) — rien, pas de catégorie Commons
+- [ ] `mma-cedric-doumbe` Cédric Doumbé (mma) — portrait
+- [ ] `judo-tadahiro-nomura` Tadahiro Nomura (judo) — rien
+- [ ] `judo-yasuhiro-yamashita` Yasuhiro Yamashita (judo) — portrait
+- [ ] `judo-ryoko-tani` Ryoko Tani (judo) — portrait
+- [ ] `judo-shohei-ono` Shohei Ono (judo) — portrait
+- [ ] `judo-david-douillet` David Douillet (judo) — portrait
+- [ ] `judo-angelo-parisi` Angelo Parisi (judo) — rien, pas de catégorie Commons
+- [ ] `judo-ilias-iliadis` Ilias Iliadis (judo) — rien
+- [ ] `judo-majlinda-kelmendi` Majlinda Kelmendi (judo) — rien
+- [ ] `judo-amandine-buchard` Amandine Buchard (judo) — portrait
+- [ ] `judo-djamel-bouras` Djamel Bouras (judo) — portrait
+- [ ] `escrime-edoardo-mangiarotti` Edoardo Mangiarotti (escrime) — portrait
+- [ ] `escrime-laura-flessel` Laura Flessel (escrime) — portrait
+- [ ] `escrime-christian-d-oriola` Christian d'Oriola (escrime) — rien
+- [ ] `escrime-oh-sang-uk` Oh Sang-uk (escrime) — rien
+- [ ] `escrime-jean-francois-lamour` Jean-François Lamour (escrime) — rien
+- [ ] `escrime-philippe-omnes` Philippe Omnès (escrime) — portrait
+- [ ] `lutte-aleksandr-karelin` Aleksandr Karelin (lutte) — portrait
+- [ ] `lutte-kaori-icho` Kaori Icho (lutte) — portrait
+- [ ] `lutte-buvaisar-saitiev` Buvaisar Saitiev (lutte) — portrait
+- [ ] `lutte-david-taylor` David Taylor (lutte) — portrait, pas de catégorie Commons
+- [ ] `tkd-hadi-saei` Hadi Saei (tkd) — portrait
+- [ ] `tkd-steven-lopez` Steven López (tkd) — portrait
+- [ ] `tkd-pascal-gentil` Pascal Gentil (tkd) — rien
+- [ ] `f1-george-russell` George Russell (f1) — rien, pas de catégorie Commons
+- [ ] `moto-stefan-everts` Stefan Everts (moto) — portrait
+- [ ] `moto-jeffrey-herlings` Jeffrey Herlings (moto) — portrait
+- [ ] `rallye-richard-petty` Richard Petty (rallye) — portrait
+- [ ] `rallye-alex-palou` Àlex Palou (rallye) — rien, pas de catégorie Commons
+- [ ] `athle-hicham-el-guerrouj` Hicham El Guerrouj (athle) — portrait
+- [ ] `athle-edwin-moses` Edwin Moses (athle) — portrait
+- [ ] `athle-jan-zelezny` Jan Železný (athle) — portrait
+- [ ] `athle-javier-sotomayor` Javier Sotomayor (athle) — portrait
+- [ ] `athle-daley-thompson` Daley Thompson (athle) — rien
+- [ ] `athle-wayde-van-niekerk` Wayde van Niekerk (athle) — portrait
+- [ ] `athle-kishane-thompson` Kishane Thompson (athle) — portrait
+- [ ] `athle-al-oerter` Al Oerter (athle) — rien
+- [ ] `force-naim-suleymanoglu` Naim Süleymanoğlu (force) — portrait
+- [ ] `force-hou-zhihui` Hou Zhihui (force) — portrait
+- [ ] `force-karlos-nasar` Karlos Nasar (force) — rien
+- [ ] `force-eddie-hall` Eddie Hall (force) — portrait
+- [ ] `trail-courtney-dauwalter` Courtney Dauwalter (trail) — portrait
+- [ ] `trail-jim-walmsley` Jim Walmsley (trail) — rien
+- [ ] `trail-tom-evans` Tom Evans (trail) — rien, pas de catégorie Commons
+- [ ] `trail-ludovic-pommeret` Ludovic Pommeret (trail) — rien
+- [ ] `trail-blandine-l-hirondel` Blandine L'Hirondel (trail) — rien
+- [ ] `trail-ruth-croft` Ruth Croft (trail) — rien, pas de catégorie Commons
+- [ ] `trail-mathieu-blanchard` Mathieu Blanchard (trail) — portrait
+- [ ] `trail-pau-capell` Pau Capell (trail) — rien
+- [ ] `trail-vincent-bouillard` Vincent Bouillard (trail) — rien, pas de catégorie Commons
+- [ ] `tri-mark-allen` Mark Allen (tri) — rien, pas de catégorie Commons
+- [ ] `tri-dave-scott` Dave Scott (tri) — portrait
+- [ ] `natation-leon-marchand` Léon Marchand (natation) — portrait
+- [ ] `natation-summer-mcintosh` Summer McIntosh (natation) — rien
+- [ ] `natation-ariarne-titmus` Ariarne Titmus (natation) — rien, pas de catégorie Commons
+- [ ] `natation-david-popovici` David Popovici (natation) — portrait
+- [ ] `natation-mollie-o-callaghan` Mollie O'Callaghan (natation) — rien, pas de catégorie Commons
+- [ ] `natation-laure-manaudou` Laure Manaudou (natation) — portrait
+- [ ] `natation-gretchen-walsh` Gretchen Walsh (natation) — rien, pas de catégorie Commons
+- [ ] `natation-yannick-agnel` Yannick Agnel (natation) — portrait
+- [ ] `natation-maxime-grousset` Maxime Grousset (natation) — rien, pas de catégorie Commons
+- [ ] `natation-beryl-gastaldello` Béryl Gastaldello (natation) — rien, pas de catégorie Commons
+- [ ] `plongeon-greg-louganis` Greg Louganis (plongeon) — portrait
+- [ ] `plongeon-fu-mingxia` Fu Mingxia (plongeon) — rien, pas de catégorie Commons
+- [ ] `plongeon-wu-minxia` Wu Minxia (plongeon) — portrait
+- [ ] `plongeon-chen-yuxi` Chen Yuxi (plongeon) — portrait
+- [ ] `plongeon-rhiannan-iffland` Rhiannan Iffland (plongeon) — rien
+- [ ] `plongeon-gary-hunt` Gary Hunt (plongeon) — portrait
+- [ ] `surf-carissa-moore` Carissa Moore (surf) — portrait
+- [ ] `surf-john-john-florence` John John Florence (surf) — portrait
+- [ ] `surf-andy-irons` Andy Irons (surf) — rien, pas de catégorie Commons
+- [ ] `surf-laird-hamilton` Laird Hamilton (surf) — rien
+- [ ] `surf-mick-fanning` Mick Fanning (surf) — portrait
+- [ ] `surf-caroline-marks` Caroline Marks (surf) — portrait
+- [ ] `surf-kauli-vaast` Kauli Vaast (surf) — rien, pas de catégorie Commons
+- [ ] `surf-justine-dupont` Justine Dupont (surf) — portrait
+- [ ] `surf-molly-picklum` Molly Picklum (surf) — rien, pas de catégorie Commons
+- [ ] `surf-jeremy-flores` Jérémy Florès (surf) — portrait
+- [ ] `voile-eric-tabarly` Éric Tabarly (voile) — portrait
+- [ ] `voile-michel-desjoyeaux` Michel Desjoyeaux (voile) — portrait
+- [ ] `voile-peter-blake` Peter Blake (voile) — portrait
+- [ ] `voile-ellen-macarthur` Ellen MacArthur (voile) — portrait
+- [ ] `voile-armel-le-cleac-h` Armel Le Cléac'h (voile) — portrait
+- [ ] `voile-florence-arthaud` Florence Arthaud (voile) — portrait
+- [ ] `voile-robert-scheidt` Robert Scheidt (voile) — portrait
+- [ ] `voile-charlie-dalin` Charlie Dalin (voile) — portrait
+- [ ] `voile-thomas-coville` Thomas Coville (voile) — portrait
+- [ ] `voile-loick-peyron` Loïck Peyron (voile) — portrait
+- [ ] `voile-franck-cammas` Franck Cammas (voile) — portrait
+- [ ] `voile-yoann-richomme` Yoann Richomme (voile) — portrait
+- [ ] `voile-isabelle-autissier` Isabelle Autissier (voile) — portrait
+- [ ] `voile-jean-le-cam` Jean Le Cam (voile) — portrait
+- [ ] `voile-alain-colas` Alain Colas (voile) — portrait
+- [ ] `voile-thomas-ruyant` Thomas Ruyant (voile) — portrait
+- [ ] `voile-clarisse-cremer` Clarisse Crémer (voile) — portrait
+- [ ] `voile-violette-dorange` Violette Dorange (voile) — portrait
+- [ ] `aviron-steve-redgrave` Steve Redgrave (aviron) — portrait
+- [ ] `aviron-birgit-fischer` Birgit Fischer (aviron) — portrait
+- [ ] `aviron-elisabeta-lipa` Elisabeta Lipă (aviron) — portrait
+- [ ] `aviron-matthew-pinsent` Matthew Pinsent (aviron) — portrait
+- [ ] `aviron-nicolas-peschier` Nicolas Peschier (aviron) — rien, pas de catégorie Commons
+- [ ] `velo-miguel-indurain` Miguel Indurain (velo) — portrait
+- [ ] `velo-jeannie-longo` Jeannie Longo (velo) — portrait
+- [ ] `velo-roger-de-vlaeminck` Roger De Vlaeminck (velo) — portrait
+- [ ] `velo-louison-bobet` Louison Bobet (velo) — portrait
+- [ ] `velo-raymond-poulidor` Raymond Poulidor (velo) — portrait
+- [ ] `velo-richard-virenque` Richard Virenque (velo) — portrait
+- [ ] `vtt-nicolas-vouilloz` Nicolas Vouilloz (vtt) — portrait
+- [ ] `vtt-felicia-ballanger` Félicia Ballanger (vtt) — rien, pas de catégorie Commons
+- [ ] `vtt-rachel-atherton` Rachel Atherton (vtt) — portrait
+- [ ] `vtt-florian-rousseau` Florian Rousseau (vtt) — portrait
+- [ ] `vtt-daniel-dhers` Daniel Dhers (vtt) — portrait
+- [ ] `vtt-joris-daudet` Joris Daudet (vtt) — portrait
+- [ ] `vtt-matthias-dandois` Matthias Dandois (vtt) — portrait
+- [ ] `ski-hermann-maier` Hermann Maier (ski) — portrait
+- [ ] `ski-alberto-tomba` Alberto Tomba (ski) — portrait
+- [ ] `ski-annemarie-moser-proll` Annemarie Moser-Pröll (ski) — portrait
+- [ ] `ski-kjetil-andre-aamodt` Kjetil André Aamodt (ski) — portrait
+- [ ] `ski-luc-alphand` Luc Alphand (ski) — portrait
+- [ ] `ski-carole-montillet` Carole Montillet (ski) — portrait
+- [ ] `biathlon-bj-rn-d-hlie` Bjørn Dæhlie (biathlon) — portrait
+- [ ] `biathlon-raphael-poiree` Raphaël Poirée (biathlon) — portrait
+- [ ] `biathlon-hugo-lapalus` Hugo Lapalus (biathlon) — rien, pas de catégorie Commons
+- [ ] `freestyle-matti-nykanen` Matti Nykänen (freestyle) — portrait
+- [ ] `freestyle-chloe-kim` Chloe Kim (freestyle) — portrait
+- [ ] `freestyle-ayumu-hirano` Ayumu Hirano (freestyle) — portrait
+- [ ] `freestyle-su-yiming` Su Yiming (freestyle) — rien
+- [ ] `freestyle-tess-ledeux` Tess Ledeux (freestyle) — rien, pas de catégorie Commons
+- [ ] `freestyle-mathilde-gremaud` Mathilde Gremaud (freestyle) — portrait
+- [ ] `freestyle-chloe-trespeuch` Chloé Trespeuch (freestyle) — rien
+- [ ] `freestyle-benjamin-cavet` Benjamin Cavet (freestyle) — rien, pas de catégorie Commons
+- [ ] `patinage-philippe-candeloro` Philippe Candeloro (patinage) — portrait
+- [ ] `patinage-surya-bonaly` Surya Bonaly (patinage) — portrait
+- [ ] `escalade-reinhold-messner` Reinhold Messner (escalade) — portrait
+- [ ] `escalade-lynn-hill` Lynn Hill (escalade) — portrait
+- [ ] `escalade-catherine-destivelle` Catherine Destivelle (escalade) — rien
+- [ ] `escalade-patrick-edlinger` Patrick Edlinger (escalade) — portrait
+- [ ] `escalade-shauna-coxsey` Shauna Coxsey (escalade) — portrait
+- [ ] `skate-tony-hawk` Tony Hawk (skate) — portrait
+- [ ] `skate-rodney-mullen` Rodney Mullen (skate) — portrait
+- [ ] `skate-bob-burnquist` Bob Burnquist (skate) — portrait
+- [ ] `skate-rayssa-leal` Rayssa Leal (skate) — portrait
+- [ ] `skate-aurelien-giraud` Aurélien Giraud (skate) — rien, pas de catégorie Commons
+- [ ] `skate-leticia-bufoni` Leticia Bufoni (skate) — portrait
+- [ ] `skate-momiji-nishiya` Momiji Nishiya (skate) — portrait
+- [ ] `skate-coco-yoshizawa` Coco Yoshizawa (skate) — portrait
+- [ ] `skate-arisa-trew` Arisa Trew (skate) — rien
+- [ ] `skate-vincent-matheron` Vincent Matheron (skate) — rien, pas de catégorie Commons
+- [ ] `equitation-pierre-durand` Pierre Durand (equitation) — rien, pas de catégorie Commons
+- [ ] `gym-larissa-latynina` Larissa Latynina (gym) — portrait
+- [ ] `gym-vitaly-scherbo` Vitaly Scherbo (gym) — rien
+- [ ] `gym-sawao-kato` Sawao Kato (gym) — portrait
+- [ ] `gym-olga-korbut` Olga Korbut (gym) — portrait
+- [ ] `gym-li-ning` Li Ning (gym) — rien
+- [ ] `gym-svetlana-khorkina` Svetlana Khorkina (gym) — portrait
+- [ ] `gym-max-whitlock` Max Whitlock (gym) — portrait
+- [ ] `gym-samir-ait-said` Samir Aït Saïd (gym) — portrait
+- [ ] `gym-isabelle-severino` Isabelle Severino (gym) — portrait, pas de catégorie Commons
+- [ ] `golf-victor-perez` Victor Perez (golf) — rien, pas de catégorie Commons
+- [ ] `tir-kim-soo-nyung` Kim Soo-nyung (tir) — rien, pas de catégorie Commons
+- [ ] `tir-niccolo-campriani` Niccolò Campriani (tir) — rien
+- [ ] `tir-lim-si-hyeon` Lim Si-hyeon (tir) — portrait, pas de catégorie Commons
+- [ ] `tir-an-san` An San (tir) — portrait
+- [ ] `tir-abhinav-bindra` Abhinav Bindra (tir) — portrait
+- [ ] `tir-jean-quiquampoix` Jean Quiquampoix (tir) — portrait
+- [ ] `tir-kim-ye-ji` Kim Ye-ji (tir) — portrait
+- [ ] `tir-manu-bhaker` Manu Bhaker (tir) — rien
+- [ ] `tir-lisa-barbelin` Lisa Barbelin (tir) — rien, pas de catégorie Commons
+- [ ] `tir-thomas-chirault` Thomas Chirault (tir) — rien, pas de catégorie Commons
+- [ ] `flechettes-phil-taylor` Phil Taylor (flechettes) — portrait
+- [ ] `flechettes-raymond-van-barneveld` Raymond van Barneveld (flechettes) — portrait
+- [ ] `flechettes-gerwyn-price` Gerwyn Price (flechettes) — portrait
+- [ ] `flechettes-fallon-sherrock` Fallon Sherrock (flechettes) — rien
+- [ ] `petanque-philippe-quintais` Philippe Quintais (petanque) — portrait
+- [ ] `petanque-dylan-rocher` Dylan Rocher (petanque) — portrait
+- [ ] `petanque-philippe-suchaud` Philippe Suchaud (petanque) — portrait, pas de catégorie Commons
+- [ ] `petanque-christian-fazzino` Christian Fazzino (petanque) — rien, pas de catégorie Commons
+- [ ] `petanque-henri-lacroix` Henri Lacroix (petanque) — portrait
+- [ ] `petanque-marco-foyot` Marco Foyot (petanque) — rien, pas de catégorie Commons
+- [ ] `petanque-diego-rizzi` Diego Rizzi (petanque) — portrait
+- [ ] `petanque-angelique-colombet` Angélique Colombet (petanque) — portrait
+- [ ] `petanque-charlotte-darodes` Charlotte Darodes (petanque) — portrait, pas de catégorie Commons
+- [ ] `esport-s1mple` s1mple (esport) — portrait
+- [ ] `esport-zen` Zen (esport) — portrait
+- [ ] `esport-kennys` kennyS (esport) — portrait
+- [ ] `esport-showmaker` ShowMaker (esport) — rien, pas de catégorie Commons
+- [ ] `esport-vatira` Vatira (esport) — rien, pas de catégorie Commons
+- [ ] `esport-kaydop` Kaydop (esport) — rien, pas de catégorie Commons
+- [ ] `esport-shox` shox (esport) — rien, pas de catégorie Commons
+- [ ] `esport-tenz` TenZ (esport) — rien, pas de catégorie Commons
+- [ ] `esport-bugha` Bugha (esport) — rien, pas de catégorie Commons
+- [ ] `moment-le-drop-de-2003` Moment « Le drop de 2003 » — aucune photo libre trouvée
+- [ ] `moment-le-cinquieme-or` Moment « Le cinquième or » — aucune photo libre trouvée
+- [ ] `moment-147-en-5-min-08` Moment « 147 en 5 min 08 » — aucune photo libre trouvée
+- [ ] `moment-deep-blue` Moment « Deep Blue » — aucune photo libre trouvée
+- [ ] `moment-le-double-de-fourcade` Moment « Le doublé de Fourcade » — aucune photo libre trouvée
+- [ ] `moment-platini-l-euro-84` Moment « Platini, l'Euro 84 » — aucune photo libre trouvée
+- [ ] `moment-la-renaissance-du-phenomene` Moment « La renaissance du Phénomène » — aucune photo libre trouvée
+- [ ] `moment-la-dream-team` Moment « La Dream Team » — aucune photo libre trouvée
+- [ ] `moment-les-bleues-en-or` Moment « Les Bleues en or » — aucune photo libre trouvée
+- [ ] `moment-l-or-de-la-danse` Moment « L'or de la danse » — aucune photo libre trouvée
+- [ ] `moment-teahupo-o-en-or` Moment « Teahupo'o en or » — aucune photo libre trouvée
+- [ ] `moment-le-grand-chelem-du-loup` Moment « Le grand chelem du Loup » — aucune photo libre trouvée

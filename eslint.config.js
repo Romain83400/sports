@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['dist/', 'dist-single/', 'coverage/', 'node_modules/'] },
+  { ignores: ['dist/', 'dist-single/', 'coverage/', 'node_modules/', '.cache/'] },
   js.configs.recommended,
   {
     files: ['**/*.js'],
@@ -12,6 +12,6 @@ export default [
       'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }],
     },
   },
-  { files: ['vite.config.js', 'eslint.config.js'], languageOptions: { globals: { ...globals.node } } },
+  { files: ['vite.config.js', 'eslint.config.js', 'scripts/**/*.mjs'], languageOptions: { globals: { ...globals.node } } },
   { files: ['public/sw.js'], languageOptions: { globals: { ...globals.serviceworker } } },
 ];

@@ -5,3 +5,5 @@ node_modules/
 package-lock.json
 public/icons/
 src/data/
+.cache/
+scripts/photos-a-verifier.md
