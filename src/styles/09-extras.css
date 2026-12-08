@@ -714,7 +714,8 @@
   gap: 10px;
 }
 .on-box input,
-.on-box select {
+.on-box select,
+.au-form input {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -722,6 +723,63 @@
   padding: 11px 12px;
   font: inherit;
   width: 100%;
+}
+/* v9.5 : formulaires de compte */
+.au-form {
+  display: grid;
+  gap: 10px;
+}
+.au-form h3 {
+  margin: 0;
+}
+.au-form a {
+  color: #93c5fd;
+}
+.au-field {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.au-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.on-box .au-check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  accent-color: #22c55e;
+}
+.au-forgot {
+  margin: -4px 0 0;
+  justify-self: end;
+}
+.captcha {
+  min-height: 65px;
+}
+.legal-links {
+  text-align: center;
+}
+.legal-sheet .legal {
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.legal h3 {
+  font-size: 15px;
+  margin: 14px 0 4px;
+}
+.legal-list {
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
 }
 .small-btn {
   justify-self: start;

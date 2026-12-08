@@ -129,3 +129,18 @@ drop policy if exists "gérer ses offres" on public.trades;
 create policy "gérer ses offres" on public.trades for update
   using (auth.uid() = from_id and status in ('open', 'done'))
   with check (auth.uid() = from_id and status in ('cancelled', 'done'));
+
+-- ======================= Comptes (v9.5) =======================
+-- À exécuter une fois, même si la base existe déjà (sans danger si relancé).
+-- 1. Deux joueurs ne peuvent pas avoir le même pseudo (majuscules ignorées).
+--    Si cette ligne échoue, deux profils ont déjà le même pseudo : renomme l'un d'eux dans Table Editor → profiles, puis relance.
+create unique index if not exists profiles_pseudo_unique on public.profiles (lower(pseudo));
+
+-- 2. Le formulaire d'inscription vérifie qu'un pseudo est libre avant de créer le compte.
+create or replace function public.pseudo_taken(p text)
+returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where lower(pseudo) = lower(trim(p)));
+$$;
+revoke execute on function public.pseudo_taken(text) from public;
+grant execute on function public.pseudo_taken(text) to anon, authenticated;

@@ -119,11 +119,20 @@ Réglages → « Atelier photos des Moments » : pour chaque Moment, choisir la 
 
 1. Créer un compte sur https://supabase.com puis un nouveau projet.
 2. Menu « SQL Editor » → New query → coller le contenu de `supabase.sql` → Run.
-3. Menu « Authentication → Sign In / Providers → Email » : pour les tests, désactiver « Confirm email » (sinon chaque joueur doit cliquer le lien reçu avant de se connecter).
-4. Menu « Project Settings → API » : copier l'URL du projet et la clé « anon public ».
-5. Dans le jeu : Jouer → En ligne → coller l'URL et la clé → Enregistrer. Puis créer son compte.
-   Pour une vraie mise en ligne, l'URL et la clé peuvent être écrites une fois pour toutes dans le code (`src/features/online/client.js`, objet `cfg`) pour que les joueurs n'aient rien à saisir. N'utiliser que la clé « anon public » : jamais la clé « service_role », qui contourne toutes les règles de sécurité.
+3. Menu « Project Settings → API » : copier l'URL du projet et la clé « anon public ». N'utiliser que cette clé : jamais la clé « service_role », qui contourne toutes les règles de sécurité.
+4. **Écrire le serveur dans le site** (les joueurs n'ont alors rien à saisir) : sur GitHub, Settings → Secrets and variables → Actions → onglet **Variables** → créer `SUPABASE_URL` (l'URL) et `SUPABASE_ANON_KEY` (la clé « anon »). Le déploiement les intègre au build. En local, les mettre dans un fichier `.env.local` (jamais commité) : `VITE_SUPABASE_URL=…` et `VITE_SUPABASE_ANON_KEY=…`. Sans ces variables, l'écran En ligne demande l'URL et la clé au joueur, comme avant.
+5. **Liens des e-mails** : menu « Authentication → URL Configuration » : Site URL = `https://romain83400.github.io/sports/`, et ajouter la même adresse (plus `http://localhost:5173/` pour les tests) dans « Redirect URLs ». Sinon, les liens de confirmation et de mot de passe oublié ne ramènent pas dans le jeu.
 6. **Sécurité (v9.4)** : exécuter aussi la partie « Sécurité (v9.4) » à la fin de `supabase.sql` (même sur une base existante).
+7. **Comptes (v9.5)** : exécuter aussi la partie « Comptes (v9.5) » à la fin de `supabase.sql` (pseudos uniques).
+8. **Anti-robot (Cloudflare Turnstile, gratuit, conseillé)** : sur https://dash.cloudflare.com → Turnstile → Add widget, domaine `romain83400.github.io` (+ `localhost` pour les tests). Copier la « Secret key » dans Supabase → Authentication → Attack Protection → Enable Captcha protection → Turnstile. Copier la « Site key » dans la variable GitHub `TURNSTILE_SITE_KEY` (en local : `VITE_TURNSTILE_SITE_KEY` dans `.env.local`). Les deux vont ensemble : activer l'un sans l'autre bloque toutes les connexions.
+9. **Confirmation des e-mails** : laisser « Confirm email » activé (Authentication → Sign In / Providers → Email). Le joueur clique sur le lien reçu et revient dans le jeu déjà connecté. Les e-mails gratuits de Supabase sont limités à quelques-uns par heure : pour un vrai lancement, brancher un service d'envoi (Authentication → Emails → SMTP Settings, par exemple Brevo ou Resend, gratuits pour démarrer).
+
+### Comptes (v9.5)
+
+- Inscription : nom d'utilisateur (3 à 20 caractères, lettres, chiffres, `_`, `-`, unique), e-mail, mot de passe (8 caractères minimum, lettres et chiffres), case « au moins 15 ans ou accord d'un parent » (majorité numérique en France), case « conditions d'utilisation et règles de la communauté », vérification anti-robot.
+- Connexion, « Mot de passe oublié ? » (lien par e-mail, puis choix du nouveau mot de passe dans le jeu), confirmation de l'e-mail par lien.
+- Pages Conditions d'utilisation, Règles de la communauté et Confidentialité : `src/features/online/legal.js`. **Modèle de départ à relire** (éditeur, contact) avant l'ouverture au public.
+- Code : `config.js` (serveur intégré au build), `account-rules.js` (règles des formulaires, testées), `captcha.js` (Turnstile), `auth-screen.js` (formulaires), `auth-links.js` (retour depuis les liens des e-mails).
 
 ## Éditions limitées (v8.1)
 

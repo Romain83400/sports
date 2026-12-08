@@ -47,6 +47,7 @@ import './features/online/duel-state.js';
 import './features/online/duels.js';
 import './features/online/market.js';
 import './features/online/online-screen.js';
+import './features/online/auth-links.js';
 import './features/play/play-extras.js';
 import './ui/badges.js';
 import './ui/splash.js';

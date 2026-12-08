@@ -4,6 +4,7 @@ import { O, cardName, cfg, resetCfg, saveCfg } from './client.js';
 import { duelBind, duelView } from './duels.js';
 import { marketBind, marketView } from './market.js';
 import { ui } from '../../ui/ui.js';
+import { authBind, authView } from './auth-screen.js';
 
 export async function onlineView() {
   const tab = ui.sub.online || 'compte';
@@ -23,14 +24,7 @@ export async function onlineView() {
       `<div class="on-box"><h3>Connecter le serveur</h3><p class="muted">Le jeu en ligne utilise Supabase (gratuit). Crée un projet sur supabase.com, exécute le script <b>supabase.sql</b> fourni avec le jeu, puis colle ici l'URL du projet et la clé publique « anon ». Le guide est dans LISEZMOI.md.</p>
       <input id="onUrl" placeholder="https://xxxx.supabase.co"/><input id="onKey" placeholder="Clé anon (eyJ…)"/><button class="btn blue wide" id="onSave">Enregistrer</button></div>`
     );
-  if (!O.logged())
-    return (
-      head +
-      `<div class="on-box"><h3>Crée ton compte ou connecte-toi</h3><p class="muted">Ta collection sera sauvegardée en ligne et tu apparaîtras au classement.</p>
-      <input id="onPseudo" placeholder="Pseudo (pour un nouveau compte)" maxlength="20"/><input id="onMail" type="email" placeholder="E-mail"/><input id="onPass" type="password" placeholder="Mot de passe (6 caractères min.)"/>
-      <div class="row"><button class="btn ghost" id="onSignup">Créer un compte</button><button class="btn green" id="onLogin">Se connecter</button></div><p class="muted small" id="onMsg"></p>
-      <button class="btn ghost small-btn" id="onReset">Changer de serveur</button></div>`
-    );
+  if (!O.logged()) return head + authView();
   if (tab === 'compte')
     return (
       head +
@@ -58,11 +52,6 @@ export async function onlineView() {
 export async function onlineBind() {
   const main = U.$('#main');
   const tab = ui.sub.online || 'compte';
-  const msg = (t) => {
-    const m = U.$('#onMsg', main);
-    if (m) m.textContent = t;
-    else ui.toast(U.esc(t));
-  };
   U.$$('[data-on]', main).forEach(
     (b) =>
       (b.onclick = () => {
@@ -88,39 +77,16 @@ export async function onlineBind() {
       resetCfg();
       ui.render();
     };
-  const su = U.$('#onSignup', main);
-  if (su)
-    su.onclick = async () => {
-      const p = U.$('#onPseudo', main).value.trim();
-      if (p.length < 3) {
-        msg('Choisis un pseudo de 3 caractères minimum.');
-        return;
-      }
-      try {
-        msg('Création…');
-        await O.signup(U.$('#onMail', main).value.trim(), U.$('#onPass', main).value, p);
-        await O.pushSave();
-        ui.toast('🎉 Compte créé !', 'gold');
-        ui.render();
-      } catch (e) {
-        msg(e.message);
-      }
-    };
-  const li = U.$('#onLogin', main);
-  if (li)
-    li.onclick = async () => {
-      try {
-        msg('Connexion…');
-        await O.login(U.$('#onMail', main).value.trim(), U.$('#onPass', main).value);
+  if (!O.logged())
+    authBind(main, {
+      afterLogin: async () => {
         const cloud = await O.pullSave();
         if (cloud && cloud.data && cloud.data.coll && Object.keys(cloud.data.coll).length > SM.uniqueCount()) restoreModal(cloud);
         else await O.pushSave();
         ui.toast('✅ Connecté', 'green');
         ui.render();
-      } catch (e) {
-        msg(e.message === 'Failed to fetch' ? "Serveur injoignable (internet bloqué dans l'aperçu Claude)." : e.message);
-      }
-    };
+      },
+    });
   const ps = U.$('#onPush', main);
   if (ps)
     ps.onclick = async () => {

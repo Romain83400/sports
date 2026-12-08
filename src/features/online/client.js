@@ -6,6 +6,7 @@ import { U } from '../../core/utils.js';
 import { s } from '../extras-state.js';
 import { duelTeamPayload } from './duel-state.js';
 import { ui } from '../../ui/ui.js';
+import { BUILT_IN, hasBuiltInServer } from './config.js';
 
 // Retire un exemplaire d'une finition précise (on garde toujours au moins une carte)
 function takeCopy(id, fin) {
@@ -42,12 +43,28 @@ export const saveCfg = () => {
     localStorage.setItem(ON_KEY, JSON.stringify(cfg));
   } catch (e) {}
 };
+// A server written into the site at build time always wins over one typed by the player.
+const useBuiltIn = () => {
+  if (hasBuiltInServer() && (cfg.url !== BUILT_IN.url || cfg.key !== BUILT_IN.key)) {
+    if (cfg.url && cfg.url !== BUILT_IN.url) cfg.session = null; // a session from another server is useless here
+    cfg.url = BUILT_IN.url;
+    cfg.key = BUILT_IN.key;
+    saveCfg();
+  }
+};
+useBuiltIn();
 export const resetCfg = () => {
   cfg = {};
+  useBuiltIn();
   saveCfg();
 };
+// Where Supabase sends players back after the links in its e-mails (account confirmation, new password).
+const backUrl = () => encodeURIComponent(location.origin + location.pathname);
+// Cloudflare Turnstile token, when the anti-robot check is enabled in Supabase.
+const security = (captcha) => (captcha ? { gotrue_meta_security: { captcha_token: captcha } } : {});
 export const O = (SM.online = {
   configured: () => !!(cfg.url && cfg.key),
+  builtIn: hasBuiltInServer,
   logged: () => !!(cfg.session && cfg.session.access_token),
   pseudo: () => cfg.pseudo || '',
   async req(path, opt = {}) {
@@ -82,29 +99,77 @@ export const O = (SM.online = {
       return false;
     }
   },
-  async signup(email, password, pseudo) {
-    const d = await O.req('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email, password }), noAuth: true });
-    if (!d.access_token) throw new Error('Compte créé : confirme ton e-mail (lien reçu), puis connecte-toi.');
-    cfg.session = d;
+  // true when another player already uses this pseudo (case ignored). Needs the « Comptes (v9.5) » part of supabase.sql;
+  // on an older database the check is skipped.
+  async pseudoTaken(pseudo) {
+    try {
+      return (await O.req('/rest/v1/rpc/pseudo_taken', { method: 'POST', body: JSON.stringify({ p: pseudo }), noAuth: true })) === true;
+    } catch (e) {
+      return false;
+    }
+  },
+  // Returns 'logged' when the player is signed in at once, 'confirm' when Supabase sent a confirmation e-mail first.
+  async signup(email, password, pseudo, captcha) {
+    if (await O.pseudoTaken(pseudo)) throw new Error('Ce pseudo est déjà pris, choisis-en un autre.');
+    const d = await O.req('/auth/v1/signup?redirect_to=' + backUrl(), {
+      method: 'POST',
+      // the pseudo is kept with the account, so it survives the e-mail confirmation
+      body: JSON.stringify({ email, password, data: { pseudo }, ...security(captcha) }),
+      noAuth: true,
+    });
     cfg.pseudo = pseudo;
+    if (!d.access_token) {
+      saveCfg();
+      return 'confirm';
+    }
+    cfg.session = d;
     saveCfg();
     await O.pushProfile();
-    return d;
+    return 'logged';
   },
-  async login(email, password) {
+  async login(email, password, captcha) {
     const d = await O.req('/auth/v1/token?grant_type=password', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, ...security(captcha) }),
       noAuth: true,
     });
     cfg.session = d;
     saveCfg();
-    const p = await O.req(`/rest/v1/profiles?id=eq.${d.user.id}&select=pseudo`);
-    if (p && p[0]) {
-      cfg.pseudo = p[0].pseudo;
-      saveCfg();
-    }
+    await O.loadPseudo();
     return d;
+  },
+  // Pseudo from the public profile, or else the one given at sign-up (first login after confirming the e-mail).
+  async loadPseudo() {
+    const p = await O.req(`/rest/v1/profiles?id=eq.${O.uid()}&select=pseudo`);
+    const meta = cfg.session.user && cfg.session.user.user_metadata;
+    if (p && p[0]) cfg.pseudo = p[0].pseudo;
+    else if (meta && typeof meta.pseudo === 'string') cfg.pseudo = meta.pseudo.slice(0, 20);
+    saveCfg();
+    if (!(p && p[0])) await O.pushProfile();
+  },
+  // Sends the « new password » e-mail. Supabase answers the same whether the address exists or not.
+  async recover(email, captcha) {
+    await O.req('/auth/v1/recover?redirect_to=' + backUrl(), {
+      method: 'POST',
+      body: JSON.stringify({ email, ...security(captcha) }),
+      noAuth: true,
+    });
+  },
+  async setPassword(password) {
+    await O.req('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password }) });
+  },
+  // Signs the player in from the link of a Supabase e-mail (#access_token=…&refresh_token=…&type=signup|recovery).
+  // Returns the link type, or '' when the address holds no such link.
+  async sessionFromLink(hash) {
+    const q = new URLSearchParams(String(hash || '').replace(/^#/, ''));
+    const access = q.get('access_token');
+    if (q.get('error_description')) throw new Error(q.get('error_description'));
+    if (!access || !O.configured()) return '';
+    cfg.session = { access_token: access, refresh_token: q.get('refresh_token') || '', token_type: 'bearer' };
+    cfg.session.user = await O.req('/auth/v1/user');
+    saveCfg();
+    await O.loadPseudo();
+    return q.get('type') || 'magiclink';
   },
   logout() {
     cfg.session = null;
