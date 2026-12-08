@@ -19,6 +19,8 @@ npm run check      # tout d'un coup : lint + format + tests + build
 
 ## Construire et mettre en ligne
 
+- **En ligne pour tout le monde : https://romain83400.github.io/sports/** — aucune installation, il suffit d'ouvrir le lien.
+- Chaque push sur `main` reconstruit et republie le site automatiquement (`.github/workflows/deploy.yml`, GitHub Pages). Réglage à faire une seule fois sur GitHub : Settings → Pages → Source : « GitHub Actions ».
 - `npm run build` crée le dossier `dist/` : c'est lui qu'on héberge en HTTPS (Netlify Drop : glisser `dist/` sur https://app.netlify.com/drop ; ou GitHub Pages, Vercel…). Ouvrir l'URL sur le téléphone puis « Ajouter à l'écran d'accueil ».
 - Le service worker `sw.js` est généré au build avec la liste exacte des fichiers : le jeu marche hors ligne après la première visite, et chaque nouvelle version remplace l'ancienne automatiquement.
 - `npm run preview` sert `dist/` en local pour vérifier le build.
