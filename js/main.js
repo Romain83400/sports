@@ -1,0 +1,56 @@
+/* SportsMasters v7 — démarrage, minuteries, PWA */
+(function () {
+  'use strict';
+  const SM = window.SM, U = SM.U, ui = SM.ui;
+
+  /* PWA : installation + service worker (ignoré si non supporté, ex. aperçu intégré) */
+  let deferred = null;
+  SM.pwa = {
+    canInstall: () => !!deferred,
+    install: async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; ui.closeModal(); }
+  };
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; });
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+
+  /* Minuteries : boosters gratuits, marché, fin de journée */
+  function tick() {
+    const s = SM.save, now = Date.now();
+    if (s.freeCharges < SM.FREE_MAX) {
+      const el = now - s.lastFreeTick;
+      if (el >= SM.FREE_COOLDOWN) {
+        const g = Math.floor(el / SM.FREE_COOLDOWN);
+        s.freeCharges = Math.min(SM.FREE_MAX, s.freeCharges + g);
+        s.lastFreeTick = s.freeCharges >= SM.FREE_MAX ? now : s.lastFreeTick + g * SM.FREE_COOLDOWN;
+        SM.persist(); ui.refreshHUD();
+        if (ui.current() === 'shop' && !U.$('#opening.open')) ui.render();
+      }
+    } else s.lastFreeTick = now;
+    const ft = U.$('#freeTimer');
+    if (ft) ft.textContent = s.freeCharges >= SM.FREE_MAX ? 'Charges pleines !' : `Prochain gratuit dans ${U.timeLeft(SM.FREE_COOLDOWN - (now - s.lastFreeTick))}`;
+    const mt = U.$('#mkTimer');
+    if (mt) { if (s.market.next <= now) { SM.modes.ensureMarket(); if (ui.current() === 'forge') ui.render(); } else mt.textContent = `nouvelles offres dans ${U.timeLeft(s.market.next - now)}`; }
+  }
+
+  function init() {
+    SM.fx.init(); SM.initPackStyles(); SM.bindTilt();
+    U.$$('.nav-btn').forEach((b) => b.addEventListener('click', () => { SM.sfx.click(); ui.go(b.dataset.tab); }));
+    U.$('#btnSettings').onclick = () => SM.modes.settings();
+    U.$('#hudLevel').onclick = () => ui.go('quests');
+    U.$('#hudCoinsPill').onclick = () => ui.go('shop');
+    U.$('#hudShardsPill').onclick = () => ui.go('forge');
+    document.addEventListener('pointerdown', () => SM.sfx.init(), { once: true });
+    // Rafraîchissement doux des charges gratuites au retour sur l'appli
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); SM.modes.ensureQuests(); ui.refreshHUD(); } });
+    SM.modes.ensureQuests();
+    ui.go('shop');
+    setInterval(tick, 1000); tick();
+    setTimeout(() => {
+      if (!SM.save.onboarded) SM.modes.onboarding();
+      else if (SM.save.daily.last !== U.today()) SM.modes.dailyModal();
+    }, 500);
+    document.body.classList.add('ready');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

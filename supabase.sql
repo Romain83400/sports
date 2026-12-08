@@ -1,0 +1,103 @@
+-- SportsMasters : base de données en ligne (Supabase)
+-- À coller dans Supabase > SQL Editor > New query, puis « Run ».
+
+-- Profils publics (classement)
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  pseudo text not null check (char_length(pseudo) between 3 and 20),
+  score integer not null default 0,
+  uniq integer not null default 0,
+  level integer not null default 1,
+  team jsonb default '[]',
+  updated_at timestamptz default now()
+);
+alter table public.profiles enable row level security;
+create policy "profils lisibles par tous" on public.profiles for select using (true);
+create policy "chacun écrit son profil" on public.profiles for insert with check (auth.uid() = id);
+create policy "chacun modifie son profil" on public.profiles for update using (auth.uid() = id);
+
+-- Sauvegardes privées
+create table if not exists public.saves (
+  id uuid primary key references auth.users(id) on delete cascade,
+  data jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table public.saves enable row level security;
+create policy "sauvegarde privée lecture" on public.saves for select using (auth.uid() = id);
+create policy "sauvegarde privée écriture" on public.saves for insert with check (auth.uid() = id);
+create policy "sauvegarde privée maj" on public.saves for update using (auth.uid() = id);
+
+-- Échanges
+create table if not exists public.trades (
+  id bigint generated always as identity primary key,
+  from_id uuid not null references auth.users(id) on delete cascade,
+  from_pseudo text,
+  give_card text not null,
+  give_fin text default 'STANDARD',
+  want_card text not null,
+  status text not null default 'open' check (status in ('open', 'done', 'cancelled')),
+  taker_id uuid references auth.users(id),
+  claimed boolean not null default false,
+  created_at timestamptz default now()
+);
+alter table public.trades enable row level security;
+create policy "échanges lisibles par les connectés" on public.trades for select using (auth.role() = 'authenticated');
+create policy "publier ses offres" on public.trades for insert with check (auth.uid() = from_id);
+create policy "gérer ses offres" on public.trades for update using (auth.uid() = from_id);
+
+-- Accepter une offre de façon atomique (un seul preneur possible)
+create or replace function public.accept_trade(trade_id bigint)
+returns public.trades
+language plpgsql security definer set search_path = public as $$
+declare t public.trades;
+begin
+  update public.trades set status = 'done', taker_id = auth.uid()
+    where id = trade_id and status = 'open' and from_id <> auth.uid()
+    returning * into t;
+  return t;
+end; $$;
+grant execute on function public.accept_trade(bigint) to authenticated;
+
+-- ======================= Marché (v9.1) =======================
+-- Si ta base existe déjà, tu peux exécuter uniquement cette partie.
+create table if not exists public.listings (
+  id bigint generated always as identity primary key,
+  seller_id uuid not null references auth.users(id) on delete cascade,
+  seller_pseudo text,
+  card text not null,
+  fin text not null default 'STANDARD',
+  price integer not null check (price between 10 and 1000000),
+  status text not null default 'open' check (status in ('open', 'sold', 'cancelled')),
+  buyer_id uuid references auth.users(id),
+  claimed boolean not null default false,
+  created_at timestamptz default now(),
+  sold_at timestamptz
+);
+create index if not exists listings_open_idx on public.listings (status, created_at desc);
+alter table public.listings enable row level security;
+create policy "marché lisible par les connectés" on public.listings for select using (auth.role() = 'authenticated');
+create policy "mettre en vente" on public.listings for insert with check (auth.uid() = seller_id and status = 'open' and buyer_id is null and claimed = false);
+create policy "retirer ses ventes" on public.listings for update using (auth.uid() = seller_id and status = 'open') with check (auth.uid() = seller_id and status = 'cancelled' and buyer_id is null);
+
+-- Achat atomique : une seule personne peut acheter une carte
+create or replace function public.buy_listing(listing_id bigint)
+returns public.listings
+language plpgsql security definer set search_path = public as $$
+declare l public.listings;
+begin
+  update public.listings set status = 'sold', buyer_id = auth.uid(), sold_at = now()
+    where id = listing_id and status = 'open' and seller_id <> auth.uid()
+    returning * into l;
+  return l;
+end; $$;
+grant execute on function public.buy_listing(bigint) to authenticated;
+
+-- Encaisser ses ventes : marque les ventes conclues comme encaissées et les renvoie
+create or replace function public.claim_sales()
+returns setof public.listings
+language sql security definer set search_path = public as $$
+  update public.listings set claimed = true
+    where seller_id = auth.uid() and status = 'sold' and claimed = false
+    returning *;
+$$;
+grant execute on function public.claim_sales() to authenticated;
