@@ -1,0 +1,278 @@
+/* ---------------------------------------------------------------- BOUTIQUE */
+.shelf {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 8px 4px 16px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.shelf::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 900px) {
+  .shelf {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+.pack-tile {
+  flex: 0 0 156px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 10px 12px;
+  border-radius: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  position: relative;
+}
+.pack-tile.hl {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.16), var(--panel));
+}
+.pack-tile.lux {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.12), var(--panel));
+}
+.pack-wrap {
+  width: 112px;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.25s;
+}
+.pack-wrap:hover {
+  transform: translateY(-6px) rotate(-2deg) scale(1.04);
+}
+.pack-wrap .pack {
+  animation: floaty 4s ease-in-out infinite;
+}
+.pack-tile:nth-child(2n) .pack {
+  animation-delay: -1.3s;
+}
+.pack-tile:nth-child(3n) .pack {
+  animation-delay: -2.6s;
+}
+@keyframes floaty {
+  50% {
+    transform: translateY(-5px) rotate(1deg);
+  }
+}
+.inv-count {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  background: var(--red);
+  font-weight: 900;
+  font-size: 13px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.pt-name {
+  font-weight: 900;
+  font-size: 14px;
+  text-align: center;
+  margin-top: 4px;
+}
+.pt-tag {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  min-height: 28px;
+  line-height: 1.3;
+}
+.pack-tile .btn {
+  width: 100%;
+}
+.pity-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+.pity {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.pity-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.pity-top b {
+  font-size: 16px;
+}
+.p-epic .bar i {
+  background: linear-gradient(90deg, #a855f7, #c084fc);
+}
+.p-leg .bar i {
+  background: linear-gradient(90deg, #f59e0b, #fde68a);
+}
+.p-spe .bar i {
+  background: linear-gradient(90deg, #eab308, #fff);
+}
+.rates {
+  margin-top: 14px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.rates summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.rates-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  margin: 10px 0;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- BOOSTER (visuel) */
+.pack {
+  width: 100%;
+  aspect-ratio: 5 / 8;
+  position: relative;
+  container-type: inline-size;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.55));
+}
+.pack-shape {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: radial-gradient(120% 70% at 50% 35%, color-mix(in srgb, var(--pa) 85%, #fff 15%), var(--pa) 45%, var(--pb) 100%);
+}
+.pack-foil {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0) 0 14px, rgba(255, 255, 255, 0.07) 14px 16px),
+    linear-gradient(130deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.25) 48%, rgba(255, 255, 255, 0) 60%);
+  mix-blend-mode: overlay;
+}
+.pack-shine {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%);
+  transform: translateX(-80%);
+  animation: packShine 4.5s ease-in-out infinite;
+  mix-blend-mode: soft-light;
+}
+@keyframes packShine {
+  0%,
+  55% {
+    transform: translateX(-80%);
+  }
+  85%,
+  100% {
+    transform: translateX(80%);
+  }
+}
+.pack-band {
+  width: 100%;
+  text-align: center;
+  font-family: 'Chakra Petch';
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(0, 0, 0, 0.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  z-index: 1;
+}
+.pack-band.top {
+  margin-top: 9%;
+  padding: 4% 0;
+  font-size: 6.4cqw;
+  letter-spacing: 0.6cqw;
+  white-space: nowrap;
+}
+.pack-band.bot {
+  margin-top: auto;
+  margin-bottom: 9%;
+  padding: 2.5% 0;
+  color: var(--pacc, #fde68a);
+  font-size: 7cqw;
+}
+.pack-emblem {
+  margin-top: 12%;
+  width: 56%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 1;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.06) 60%);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 0 24px rgba(255, 255, 255, 0.25),
+    inset 0 0 18px rgba(0, 0, 0, 0.3);
+}
+.pack-emblem span {
+  font-size: 27cqw;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+}
+.pack-name {
+  margin-top: 10%;
+  font-family: 'Chakra Petch';
+  font-weight: 700;
+  font-size: 10cqw;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 0 6%;
+  line-height: 1.05;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  z-index: 1;
+}
+.pack-count {
+  font-size: 5.4cqw;
+  font-weight: 900;
+  letter-spacing: 2px;
+  opacity: 0.8;
+  margin-top: 3%;
+  z-index: 1;
+}
+[data-pack='prestige'] .pack-shape {
+  background: radial-gradient(120% 70% at 50% 30%, #3f3f46, #0a0a0a 60%), #000;
+}
+[data-pack='prestige'] .pack-shape::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from var(--ang), transparent, rgba(253, 230, 138, 0.35), transparent 30%);
+  animation: spin 6s linear infinite;
+}
+[data-pack='prestige'] .pack-name,
+[data-pack='prestige'] .pack-band {
+  color: #fde68a;
+}
+[data-pack='legendes'] .pack-emblem {
+  border-color: #fde68a;
+  box-shadow: 0 0 30px rgba(253, 230, 138, 0.6);
+}
+[data-pack='france'] .pack-shape {
+  background: linear-gradient(90deg, #1e3a8a 0 33%, #f8fafc 33% 66%, #b91c1c 66%);
+}
+[data-pack='france'] .pack-name {
+  color: #fff;
+}
+@keyframes spin {
+  to {
+    --ang: 360deg;
+  }
+}
