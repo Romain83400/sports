@@ -175,7 +175,10 @@ ui.inspect = (id) => {
       const box = U.$('#photoPick', sheet);
       box.classList.remove('hidden');
       box.innerHTML = '<p class="muted">Recherche de photos…</p>';
-      const list = SM.photoCandidates ? await SM.photoCandidates(c) : [];
+      let list = [];
+      try {
+        list = SM.photoCandidates ? await SM.photoCandidates(c) : [];
+      } catch (e) {}
       if (!list.length) {
         box.innerHTML = `<p class="muted">${SM.photosBlocked ? 'Photos indisponibles ici (aperçu sans internet). Ouvre la version téléchargée ou hébergée.' : 'Aucune autre photo trouvée.'}</p>`;
         return;

@@ -63,6 +63,8 @@ function init() {
   U.$$('.nav-btn').forEach((b) =>
     b.addEventListener('click', () => {
       SM.sfx.click();
+      // Tapping the tab you are on brings back its first screen (e.g. Jouer from inside a mini-game).
+      if (b.dataset.tab === ui.current() && b.dataset.tab === 'play') ui.sub.play = 'hub';
       ui.go(b.dataset.tab);
     })
   );

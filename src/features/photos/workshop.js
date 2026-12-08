@@ -24,7 +24,7 @@ M.atelier = async (i, extra) => {
       <div class="at-head"><h2>🖼️ Atelier photos</h2><span class="muted">${done} / ${moms.length} validés</span></div>
       <div class="at-moment"><b>${U.esc(c.title)}</b><span>${U.esc(c.name)} • ${U.esc(c.place)}</span><small class="muted">« ${U.esc(c.text || '')} »</small></div>
       <p class="muted small">Touche la photo qui montre vraiment ce moment. Si aucune ne va, tape une recherche (en anglais, ça marche mieux) : « Messi trophy 2022 », « Zidane header 1998 »…</p>
-      <form class="at-search row" id="atF"><input id="atQ" placeholder="Autre recherche…" value="${U.esc(extra || '')}"/><button class="btn blue">🔎</button></form>
+      <form class="at-search row" id="atF"><input id="atQ" placeholder="Autre recherche…" value="${U.esc(extra || '')}"/><button class="btn blue" type="submit">🔎</button></form>
       <div class="at-grid" id="atG"><p class="muted">Recherche des photos…</p></div>
       <div class="row at-nav"><button class="btn ghost" id="atP">← Précédent</button><button class="btn ghost" id="atS">Passer →</button></div>
       <div class="row"><select id="atJ">${moms.map((m, k) => `<option value="${k}" ${k === i ? 'selected' : ''}>${picks[m.title] ? '✅' : '⬜'} ${U.esc(m.title)}</option>`).join('')}</select><button class="btn green" id="atE">📤 Exporter mes choix</button></div>

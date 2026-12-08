@@ -71,9 +71,17 @@ export const O = (SM.online = {
   async req(path, opt = {}) {
     const h = { apikey: cfg.key, 'Content-Type': 'application/json', ...(opt.headers || {}) };
     if (cfg.session && !opt.noAuth) h.Authorization = 'Bearer ' + cfg.session.access_token;
-    let r = await fetch(cfg.url.replace(/\/$/, '') + path, { ...opt, headers: h });
-    if (r.status === 401 && cfg.session && cfg.session.refresh_token && !opt.retried) {
-      if (await O.refresh()) return O.req(path, { ...opt, retried: true });
+    let r;
+    try {
+      r = await fetch(cfg.url.replace(/\/$/, '') + path, { ...opt, headers: h });
+    } catch (e) {
+      throw new Error('Serveur injoignable. Vérifie ta connexion internet.', { cause: e });
+    }
+    if (r.status === 401 && cfg.session && !opt.noAuth && !opt.retried) {
+      if (cfg.session.refresh_token && (await O.refresh())) return O.req(path, { ...opt, retried: true });
+      // The session can no longer be renewed (expired, password changed elsewhere): back to the sign-in screen.
+      O.logout();
+      throw new Error('Session expirée : reconnecte-toi.');
     }
     const txt = await r.text();
     let data;
@@ -198,7 +206,7 @@ export const O = (SM.online = {
       saveCfg();
       return 'ok';
     } catch (e) {
-      if (/failed to fetch|networkerror|load failed/i.test(e.message)) return 'offline';
+      if (/injoignable|failed to fetch|networkerror|load failed/i.test(e.message)) return 'offline';
       O.logout();
       return 'none';
     }

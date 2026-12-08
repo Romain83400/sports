@@ -27,15 +27,16 @@ M.renderPlay = () => {
       <p class="muted center">Gains des mini-jeux aujourd'hui : ${U.fmt(earned)} / ${U.fmt(MINI_CAP)} 🪙</p>`;
 };
 
+// Mode buttons (and « ‹ Jouer ») are handled once on #main: the screen's HTML is rebuilt on every render,
+// and the online screen inserts its own back button later.
+U.$('#main').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-mode]');
+  if (!b || ui.current() !== 'play') return;
+  ui.sub.play = b.dataset.mode;
+  ui.render();
+});
+
 ui.afterRender.play = () => {
-  const main = U.$('#main');
-  U.$$('[data-mode]', main).forEach(
-    (b) =>
-      (b.onclick = () => {
-        ui.sub.play = b.dataset.mode;
-        ui.render();
-      })
-  );
   const sub = ui.sub.play || 'hub';
   if (sub === 'arena') arenaBind();
   if (sub === 'hl') hlBind();

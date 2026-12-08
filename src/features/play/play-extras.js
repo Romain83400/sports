@@ -28,14 +28,7 @@ ui.afterRender.play = () => {
     onlineView().then((h) => {
       const r = U.$('#onRoot');
       if (!r) return;
-      r.outerHTML = h;
-      U.$$('[data-mode]', U.$('#main')).forEach(
-        (b) =>
-          (b.onclick = () => {
-            ui.sub.play = b.dataset.mode;
-            ui.render();
-          })
-      );
+      r.outerHTML = h; // its « ‹ Jouer » button is handled by the delegated listener of play-screen.js
       onlineBind();
     });
   }
