@@ -1,0 +1,12 @@
+/* Styles are split by area; the import order is the cascade order. */
+@import './01-base.css';
+@import './02-layout.css';
+@import './03-shop.css';
+@import './04-cards.css';
+@import './05-opening.css';
+@import './06-modal.css';
+@import './07-screens.css';
+@import './08-photos-finishes.css';
+@import './09-extras.css';
+@import './10-packart-splash.css';
+@import './11-polish.css';

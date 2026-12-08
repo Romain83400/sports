@@ -1,0 +1,84 @@
+/* ======================= SAUVEGARDE ======================= */
+import { SM } from './sm.js';
+import { U } from './utils.js';
+
+const SAVE_KEY = 'sportsmasters_v7';
+SM.FREE_COOLDOWN = 30 * 60 * 1000; SM.FREE_MAX = 3;
+SM.defaultSave = () => ({
+  v: 7, created: Date.now(), coins: 600, shards: 100, xp: 0, level: 1,
+  packs: { classic: 2, premium: 1 },
+  freeCharges: 1, lastFreeTick: Date.now(),
+  daily: { last: '', streak: 0 },
+  quests: { date: '', list: [], chest: false },
+  wheel: { date: '', paidSpins: 0 },
+  mini: { date: '', earned: 0 },
+  pity: { epic: 0, leg: 0, special: 0 },
+  coll: {}, // id -> { n: copies, fin: {FIN: count}, best: 'FIN', new: bool }
+  vitrine: [], setRewards: {}, ach: {},
+  arena: { pts: 0, team: [] },
+  market: { next: 0, items: [] },
+  stats: { packs: 0, pulls: 0, arenaWins: 0, hlBest: 0, quizBest: 0, fusions: 0, recycled: 0, legPulls: 0, crafts: 0 },
+  settings: { sound: true, vibrate: true, reduceFx: false, photos: true, photosV: 2 },
+  onboarded: false
+});
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY); if (!raw) return SM.defaultSave();
+    const p = JSON.parse(raw); const d = SM.defaultSave();
+    const merged = Object.assign(d, p);
+    ['daily', 'quests', 'wheel', 'mini', 'pity', 'arena', 'market', 'stats', 'settings'].forEach((k) => { merged[k] = Object.assign(SM.defaultSave()[k], p[k] || {}); });
+    Object.keys(merged.coll).forEach((id) => { const o = merged.coll[id]; if (!SM.cardById[id]) { delete merged.coll[id]; return; }
+      if (o.fin && o.fin.CHROME) { o.fin.REFRACTEUR = (o.fin.REFRACTEUR || 0) + o.fin.CHROME; delete o.fin.CHROME; } if (o.best === 'CHROME') o.best = 'REFRACTEUR'; });
+    if (merged.settings.photosV !== 2) { merged.settings.photos = true; merged.settings.photosV = 2; }
+    return merged;
+  } catch (e) { return SM.defaultSave(); }
+}
+SM.save = load();
+SM.persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SM.save)); } catch (e) {} };
+SM.resetSave = () => { localStorage.removeItem(SAVE_KEY); location.reload(); };
+SM.SAVE_KEY = SAVE_KEY;
+
+SM.owned = (id) => { const o = SM.save.coll[id]; return o && o.n > 0 ? o : null; };
+SM.uniqueCount = () => Object.keys(SM.save.coll).filter((id) => SM.save.coll[id].n > 0).length;
+SM.addCard = (card, fin = 'STANDARD') => {
+  const c = SM.save.coll; let o = c[card.id]; const isNew = !o || o.n <= 0;
+  if (!o) o = c[card.id] = { n: 0, fin: {}, best: 'STANDARD', new: true };
+  o.n++; o.fin[fin] = (o.fin[fin] || 0) + 1;
+  if (SM.FINISHES[fin].rank > SM.FINISHES[o.best || 'STANDARD'].rank) o.best = fin;
+  if (isNew) o.new = true;
+  return isNew;
+};
+SM.cardValue = (card, fin) => Math.round(SM.RARITIES[card.rarity].score * SM.FINISHES[fin || 'STANDARD'].mult);
+SM.collectionScore = () => { let s = 0; for (const id in SM.save.coll) { const o = SM.save.coll[id]; if (o.n > 0) s += SM.cardValue(SM.cardById[id], o.best); } return s; };
+
+/* XP & niveaux */
+SM.xpNeed = (lvl) => 150 + 50 * (lvl - 1);
+SM.levelReward = (lvl) => {
+  const r = { coins: 100 + 25 * lvl, packs: {} };
+  if (lvl % 10 === 0) r.packs.legendes = 1; else if (lvl % 5 === 0) r.packs.premium = 1; else if (lvl % 3 === 0) r.packs.classic = 1;
+  if (lvl % 4 === 0) r.shards = 50 + lvl * 5;
+  return r;
+};
+SM.grant = (r) => {
+  if (!r) return;
+  if (r.coins) SM.save.coins += r.coins;
+  if (r.shards) SM.save.shards += r.shards;
+  if (r.packs) Object.keys(r.packs).forEach((k) => { SM.save.packs[k] = (SM.save.packs[k] || 0) + r.packs[k]; });
+  if (r.xp) SM.addXP(r.xp);
+};
+SM.rewardText = (r) => {
+  const parts = [];
+  if (r.coins) parts.push(`${U.fmt(r.coins)} 🪙`);
+  if (r.shards) parts.push(`${U.fmt(r.shards)} 💎`);
+  if (r.packs) Object.keys(r.packs).forEach((k) => parts.push(`${r.packs[k]}× ${SM.PACKS && SM.PACKS[k] ? SM.PACKS[k].name : k}`));
+  if (r.xp) parts.push(`${r.xp} XP`);
+  return parts.join(' + ');
+};
+SM.addXP = (n) => {
+  SM.save.xp += n;
+  while (SM.save.xp >= SM.xpNeed(SM.save.level)) {
+    SM.save.xp -= SM.xpNeed(SM.save.level); SM.save.level++;
+    const r = SM.levelReward(SM.save.level); SM.grant(r);
+    setTimeout(() => SM.ui && SM.ui.levelUp(SM.save.level, r), 400);
+  }
+};
