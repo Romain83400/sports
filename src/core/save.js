@@ -21,18 +21,30 @@ SM.defaultSave = () => ({
   settings: { sound: true, vibrate: true, reduceFx: false, photos: true, photosV: 2 },
   onboarded: false
 });
-function load() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY); if (!raw) return SM.defaultSave();
-    const p = JSON.parse(raw); const d = SM.defaultSave();
-    const merged = Object.assign(d, p);
-    ['daily', 'quests', 'wheel', 'mini', 'pity', 'arena', 'market', 'stats', 'settings'].forEach((k) => { merged[k] = Object.assign(SM.defaultSave()[k], p[k] || {}); });
-    Object.keys(merged.coll).forEach((id) => { const o = merged.coll[id]; if (!SM.cardById[id]) { delete merged.coll[id]; return; }
-      if (o.fin && o.fin.CHROME) { o.fin.REFRACTEUR = (o.fin.REFRACTEUR || 0) + o.fin.CHROME; delete o.fin.CHROME; } if (o.best === 'CHROME') o.best = 'REFRACTEUR'; });
-    if (merged.settings.photosV !== 2) { merged.settings.photos = true; merged.settings.photosV = 2; }
-    return merged;
-  } catch (e) { return SM.defaultSave(); }
+/* Brings an older or partial save up to the current format. Pure: no storage access.
+   The format stays v7 so existing players keep their collections; add future steps here. */
+export function migrateSave(p, defaults = SM.defaultSave, cardById = SM.cardById) {
+  const d = defaults();
+  const merged = Object.assign(d, p);
+  ['daily', 'quests', 'wheel', 'mini', 'pity', 'arena', 'market', 'stats', 'settings'].forEach((k) => { merged[k] = Object.assign(defaults()[k], p[k] || {}); });
+  merged.coll = merged.coll || {};
+  Object.keys(merged.coll).forEach((id) => { const o = merged.coll[id]; if (!cardById[id]) { delete merged.coll[id]; return; }
+    if (o.fin && o.fin.CHROME) { o.fin.REFRACTEUR = (o.fin.REFRACTEUR || 0) + o.fin.CHROME; delete o.fin.CHROME; } if (o.best === 'CHROME') o.best = 'REFRACTEUR'; });
+  if (merged.settings.photosV !== 2) { merged.settings.photos = true; merged.settings.photosV = 2; }
+  return merged;
 }
+function load() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(SAVE_KEY); if (!raw) return SM.defaultSave();
+    return migrateSave(JSON.parse(raw));
+  } catch (e) {
+    // Unreadable save: keep a copy instead of silently overwriting it on the next persist.
+    if (raw) try { localStorage.setItem(SAVE_KEY + '_backup', raw); } catch (e2) { /* storage full */ }
+    return SM.defaultSave();
+  }
+}
+SM.loadSave = load;
 SM.save = load();
 SM.persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SM.save)); } catch (e) {} };
 SM.resetSave = () => { localStorage.removeItem(SAVE_KEY); location.reload(); };

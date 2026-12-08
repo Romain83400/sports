@@ -23,7 +23,6 @@ function albumView() {
   const cards = book.cards.slice(st.p * PER_PAGE, (st.p + 1) * PER_PAGE);
   const owned = cards.filter((c) => SM.owned(c.id)).length; const full = owned === cards.length; const k = book.key + ':' + st.p; const claimed = s().album[k];
   const totalOwned = book.cards.filter((c) => SM.owned(c.id)).length;
-  const offset = SM.CARDS.indexOf(cards[0]);
   const slots = cards.map((c, i) => {
     const o = SM.owned(c.id); const n = book.cards.indexOf(c) + 1;
     return o ? `<div class="al-slot got">${SM.cardHTML(c, {})}</div>`

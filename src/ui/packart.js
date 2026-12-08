@@ -56,7 +56,7 @@ const CRIMP = '<div class="pk-crimp t"></div><div class="pk-crimp b"></div>';
 
 /* ===== Classique & déclinaisons : aluminium brossé ===== */
 function alu(id, p) {
-  const k = ++uid;
+  ++uid;
   let pal;
   if (id === 'classic') pal = { s: ['#5b7bb0', '#c9d8ef', '#6f8fc4', '#e6eefb', '#7896c8', '#f2f6fd', '#6c8bbf', '#cfdcf1', '#5877ad'], ink: '#0f2547', lite: '#e6eefb' };
   else if (id === 'france') pal = { s: ['#8d97a8', '#e5e9f0', '#9aa4b5', '#f4f6fa', '#a3adbd', '#fbfcfd', '#97a1b2', '#e8ecf2', '#8a94a6'], ink: '#14245a', lite: '#f4f6fa' };

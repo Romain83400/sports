@@ -41,7 +41,6 @@ SM.avatarSVG = (card) => {
   const gid = 'g' + U.hash(card.id).toString(36);
   const h = U.hash(card.name);
   const hair = ['M36 38 Q50 22 64 38 Q62 28 50 26 Q38 28 36 38Z', 'M35 40 Q36 24 50 24 Q64 24 65 40 Q60 31 50 31 Q40 31 35 40Z', 'M37 36 Q50 20 63 36 L63 33 Q50 24 37 33Z', ''][h % 4];
-  const ini = U.initials(card.name);
   const stripe = h % 3;
   return `<svg class="cav" viewBox="0 0 100 100" aria-hidden="true">
       <defs>

@@ -36,7 +36,6 @@ SM.cardHTML = (card, o = {}) => {
   const banner = banners[card.type] ? `<div class="c-banner">${banners[card.type]}</div>` : '';
   const title = (card.type === 'moment' || card.type === 'rivalite') && !o.hideName ? `<div class="c-title">${U.esc(card.title)}</div>` : '';
   const sub = card.type === 'moment' ? `${U.esc(card.place)}` : `${sp.icon} ${U.esc(sp.name)}`;
-  const serial = !locked ? SM.serialOf(card, fin) : '';
   const signTxt = fin === 'AUTO' && !locked ? (card.type === 'rivalite' ? card.a.split(' ').slice(-1)[0] + ' & ' + card.b.split(' ').slice(-1)[0] : card.name) : '';
   const sign = signTxt ? `<div class="c-sign" style="--sfs:${Math.min(12.5, Math.max(7.5, 150 / signTxt.length)).toFixed(1)}cqw">${U.esc(signTxt)}</div>` : '';
   return `<div class="${cls}" data-id="${card.id}" style="--c1:${sp.c1};--c2:${sp.c2};--rc:${rar.color};--rg:${rar.glow}${card.seasonColor ? ';--sc:' + card.seasonColor : ''}">

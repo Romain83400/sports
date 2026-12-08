@@ -38,9 +38,9 @@ Scene.close = () => {
 
 function bindTear() {
   const pack = $('.op-pack .pack'); const glow = $('.tear-glow');
-  let down = false, sx = 0, sy = 0, prog = 0, moved = false;
+  let down = false, sx = 0, prog = 0, moved = false;
   const w = () => pack.getBoundingClientRect().width;
-  pack.addEventListener('pointerdown', (e) => { if (st.torn) return; down = true; moved = false; sx = e.clientX; sy = e.clientY; prog = 0; pack.setPointerCapture(e.pointerId); SM.sfx.init(); });
+  pack.addEventListener('pointerdown', (e) => { if (st.torn) return; down = true; moved = false; sx = e.clientX; prog = 0; pack.setPointerCapture(e.pointerId); SM.sfx.init(); });
   pack.addEventListener('pointermove', (e) => {
     if (!down || st.torn) return; const dx = Math.abs(e.clientX - sx); if (dx > 6) moved = true;
     prog = U.clamp(dx / (w() * 0.8), 0, 1); glow.style.setProperty('--p', prog);

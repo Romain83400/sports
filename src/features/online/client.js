@@ -27,7 +27,7 @@ export const O = SM.online = {
     if (cfg.session && !opt.noAuth) h.Authorization = 'Bearer ' + cfg.session.access_token;
     let r = await fetch(cfg.url.replace(/\/$/, '') + path, { ...opt, headers: h });
     if (r.status === 401 && cfg.session && cfg.session.refresh_token && !opt.retried) { if (await O.refresh()) return O.req(path, { ...opt, retried: true }); }
-    const txt = await r.text(); let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+    const txt = await r.text(); let data; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
     if (!r.ok) throw new Error((data && (data.msg || data.message || data.error_description || data.error)) || ('Erreur ' + r.status));
     return data;
   },

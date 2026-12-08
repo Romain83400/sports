@@ -96,7 +96,7 @@ function zigzag(teeth = 18, depth = 2.2) {
   return `polygon(${pts.join(',')})`;
 }
 function tearLine(y = 15, teeth = 24, d = 1.6) {
-  const top = ['0% 0%', '100% 0%'], bottom = [];
+  const top = ['0% 0%', '100% 0%'];
   const line = []; for (let i = teeth; i >= 0; i--) line.push(`${(i / teeth * 100).toFixed(2)}% ${(y + (i % 2 ? d : -d)).toFixed(2)}%`);
   const topPoly = `polygon(${top.concat(line).join(',')})`;
   const botPoly = `polygon(${line.slice().reverse().concat(['100% 100%', '0% 100%']).join(',')})`;
