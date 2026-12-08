@@ -304,3 +304,12 @@
 .c-ltd {
   display: none !important;
 } /* v9.3 : le cartouche « ÉDITION LIMITÉE » suffit, plus de numéro sur la photo */
+
+/* v9.4 · accessibilité : contour visible au clavier uniquement */
+:focus-visible {
+  outline: 2px solid #f5c451;
+  outline-offset: 2px;
+}
+button:focus:not(:focus-visible) {
+  outline: none;
+}

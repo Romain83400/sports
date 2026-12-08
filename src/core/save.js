@@ -27,7 +27,14 @@ SM.defaultSave = () => ({
   arena: { pts: 0, team: [] },
   market: { next: 0, items: [] },
   stats: { packs: 0, pulls: 0, arenaWins: 0, hlBest: 0, quizBest: 0, fusions: 0, recycled: 0, legPulls: 0, crafts: 0 },
-  settings: { sound: true, vibrate: true, reduceFx: false, photos: true, photosV: 2 },
+  settings: {
+    sound: true,
+    vibrate: true,
+    // effets réduits par défaut si le téléphone demande moins d'animations
+    reduceFx: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+    photos: true,
+    photosV: 2,
+  },
   onboarded: false,
 });
 /* Brings an older or partial save up to the current format. Pure: no storage access.

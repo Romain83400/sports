@@ -33,7 +33,9 @@ ui.modal = (html, o = {}) => {
   m.onclick = (e) => {
     if (e.target === m && !o.sticky) ui.closeModal();
   };
+  m.sticky = !!o.sticky;
   SM.hydrate(m);
+  U.$('.sheet-x', m).focus({ preventScroll: true });
   return U.$('.sheet', m);
 };
 ui.closeModal = () => {
@@ -52,7 +54,11 @@ ui.closeModal = () => {
 ui.go = (t, sub) => {
   tab = t;
   if (sub !== undefined) ui.sub[t] = sub;
-  U.$$('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  U.$$('.nav-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.tab === t);
+    if (b.dataset.tab === t) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
   ui.render();
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
 };
@@ -102,3 +108,9 @@ ui.levelUp = (lvl, r) => {
   ui.toast(`<b>Niveau ${lvl} !</b> ${SM.rewardText(r)}`, 'gold');
   ui.refreshHUD();
 };
+
+/* Clavier : Échap ferme la fenêtre ouverte (sauf les fenêtres « sticky » comme l'accueil). */
+document.addEventListener('keydown', (e) => {
+  const m = U.$('#modal');
+  if (e.key === 'Escape' && m && m.classList.contains('open') && !m.sticky && !U.$('#fullcard')) ui.closeModal();
+});

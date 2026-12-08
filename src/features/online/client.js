@@ -21,6 +21,17 @@ function takeCopy(id, fin) {
         .find((k) => o.fin[k] > 0) || 'STANDARD';
   return true;
 }
+// Rows written by other players are untrusted: only keep finishes the game knows
+// (they end up in HTML attributes and in SM.FINISHES lookups).
+const safeFin = (f) => (Object.prototype.hasOwnProperty.call(SM.FINISHES, f) ? f : 'STANDARD');
+const cleanRow = (r) => {
+  if (r && typeof r === 'object') {
+    if ('fin' in r) r.fin = safeFin(r.fin);
+    if ('give_fin' in r) r.give_fin = safeFin(r.give_fin);
+  }
+  return r;
+};
+const cleanRows = (x) => (Array.isArray(x) ? x.map(cleanRow) : cleanRow(x));
 const ON_KEY = 'sm8_online';
 export let cfg = {};
 try {
@@ -54,7 +65,7 @@ export const O = (SM.online = {
       data = txt;
     }
     if (!r.ok) throw new Error((data && (data.msg || data.message || data.error_description || data.error)) || 'Erreur ' + r.status);
-    return data;
+    return cleanRows(data);
   },
   async refresh() {
     try {

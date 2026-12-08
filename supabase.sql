@@ -101,3 +101,31 @@ language sql security definer set search_path = public as $$
     returning *;
 $$;
 grant execute on function public.claim_sales() to authenticated;
+
+-- ======================= Sécurité (v9.4) =======================
+-- À exécuter une fois, même si la base existe déjà (sans danger si relancé).
+-- 1. Les fonctions ne sont appelables que par les joueurs connectés.
+revoke execute on function public.accept_trade(bigint) from public, anon;
+revoke execute on function public.buy_listing(bigint) from public, anon;
+revoke execute on function public.claim_sales() from public, anon;
+
+-- 2. Seules les finitions connues du jeu sont acceptées (protège l'affichage chez les autres joueurs).
+alter table public.listings drop constraint if exists listings_fin_known;
+alter table public.listings add constraint listings_fin_known
+  check (fin in ('STANDARD','HOLO','GLACE','REFRACTEUR','OR','GALAXIE','PRISME','AUTO','NOIRE')) not valid;
+alter table public.trades drop constraint if exists trades_fin_known;
+alter table public.trades add constraint trades_fin_known
+  check (give_fin in ('STANDARD','HOLO','GLACE','REFRACTEUR','OR','GALAXIE','PRISME','AUTO','NOIRE')) not valid;
+
+-- 3. Après publication, on ne peut plus changer les cartes d'une offre ou d'une vente :
+--    seules les colonnes utilisées par le jeu restent modifiables.
+revoke update on public.trades from anon, authenticated;
+grant update (status, claimed) on public.trades to authenticated;
+revoke update on public.listings from anon, authenticated;
+grant update (status) on public.listings to authenticated;
+
+-- 4. Une offre d'échange ne peut être qu'annulée (si ouverte) ou marquée comme encaissée (si conclue).
+drop policy if exists "gérer ses offres" on public.trades;
+create policy "gérer ses offres" on public.trades for update
+  using (auth.uid() = from_id and status in ('open', 'done'))
+  with check (auth.uid() = from_id and status in ('cancelled', 'done'));

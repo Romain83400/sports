@@ -16,7 +16,8 @@ const RAR_ICON = {
   LIMITEE: '⏳',
 };
 SM.RAR_ICON = RAR_ICON;
-const photoImg = (card, key, cls = '') => `<img class="c-photo ${cls}" data-pk="${U.esc(key)}" data-cid="${card.id}" alt="" />`;
+const photoImg = (card, key, cls = '') =>
+  `<img class="c-photo ${cls}" data-pk="${U.esc(key)}" data-cid="${card.id}" alt="" decoding="async" />`;
 SM.serialOf = (card, fin) => {
   const F = SM.FINISHES[fin];
   if (!F || !F.serial) return '';
