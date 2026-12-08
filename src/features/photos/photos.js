@@ -1,7 +1,7 @@
 /* ======================= PHOTOS (Wikipédia / Wikimedia Commons, chargées automatiquement) ======================= */
 import { SM } from '../../core/sm.js';
 import { U } from '../../core/utils.js';
-import { SPORT_EN, thumbUrl, fileFromUrl, freeLicense, cleanAuthor, plainText } from './photo-score.js';
+import { SPORT_EN, thumbUrl, fileFromUrl, freeLicense, cleanAuthor, plainText, scorePhoto } from './photo-score.js';
 
 // v9.6 : nouvelle clé, car les photos d'action passent avant les portraits mis en cache par sm7_photos4
 const PHOTO_KEY = 'sm7_photos5',
@@ -127,6 +127,53 @@ SM.photoCredit = async (key) => {
     license: lic ? lic.license : plainText(v('LicenseShortName'), 30),
     licenseUrl: lic ? lic.licenseUrl : '',
   });
+};
+/* Atelier : recherche en direct sur Commons, chaque photo notée comme dans scripts/find-action-photos.mjs */
+SM.liveCandidates = async (card, q) => {
+  const kw = (SPORT_EN[card.sport] || ['', ''])[1];
+  const query = q || `"${card.name}" ${kw}`;
+  const d = await getJSON(
+    `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=40&gsrsearch=${encodeURIComponent(query)}&prop=imageinfo&iiprop=url|size|extmetadata&iiextmetadatalanguage=en&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Credit|ImageDescription|Categories|DateTimeOriginal`
+  );
+  const pages = d && d.query ? Object.values(d.query.pages).sort((a, b) => a.index - b.index) : [];
+  const who = { name: card.name, sport: card.sport };
+  const out = [];
+  for (const pg of pages) {
+    const i = pg.imageinfo && pg.imageinfo[0];
+    const m = (i && i.extmetadata) || {};
+    const v = (k) => (m[k] && m[k].value) || '';
+    const lic = i && freeLicense(v('LicenseShortName'), v('LicenseUrl'));
+    const p = i && (String(i.url).match(/\/commons\/([0-9a-f]\/[0-9a-f]{2})\//) || [])[1];
+    if (!lic || !p) continue; // licence non libre : jamais proposée
+    const sc = scorePhoto(
+      {
+        title: pg.title,
+        desc: v('ImageDescription'),
+        cats: v('Categories').split('|'),
+        w: i.width,
+        h: i.height,
+        inOwnCat: !!q, // recherche tapée à la main : on fait confiance au nom
+        credit: v('Artist') + ' ' + v('Credit'),
+        date: plainText(v('DateTimeOriginal'), 40),
+      },
+      who,
+      { moment: card.type === 'moment', year: +card.year || 0 }
+    );
+    const e = {
+      file: pg.title.replace(/^File:/, ''),
+      p,
+      author: cleanAuthor(v('Artist') || v('Credit')),
+      license: lic.license,
+      licenseUrl: lic.licenseUrl,
+      w: i.width,
+      h: i.height,
+      s: sc.s,
+      k: sc.kind === 'action' ? 'a' : 'p',
+    };
+    if (!byFile.has(e.file)) byFile.set(e.file, e);
+    out.push({ ...e, bad: sc.kind === 'bad', why: sc.why });
+  }
+  return out.sort((a, b) => a.bad - b.bad || (a.k === b.k ? b.s - a.s : a.k === 'a' ? -1 : 1));
 };
 async function wikiExact(title, re, lang = 'en') {
   const d = await getJSON(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`);

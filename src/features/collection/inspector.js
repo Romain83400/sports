@@ -108,7 +108,7 @@ ui.inspect = (id) => {
             ${o ? `<button class="btn ${inVit ? 'ghost' : 'green'}" id="iVit">${inVit ? '📌 Retirer de la vitrine' : '📌 Épingler en vitrine'}</button>` : ''}
             ${o && nextFin && upCost ? `<button class="btn purple" id="iUp">✨ Finition ${SM.FINISHES[nextFin].label} (${U.fmt(upCost)} 💎)</button>` : ''}
             ${o && o.n > 1 ? `<button class="btn ghost" id="iRec">♻️ Recycler 1 doublon (+${R.recycle} 💎)</button>` : ''}
-            ${o && SM.save.settings.photos ? `<div class="row photo-row"><button class="btn ghost" id="iPhoto">🖼️ Autre photo</button><button class="btn ghost" id="iCrop">✂️ Recadrer</button><button class="btn ghost" id="iUpload">📁 Ma photo</button></div><input type="file" id="iFile" accept="image/*" hidden />` : ''}
+            ${o && SM.save.settings.photos ? `<div class="row photo-row"><button class="btn ghost" id="iPhoto">🖼️ Autre photo</button><button class="btn ghost" id="iCrop">✂️ Recadrer</button><button class="btn ghost" id="iUpload">📁 Ma photo</button>${c.type === 'athlete' || c.type === 'moment' ? '<button class="btn ghost" id="iAtelier">🔬 Atelier</button>' : ''}</div><input type="file" id="iFile" accept="image/*" hidden />` : ''}
             ${!o && c.type === 'limited' ? `<div class="insp-own miss">⏳ ${c.season === SM.seasonId() ? 'Disponible uniquement dans le booster Édition limitée et le passe de saison' : 'Saison terminée : cette carte ne peut plus être obtenue'}</div>` : ''}
             ${!o && c.type !== 'limited' ? `<button class="btn purple" id="iCraft">🔨 Fabriquer (${U.fmt(R.craft)} 💎)</button>` : ''}
           </div>
@@ -214,6 +214,8 @@ ui.inspect = (id) => {
           })
       );
     };
+  const ba = U.$('#iAtelier', sheet);
+  if (ba && SM.openWorkshop) ba.onclick = () => SM.openWorkshop(c.id);
   const bc = U.$('#iCrop', sheet);
   if (bc) bc.onclick = () => ui.cropMode(sheet, big);
   const bu = U.$('#iUpload', sheet),

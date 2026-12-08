@@ -709,3 +709,67 @@
   text-underline-offset: 2px;
   overflow-wrap: anywhere;
 }
+
+/* Atelier v9.6 : score, licence et auteur sous chaque photo */
+.at-filter {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.at-filter select,
+.at-filter input {
+  flex: 1;
+  min-width: 160px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: inherit;
+  padding: 9px 12px;
+  font: inherit;
+}
+.at-filter form {
+  flex: 2;
+  gap: 6px;
+  margin: 0;
+}
+.at-cell {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.at-pp.is-bad {
+  opacity: 0.55;
+}
+.at-badge,
+.at-src {
+  position: absolute;
+  top: 6px;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(3, 5, 12, 0.78);
+  color: #e2e8f0;
+}
+.at-badge {
+  left: 6px;
+}
+.at-badge.a {
+  color: #86efac;
+}
+.at-badge.p {
+  color: #fde68a;
+}
+.at-badge.bad {
+  color: #fca5a5;
+}
+.at-src {
+  right: 6px;
+  color: #fde68a;
+}
+.at-cred {
+  font-size: 10px;
+  line-height: 1.25;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}

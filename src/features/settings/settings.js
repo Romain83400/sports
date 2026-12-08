@@ -13,7 +13,7 @@ M.settings = () => {
       ${tog('vibrate', 'Vibrations', 'Retour haptique sur mobile')}
       ${tog('reduceFx', 'Effets réduits', 'Moins de particules (appareils modestes)')}
       ${tog('photos', 'Photos des athlètes', 'Charge automatiquement les photos Wikipédia / Commons des athlètes et des moments. Nécessite internet.')}
-      <div class="set-block row"><button class="btn gold" id="atelier">🖼️ Atelier photos des Moments</button><button class="btn ghost" id="clrPh">🔄 Recharger les photos</button></div>
+      <div class="set-block row"><button class="btn gold" id="atelier">🖼️ Atelier photos</button><button class="btn ghost" id="clrPh">🔄 Recharger les photos</button></div>
       <div class="set-block row"><button class="btn ghost" id="autoFr">🙂 Recadrage auto sur le visage : ${SM.save.settings.autoFrame === false ? 'non' : 'oui'}</button></div>
       <div class="set-block">${SM.pwa.canInstall() ? '<button class="btn blue wide" id="install">📲 Installer l\'appli</button>' : `<p class="muted">📲 Pour installer l'appli : sur iPhone, bouton Partager puis « Sur l'écran d'accueil » ; sur Android ou ordinateur, menu du navigateur puis « Installer l'application ».</p>`}</div>
       <div class="set-block row"><button class="btn ghost" id="exp">💾 Exporter</button><button class="btn ghost" id="imp">📂 Importer</button></div>

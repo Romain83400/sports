@@ -36,7 +36,11 @@ Holo, Glace brisée, Réfracteur, Or (numérotée /50), Galaxie, Prisme, Autogra
 
 ## Photos
 
-- Recherche automatique : Wikipédia (en, puis fr), puis Commons. Mise en cache dans le navigateur.
+- Uniquement des photos sous licence libre de Wikimedia Commons (CC0, domaine public, CC BY, CC BY-SA). Jamais de photos d'agences (Getty, AFP, Reuters…), de captures de sites de presse ni d'images générées.
+- Photos d'action (v9.6) : `src/data/action-photos.js` donne pour chaque carte les meilleures photos de l'athlète **en action dans son sport**, avec auteur et licence. Le fichier est préparé à l'avance par `scripts/find-action-photos.mjs` (voir plus bas) et chargé à part. Une liste vide veut dire « aucune photo libre correcte » : la carte garde sa silhouette dessinée plutôt qu'une mauvaise photo.
+- Crédit : la fiche d'une carte affiche « Photo : Auteur — Licence » avec un lien vers la page Commons (obligatoire pour CC BY et CC BY-SA).
+- Recherche automatique en dernier recours (cartes absentes du fichier) : Wikipédia (en, puis fr), puis Commons, fichiers de Commons uniquement. Mise en cache dans le navigateur (clé `sm7_photos5`).
+- Priorités : ta photo (« Ma photo » ou choix dans « Autre photo ») et ton recadrage manuel passent toujours avant le reste.
 - Moments : `src/data/moment-photos.js` donne pour chaque moment des fichiers Commons précis et les catégories de l'événement ; le jeu y prend la photo où figure l'athlète. Les photos de presse (AFP, Getty) sont protégées : quand l'instant n'existe pas en photo libre, on prend la plus proche.
 - Fiche d'une carte possédée : « Autre photo » (choix parmi les photos trouvées), « Recadrer » (glisser + zoom), « Ma photo » (image de l'appareil, gardée dans le navigateur). Réglages → « Recharger toutes les photos ».
 
@@ -55,7 +59,7 @@ src/
     save.js            sauvegarde, migration, XP et niveaux
     collection.js      retrait d'exemplaires
     audio.js, fx.js    sons synthétiques, particules
-  data/                données pures : sports, athlètes (Nom|PAYS|NOTE), Moments, Icônes, Pépites, Rivalités, photos des Moments
+  data/                données pures : sports, athlètes (Nom|PAYS|NOTE), Moments, Icônes, Pépites, Rivalités, photos d'action et des Moments
   ui/                  briques d'interface : ui.js (onglets, modales, toasts), rendu des cartes, visuels des boosters,
                        inclinaison 3D, écran d'accueil, transitions, plein écran, badges
   features/            un dossier par partie du jeu
@@ -68,11 +72,12 @@ src/
     seasons/           saisons et passe
     league/            ligue
     online/            Supabase : compte, sauvegarde cloud, classement, échanges, marché, duels
-    photos/            photos Wikipédia/Commons, recadrage visage, atelier photos
+    photos/            photos Commons, score des photos d'action, crédits, recadrage visage, atelier photos
     settings/          réglages, import/export, mode test
     onboarding/        premier lancement
   styles/              CSS découpé par zone ; index.css les importe dans l'ordre (l'ordre compte)
 public/                icônes et manifeste de l'appli (copiés tels quels)
+scripts/               outils lancés à la main (sélection des photos d'action)
 tests/                 tests Vitest
 supabase.sql           base de données du jeu en ligne
 ```
@@ -105,7 +110,17 @@ Sauvegarde dans le navigateur (localStorage, clé `sportsmasters_v7`, format inc
 
 ## Atelier photos
 
-Réglages → « Atelier photos des Moments » : pour chaque Moment, choisir la bonne photo parmi ~30 trouvées sur Commons (ou faire sa propre recherche). « Exporter mes choix » donne une liste `Titre|Fichier` à intégrer dans `src/data/moment-photos.js` (champ `f`).
+Réglages → « Atelier photos », ou « 🔬 Atelier » dans la fiche d'une carte. Pour une carte (Moment ou athlète), l'atelier montre les photos retenues par le script (★) puis celles trouvées en direct sur Commons, chacune avec son score (🏃 action, 🙂 portrait, ✗ à éviter), son auteur, sa licence et sa taille. On touche la meilleure : elle s'affiche tout de suite sur la carte. Filtres : Moments, athlètes sans photo d'action, tous les athlètes. « Exporter mes choix » donne les lignes à coller dans `src/data/action-photos.js`.
+
+### Préparer les photos d'action (à la main, jamais au build)
+
+```
+node scripts/find-action-photos.mjs --sample          # échantillon de contrôle, n'écrit rien
+node scripts/find-action-photos.mjs --only id1,id2    # quelques cartes
+node scripts/find-action-photos.mjs                   # tout : écrit src/data/action-photos.js et scripts/photos-a-verifier.md
+```
+
+Pour chaque athlète : sa catégorie Commons (via Wikipédia et Wikidata, `SM.WIKI` pour les homonymes), les sous-catégories utiles (« X in 2019 », « X playing… », matchs, tournois), puis une recherche « Nom + sport ». Chaque photo est notée (`src/features/photos/photo-score.js`, testé) : bonus pour les mots d'action (match, dunk, serve, final, vs…), la compétition, le bon sport, le nom dans le titre, une grande taille (≥ 800 px) ; gros malus pour portrait, conférence de presse, interview, cérémonie, costume, autographe, statue, photo d'équipe, et pour une photo prise après la carrière (date de naissance Wikidata). Les réponses de l'API sont gardées dans `.cache/commons/` (ou `PHOTO_CACHE=D:/…`), ce qui permet d'interrompre et de relancer. La liste des cartes à vérifier à la main est dans `scripts/photos-a-verifier.md`.
 
 ## Nouveautés v8
 
