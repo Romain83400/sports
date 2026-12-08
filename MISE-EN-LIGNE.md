@@ -15,6 +15,7 @@ Détails de chaque étape : [LISEZMOI.md](LISEZMOI.md), section « Mettre en pla
   - `SUPABASE_URL` : l'URL du projet (Supabase → Project Settings → API), du type `https://xxxx.supabase.co`
   - `SUPABASE_ANON_KEY` : la clé **anon public** (jamais la clé `service_role`)
 - [ ] **Base de données** : Supabase → SQL Editor → New query → coller la partie « Comptes (v9.5) » de la fin de [supabase.sql](supabase.sql) → Run. (Si la base est neuve : coller tout le fichier.)
+- [ ] **Temps réel** : Supabase → SQL Editor → coller la partie « Temps réel (v9.5) » de la fin de [supabase.sql](supabase.sql) → Run (marché, échanges, classement et duels en direct).
 - [ ] **Liens des e-mails** : Supabase → Authentication → URL Configuration :
   - Site URL : `https://romain83400.github.io/sports/`
   - Redirect URLs : ajouter `https://romain83400.github.io/sports/` et `http://localhost:5173/`

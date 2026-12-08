@@ -126,6 +126,14 @@ Réglages → « Atelier photos des Moments » : pour chaque Moment, choisir la 
 7. **Comptes (v9.5)** : exécuter aussi la partie « Comptes (v9.5) » à la fin de `supabase.sql` (pseudos uniques).
 8. **Anti-robot (Cloudflare Turnstile, gratuit, conseillé)** : sur https://dash.cloudflare.com → Turnstile → Add widget, domaine `romain83400.github.io` (+ `localhost` pour les tests). Copier la « Secret key » dans Supabase → Authentication → Attack Protection → Enable Captcha protection → Turnstile. Copier la « Site key » dans la variable GitHub `TURNSTILE_SITE_KEY` (en local : `VITE_TURNSTILE_SITE_KEY` dans `.env.local`). Les deux vont ensemble : activer l'un sans l'autre bloque toutes les connexions.
 9. **Confirmation des e-mails** : laisser « Confirm email » activé (Authentication → Sign In / Providers → Email). Le joueur clique sur le lien reçu et revient dans le jeu déjà connecté. Les e-mails gratuits de Supabase sont limités à quelques-uns par heure : pour un vrai lancement, brancher un service d'envoi (Authentication → Emails → SMTP Settings, par exemple Brevo ou Resend, gratuits pour démarrer).
+10. **Temps réel (v9.5)** : exécuter aussi la partie « Temps réel (v9.5) » à la fin de `supabase.sql` (marché, échanges, classement et duels en direct). Sans elle, le jeu se rafraîchit toutes les 30 s et au retour sur l'appli.
+
+### Mises à jour en direct (v9.5)
+
+- `SM.persist()` émet `state:changed` (`src/core/bus.js`) : le HUD (pièces, éclats, niveau, pastilles) se met à jour après chaque action. Un changement venu d'ailleurs (autre onglet, sauvegarde du compte, autres joueurs) redessine aussi l'écran affiché, jamais pendant une ouverture de booster, une fenêtre ouverte ou une saisie (`src/features/live/`, règles testées).
+- Plusieurs onglets ouverts restent synchronisés : sauvegarde, connexion et déconnexion (événement `storage`).
+- Supabase Realtime (`src/features/online/realtime.js`, dépendance `@supabase/realtime-js`) : Marché, Échanges, Classement et Duels se redessinent quand un autre joueur agit ; mes ventes et échanges conclus sont encaissés tout de suite. Repli : rafraîchissement toutes les 30 s si Realtime ne répond pas, et au retour sur l'appli.
+- Nouvelle version : la page est servie « réseau d'abord » par le service worker, l'appli vérifie les mises à jour au retour et toutes les 30 min, et affiche « Nouvelle version disponible — Mettre à jour » (`src/app/update.js`).
 
 ### Comptes (v9.5)
 

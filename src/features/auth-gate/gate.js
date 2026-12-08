@@ -123,5 +123,13 @@ async function start(h) {
   enter({ recovery: link === 'recovery' });
 }
 
+/* Another tab signed in or out (features/live re-reads the settings first). */
+function sync() {
+  if (!hooks || document.body.classList.contains('gate-loading')) return;
+  if (!O.logged() && !locked) lock();
+  // the other tab already tied the save of this browser to the account
+  else if (O.logged() && locked && O.owner() === O.uid()) enter();
+}
+
 O.onLogout(lock);
-SM.gate = { start, lock, isLocked: () => locked || document.body.classList.contains('gate-loading') };
+SM.gate = { start, lock, sync, isLocked: () => locked || document.body.classList.contains('gate-loading') };

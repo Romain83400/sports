@@ -3,7 +3,7 @@
   "version": "9.4.0",
   "private": true,
   "type": "module",
-  "description": "SportsMasters \u2014 jeu de collection de cartes sportives (PWA)",
+  "description": "SportsMasters — jeu de collection de cartes sportives (PWA)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -25,5 +25,8 @@
     "vite": "^8.4.2",
     "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@supabase/realtime-js": "^2.120.0"
   }
 }

@@ -48,6 +48,8 @@ import './features/online/duels.js';
 import './features/online/market.js';
 import './features/online/online-screen.js';
 import './features/online/auth-links.js';
+import './features/live/live.js';
+import './features/online/realtime.js';
 import './features/play/play-extras.js';
 import './ui/badges.js';
 import './ui/splash.js';

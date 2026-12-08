@@ -70,3 +70,33 @@ body.gate-locked #main {
     animation-duration: 3s;
   }
 }
+
+/* ================================================================ v9.5 : nouvelle version disponible */
+.upd-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 3500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 14px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  font-size: 14px;
+  max-width: calc(100vw - 24px);
+}
+.upd-bar .btn {
+  padding: 8px 12px;
+}
+.upd-x {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 16px;
+  padding: 6px;
+  cursor: pointer;
+}

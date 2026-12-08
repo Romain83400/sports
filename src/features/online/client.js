@@ -38,6 +38,16 @@ export let cfg = {};
 try {
   cfg = JSON.parse(localStorage.getItem(ON_KEY) || '{}');
 } catch (e) {}
+// Reads the settings again (another tab signed in or out).
+export const reloadCfg = () => {
+  try {
+    cfg = JSON.parse(localStorage.getItem(ON_KEY) || '{}');
+  } catch (e) {
+    cfg = {};
+  }
+  useBuiltIn();
+};
+export const ON_STORAGE_KEY = ON_KEY;
 export const saveCfg = () => {
   try {
     localStorage.setItem(ON_KEY, JSON.stringify(cfg));

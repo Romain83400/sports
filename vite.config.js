@@ -28,7 +28,10 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   const cacheFirst = () => caches.match(e.request).then((r) => r || fetch(e.request).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); } return res; }));
-  if (url.origin === location.origin) e.respondWith(cacheFirst().catch(() => caches.match('./index.html')));
+  // The page itself: network first, so a new version is picked up as soon as it is online (cache when offline).
+  const networkFirst = () => fetch(e.request).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); } return res; }).catch(() => caches.match('./index.html'));
+  if (url.origin === location.origin && e.request.mode === 'navigate') e.respondWith(networkFirst());
+  else if (url.origin === location.origin) e.respondWith(cacheFirst().catch(() => caches.match('./index.html')));
   else if (url.hostname.includes('fonts.')) e.respondWith(cacheFirst());
 });
 `;

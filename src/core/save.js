@@ -1,4 +1,5 @@
 /* ======================= SAUVEGARDE ======================= */
+import { emit } from './bus.js';
 import { SM } from './sm.js';
 import { U } from './utils.js';
 
@@ -87,15 +88,21 @@ SM.persist = () => {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(SM.save));
   } catch (e) {}
+  emit('state:changed', { source: 'local' });
 };
 // Replaces the save in memory (cloud save, another tab) without reloading the page.
 // Modules that add their own fields at start-up register them with SM.onSaveReplaced.
 const replacedHooks = [];
 SM.onSaveReplaced = (f) => replacedHooks.push(f);
-SM.replaceSave = (data) => {
+// source: 'cloud' (account save), 'tab' (another open tab: already stored, so not written again).
+SM.replaceSave = (data, { source = 'cloud' } = {}) => {
   SM.save = migrateSave(JSON.parse(JSON.stringify(data)));
   replacedHooks.forEach((f) => f());
-  SM.persist();
+  if (source !== 'tab')
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(SM.save));
+    } catch (e) {}
+  emit('state:changed', { source });
 };
 SM.resetSave = () => {
   localStorage.removeItem(SAVE_KEY);

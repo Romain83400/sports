@@ -144,3 +144,20 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke execute on function public.pseudo_taken(text) from public;
 grant execute on function public.pseudo_taken(text) to anon, authenticated;
+
+-- ======================= Temps réel (v9.5) =======================
+-- À exécuter une fois, même si la base existe déjà (sans danger si relancé).
+-- Le marché, les échanges, le classement et les duels se mettent à jour en direct chez tous les joueurs.
+-- Les règles de lecture (RLS) restent appliquées : chacun ne reçoit que ce qu'il a le droit de lire.
+do $$
+declare t text;
+begin
+  foreach t in array array['listings', 'trades', 'profiles'] loop
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;
