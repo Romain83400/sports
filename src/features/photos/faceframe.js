@@ -22,12 +22,17 @@ const sig = (u) => {
 };
 const enabled = () => SM.save.settings.autoFrame !== false && SM.save.settings.photos;
 
-// Proportions de la zone photo : carte athlète (photo sur 80 % de la hauteur) ou Moment (pleine carte)
-const GEO = { A: { r: 1 / 1.12, ty: 0.36, face: 0.27 }, M: { r: 1 / 1.4, ty: 0.38, face: 0.2 } };
+// Proportions de la zone photo : carte athlète (photo sur 80 % de la hauteur) ou Moment (pleine carte).
+// ty : hauteur visée pour le visage ; face : taille visée du visage ; zmax : zoom maximal.
+const GEO = { A: { r: 1 / 1.12, ty: 0.36, face: 0.27, zmax: 2.2 }, M: { r: 1 / 1.4, ty: 0.38, face: 0.2, zmax: 2.2 } };
+// Photo d'action : on cadre le corps et le geste. Visage dans le tiers haut, petit, presque pas de zoom
+// (on ne coupe ni la balle, ni la raquette, ni les bras et les jambes en mouvement).
+const ACTION_GEO = { A: { ty: 0.27, face: 0.1, zmax: 1.3 }, M: { ty: 0.3, face: 0.07, zmax: 1.2 } };
 
 /* Calcule position + zoom pour placer le visage en haut au centre de la carte */
-function frameFor(key, W, H, box) {
-  const g = GEO[key[0]] || GEO.A,
+function frameFor(key, W, H, box, mode = '') {
+  const base = GEO[key[0]] || GEO.A;
+  const g = mode === 'action' ? { ...base, ...(ACTION_GEO[key[0]] || ACTION_GEO.A) } : base,
     r = g.r;
   const s = Math.max(r / W, 1 / H),
     RW = W * s,
@@ -40,16 +45,17 @@ function frameFor(key, W, H, box) {
   const y = Math.abs(ay) < 1e-6 ? 0.5 : U.clamp((g.ty - fy) / ay, 0, 1);
   const ox = (ax * x + fx) / r,
     oy = ay * y + fy; // position du visage dans le cadre, en fraction
-  const z = U.clamp(g.face / (box.height * s), 1, 2.2);
+  const z = U.clamp(g.face / (box.height * s), 1, g.zmax);
   const R = (v) => Math.round(v * 1000) / 10;
   return { x: R(x), y: R(y), z: Math.round(z * 100) / 100, ox: R(ox), oy: R(oy), auto: 1 };
 }
 SM.faceFrameFor = frameFor; // exposé pour les tests
 
+const modeOf = (key, url) => (SM.photoKind && SM.photoKind(key, url) === 'a' ? 'action' : '');
 SM.autoFrame = (key, url) => {
   if (!enabled()) return null;
   const e = cache[key];
-  return e && e.f && e.u === sig(url) ? e.f : null;
+  return e && e.f && e.u === sig(url) && (e.m || '') === modeOf(key, url) ? e.f : null;
 };
 
 /* ---------- chargement paresseux du détecteur ---------- */
@@ -98,7 +104,7 @@ async function detect(key, url) {
     })
     .sort((a, b) => b.sc - a.sc)[0].b;
   if (best.height / H < 0.025) return 0; // trop petit pour être fiable
-  return frameFor(key, W, H, { x: best.x, y: best.y, width: best.width, height: best.height });
+  return frameFor(key, W, H, { x: best.x, y: best.y, width: best.width, height: best.height }, modeOf(key, url));
 }
 
 /* ---------- file d'attente : une détection à la fois, sans gêner l'interface ---------- */
@@ -115,7 +121,7 @@ function pump() {
     try {
       const fr = await detect(key, url);
       if (fr !== null) {
-        cache[key] = { u: sig(url), f: fr || 0 };
+        cache[key] = { u: sig(url), f: fr || 0, m: modeOf(key, url) };
         save();
         if (fr && !SM.getFrame(key)) SM.reframe(key);
       }
@@ -130,7 +136,7 @@ function pump() {
 SM.onPhotoLoad = (key, url) => {
   if (!enabled() || broken || !url) return;
   const s = sig(url);
-  if ((cache[key] && cache[key].u === s) || pending.has(key) || failed.has(key + s)) return;
+  if ((cache[key] && cache[key].u === s && (cache[key].m || '') === modeOf(key, url)) || pending.has(key) || failed.has(key + s)) return;
   pending.add(key);
   queue.push({ key, url });
   pump();

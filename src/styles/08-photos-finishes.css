@@ -612,3 +612,100 @@
   justify-content: space-between;
   margin-bottom: 8px;
 }
+
+/* ================================================================ v9.6 : photos d'action */
+/* Aperçu flou (vignette de 60 px) pendant le chargement, à la place exacte de la photo : pas de saut */
+.c-art::before,
+.c-half::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ph, none) 50% 28% / cover no-repeat;
+  filter: blur(7px) saturate(1.1);
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent 98%);
+  mask-image: linear-gradient(#000 62%, transparent 98%);
+}
+.c-art:has(> .c-photo.loading)::before,
+.c-half:has(> .c-photo.loading)::before {
+  opacity: 0.85;
+}
+.card:not(.t-rivalite):has(.c-photo.loading) .c-art {
+  top: 0;
+  height: 80%;
+}
+.t-moment:has(.c-photo.loading) .c-art {
+  height: 100%;
+}
+.c-art:has(> .c-photo.loading) > .cav,
+.c-half:has(> .c-photo.loading) > .cav,
+.card:has(.c-photo.loading) .c-ghost {
+  opacity: 0;
+}
+/* Sans aperçu connu : un reflet qui passe (squelette) */
+.c-art:not([style*='--ph']):has(> .c-photo.loading)::before {
+  opacity: 1;
+  filter: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.09) 50%, transparent 70%) 0 0 / 250% 100%;
+  animation: photoSkel 1.3s linear infinite;
+}
+@keyframes photoSkel {
+  from {
+    background-position: 125% 0;
+  }
+  to {
+    background-position: -125% 0;
+  }
+}
+.cav {
+  transition: opacity 0.3s;
+}
+
+/* Photo d'action : on voit le corps et le geste ; étalonnage commun pour que toutes les photos se ressemblent */
+.c-art > .c-photo.action {
+  object-position: 50% 28%;
+}
+.c-photo.action.ok {
+  filter: saturate(1.08) contrast(1.08) brightness(1.03);
+}
+.c-art > .c-photo.wide.action.ok {
+  filter: sepia(0.12) saturate(1.1) contrast(1.1) brightness(0.98);
+}
+/* Fondu dans la carte : vignettage léger et couleur de la rareté qui remonte du bas */
+.card:not(.t-moment):has(.c-photo.ok) .c-tint {
+  background:
+    radial-gradient(130% 95% at 50% 32%, transparent 58%, rgba(3, 5, 12, 0.5)),
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.35) 0%,
+      transparent 22%,
+      transparent 50%,
+      color-mix(in srgb, var(--rc) 38%, rgba(3, 5, 12, 0.9)) 80%
+    );
+}
+.card:not(.t-rivalite):has(.c-photo.ok) .c-art {
+  background: radial-gradient(90% 70% at 50% 35%, color-mix(in srgb, var(--rc) 22%, transparent), transparent 75%);
+}
+.c-photo.action.ok {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rc) 30%, transparent);
+}
+
+/* Silhouette en mouvement quand il n'y a pas de photo */
+.cav.cav-pose {
+  width: 92%;
+  bottom: 1%;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 6px color-mix(in srgb, var(--rg, #fff) 35%, transparent));
+}
+.c-half .cav.cav-pose {
+  width: 72%;
+}
+
+/* Crédit de la photo dans la fiche carte */
+.photo-credit a {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
