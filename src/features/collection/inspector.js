@@ -2,6 +2,7 @@
 import { SM } from '../../core/sm.js';
 import { U } from '../../core/utils.js';
 import { ui } from '../../ui/ui.js';
+import { creditHTML } from '../photos/photo-score.js';
 
 ui.cropMode = (sheet, card) => {
   const photos = U.$$('.c-photo.ok', card);
@@ -112,13 +113,32 @@ ui.inspect = (id) => {
             ${!o && c.type !== 'limited' ? `<button class="btn purple" id="iCraft">🔨 Fabriquer (${U.fmt(R.craft)} 💎)</button>` : ''}
           </div>
           <div id="photoPick" class="photo-pick hidden"></div>
-          <p class="muted small">Photos : Wikipédia / Wikimedia Commons (licences libres).</p>
+          <p class="muted small photo-credit" id="iCredit">Photos : Wikimedia Commons (licences libres).</p>
         </div>
       </div>`,
     { cls: 'insp-sheet' }
   );
   SM.hydrate && SM.hydrate(sheet);
   const big = U.$('.insp-card .card', sheet);
+  /* Crédit obligatoire (CC BY / BY-SA) : « Photo : Auteur — Licence », lien vers la page Commons.
+     Le texte vient de Commons : creditHTML() le nettoie et l'échappe. */
+  const fillCredit = async () => {
+    const el = U.$('#iCredit', sheet);
+    if (!el || !SM.photoCredit) return;
+    const keys = [...new Set(U.$$('img.c-photo', big).map((im) => im.dataset.pk))];
+    const parts = [];
+    for (const k of keys) {
+      let cr = null;
+      try {
+        cr = await SM.photoCredit(k);
+      } catch (e) {}
+      if (cr && cr.own) parts.push('Photo : la tienne');
+      else if (cr && cr.file) parts.push(creditHTML(cr));
+    }
+    if (parts.length && el.isConnected) el.innerHTML = parts.join('<br />');
+  };
+  fillCredit();
+  U.$$('img.c-photo', big).forEach((im) => im.addEventListener('load', fillCredit));
   big.classList.add('tilt');
   const re = () => {
     ui.inspect(id);

@@ -1,8 +1,10 @@
 /* ======================= PHOTOS (Wikipédia / Wikimedia Commons, chargées automatiquement) ======================= */
 import { SM } from '../../core/sm.js';
 import { U } from '../../core/utils.js';
+import { SPORT_EN, thumbUrl, fileFromUrl, freeLicense, cleanAuthor, plainText } from './photo-score.js';
 
-const PHOTO_KEY = 'sm7_photos4',
+// v9.6 : nouvelle clé, car les photos d'action passent avant les portraits mis en cache par sm7_photos4
+const PHOTO_KEY = 'sm7_photos5',
   CUSTOM_KEY = 'sm7_photos_custom';
 let photoCache = {},
   custom = {};
@@ -12,56 +14,6 @@ try {
 try {
   custom = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '{}');
 } catch (e) {}
-const SPORT_EN = {
-  foot: ['footballer|soccer|football', 'footballer'],
-  basket: ['basketball', 'basketball'],
-  rugby: ['rugby', 'rugby'],
-  hand: ['handball', 'handball'],
-  volley: ['volleyball', 'volleyball'],
-  hockey: ['hockey', 'ice hockey'],
-  nfl: ['football|quarterback|linebacker', 'American football'],
-  baseball: ['baseball', 'baseball'],
-  cricket: ['cricket', 'cricketer'],
-  tennis: ['tennis', 'tennis'],
-  badminton: ['badminton', 'badminton'],
-  pingpong: ['table tennis', 'table tennis'],
-  padel: ['padel', 'padel'],
-  squash: ['squash', 'squash player'],
-  boxe: ['box', 'boxer'],
-  mma: ['martial|mma|fighter|ufc', 'mixed martial artist'],
-  judo: ['judo', 'judoka'],
-  escrime: ['fenc', 'fencer'],
-  lutte: ['wrestl', 'wrestler'],
-  tkd: ['taekwondo|karate', 'taekwondo'],
-  f1: ['racing driver|formula', 'racing driver'],
-  moto: ['motorcycle|rider|motocross|racer', 'motorcycle racer'],
-  rallye: ['rally|driver|racing|racer', 'racing driver'],
-  athle: ['athlete|sprinter|runner|jumper|thrower|hurdler|decathlete|vault|heptathlete|distance|track', 'athlete'],
-  force: ['weightlift|strongman|powerlift', 'weightlifter'],
-  trail: ['runner|ultra|trail|mountaineer|skier', 'ultrarunner'],
-  tri: ['triathl', 'triathlete'],
-  natation: ['swimmer', 'swimmer'],
-  plongeon: ['diver', 'diver'],
-  surf: ['surfer', 'surfer'],
-  voile: ['sailor|yachts', 'sailor'],
-  aviron: ['rower|canoe|kayak|slalom', 'rower'],
-  velo: ['cyclist', 'cyclist'],
-  vtt: ['cyclist|bmx|mountain bike|rider|trials', 'cyclist'],
-  ski: ['skier|ski', 'alpine skier'],
-  biathlon: ['biathl|skier', 'biathlete'],
-  freestyle: ['snowboard|skier|jumper|freestyle', 'snowboarder'],
-  patinage: ['skater|skating', 'skater'],
-  escalade: ['climber|mountaineer', 'climber'],
-  skate: ['skateboard|stunt|motocross|bmx', 'skateboarder'],
-  equitation: ['equestrian|rider|jockey|dressage|jumper', 'equestrian'],
-  gym: ['gymnast', 'gymnast'],
-  golf: ['golfer', 'golfer'],
-  tir: ['archer|shooter', 'archer'],
-  flechettes: ['darts|snooker|pool|billiards', 'darts'],
-  echecs: ['chess', 'chess'],
-  petanque: ['pétanque|petanque|boules', 'pétanque'],
-  esport: ['esports|player|gamer|professional|league|counter', 'esports player'],
-};
 const BANNED = [
   '.svg',
   '.tif',
@@ -84,7 +36,8 @@ const BANNED = [
   'locator',
   'silhouette',
 ];
-const okPhoto = (u) => u && /\.(jpe?g|png|webp)/i.test(u) && !BANNED.some((b) => u.toLowerCase().includes(b));
+const okPhoto = (u) =>
+  u && /\/wikipedia\/commons\//.test(u) && /\.(jpe?g|png|webp)/i.test(u) && !BANNED.some((b) => u.toLowerCase().includes(b));
 const STEPS = [20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920];
 const big = (u, origW) => {
   const m = u.match(/\/(\d+)px-/);
@@ -110,6 +63,71 @@ async function getJSON(url) {
     return null;
   }
 }
+/* ---- Photos d'action choisies à l'avance (src/data/action-photos.js, fichier chargé à part) ---- */
+let ACTION = null;
+const byFile = new Map();
+const actionReady = import('../../data/action-photos.js')
+  .then((m) => {
+    ACTION = m.ACTION_PHOTOS || {};
+    Object.values(ACTION).forEach((list) => list.forEach((e) => byFile.has(e.file) || byFile.set(e.file, e)));
+  })
+  .catch(() => (ACTION = {}));
+const entryFor = (url) => byFile.get(fileFromUrl(url)) || null;
+/* Adresse de la photo d'action d'une clé (« A:id » ou « M:id ») :
+   null = carte absente du fichier (ancienne recherche) ; '' = aucune photo libre correcte (la carte garde son dessin) */
+function actionUrl(key) {
+  if (!ACTION) return null;
+  const id = key.slice(2),
+    own = ACTION[id];
+  if (own && own.length) return thumbUrl(own[0], 500);
+  if (key[0] === 'M') {
+    const c = SM.cardById[id];
+    const a = c && c.baseId ? actionUrl('A:' + c.baseId) : null;
+    return a || (own ? '' : null);
+  }
+  return own ? '' : null;
+}
+/* Liste retenue pour un identifiant de carte (null si la carte n'est pas dans le fichier) */
+SM.actionFor = async (id) => {
+  await actionReady;
+  return ACTION[id] || null;
+};
+/* Toutes les photos d'action d'une carte (Moment : celles de l'instant, puis celles de l'athlète) */
+SM.actionEntries = async (card) => {
+  await actionReady;
+  const ids = card.type === 'moment' ? [card.id, card.baseId] : [card.baseId || card.id];
+  return ids.flatMap((id) => (id && ACTION[id]) || []);
+};
+SM.photoKind = (key, url) => {
+  const e = entryFor(url || SM.photoFor(key));
+  return e ? e.k : '';
+};
+/* Crédit de la photo affichée : auteur + licence (texte nettoyé, à échapper à l'affichage) */
+const credits = {};
+SM.photoCredit = async (key) => {
+  const url = SM.photoFor(key);
+  if (!url) return null;
+  if (url.startsWith('data:')) return { own: true };
+  await actionReady;
+  const file = fileFromUrl(url);
+  if (!file) return null;
+  const e = byFile.get(file);
+  if (e) return e;
+  if (credits[file]) return credits[file];
+  const d = await getJSON(
+    `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Credit&titles=${encodeURIComponent('File:' + file)}`
+  );
+  const pg = d && d.query && Object.values(d.query.pages)[0];
+  const m = (pg && pg.imageinfo && pg.imageinfo[0].extmetadata) || {};
+  const v = (k) => (m[k] && m[k].value) || '';
+  const lic = freeLicense(v('LicenseShortName'), v('LicenseUrl'));
+  return (credits[file] = {
+    file,
+    author: cleanAuthor(v('Artist') || v('Credit')),
+    license: lic ? lic.license : plainText(v('LicenseShortName'), 30),
+    licenseUrl: lic ? lic.licenseUrl : '',
+  });
+};
 async function wikiExact(title, re, lang = 'en') {
   const d = await getJSON(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`);
   if (!d || d.type === 'disambiguation' || !d.thumbnail) return null;
@@ -261,6 +279,12 @@ function resolve(key) {
   if (photoCache[key] !== undefined) return Promise.resolve(photoCache[key]);
   if (inflight[key]) return inflight[key];
   inflight[key] = (async () => {
+    await actionReady;
+    const a = actionUrl(key);
+    if (a !== null) {
+      delete inflight[key];
+      return a;
+    }
     const id = key.slice(2);
     const card = SM.cardById[id];
     if (!card) return '';
@@ -276,7 +300,7 @@ function resolve(key) {
   })();
   return inflight[key];
 }
-SM.photoFor = (key) => custom[key] || photoCache[key] || '';
+SM.photoFor = (key) => custom[key] || actionUrl(key) || photoCache[key] || '';
 /* File d'attente : 4 requêtes en parallèle maximum */
 const queue = [];
 let active = 0;
@@ -323,18 +347,33 @@ SM.setFrame = (key, f) => {
   } catch (e) {}
   U.$$(`img.c-photo[data-pk="${CSS.escape(key)}"]`).forEach((im) => applyFrame(im, key));
 };
+/* Largeur affichée de la carte : le navigateur choisit la vignette 500 ou 960 px (nette sur écran Retina) */
+const sizeOf = (im) => {
+  const c = im.closest('.card');
+  return Math.max(120, Math.round((c && c.clientWidth) || 240)) + 'px';
+};
 function setImg(key, url) {
+  const e = entryFor(url);
   U.$$(`img.c-photo[data-pk="${CSS.escape(key)}"]`).forEach((im) => {
     applyFrame(im, key);
     if (im.getAttribute('src') !== url) {
+      // Aperçu flou (vignette de 60 px) pendant le chargement
+      if (e && im.parentElement) im.parentElement.style.setProperty('--ph', `url("${thumbUrl(e, 60)}")`);
+      im.classList.add('loading');
+      im.classList.toggle('action', !!e && e.k === 'a');
+      if (e) {
+        im.sizes = sizeOf(im);
+        im.srcset = `${thumbUrl(e, 500)} 500w, ${thumbUrl(e, 960)} 960w`;
+      } else im.removeAttribute('srcset');
       im.onload = () => {
+        im.classList.remove('loading');
         im.classList.add('ok');
         im.closest('.c-art') && im.closest('.card').classList.add('has-photo');
         applyFrame(im, key);
         if (SM.onPhotoLoad && !frames[key]) SM.onPhotoLoad(key, url);
       };
       im.onerror = () => {
-        im.classList.remove('ok');
+        im.classList.remove('ok', 'loading');
         if (photoCache[key] === url) {
           delete photoCache[key];
           try {
@@ -366,7 +405,7 @@ SM.hydrate = (root = document) => {
     const k = img.dataset.pk;
     const u = SM.photoFor(k);
     if (u) setImg(k, u);
-    else if (photoCache[k] === '') return;
+    else if (photoCache[k] === '' || actionUrl(k) === '') return;
     else if (io) io.observe(img);
     else {
       queue.push(img);
@@ -377,7 +416,7 @@ SM.hydrate = (root = document) => {
 SM.prefetchPhotos = (cards) =>
   cards.forEach((c) => {
     const k = c.type === 'moment' ? 'M:' + c.id : 'A:' + (c.baseId || c.id);
-    if (c.type !== 'rivalite' && photoCache[k] === undefined) resolve(k);
+    if (c.type !== 'rivalite' && photoCache[k] === undefined && actionUrl(k) === null) resolve(k);
   });
 /* Choix manuel d'une photo (fiche carte) */
 SM.photoCandidates = async (card) => {
@@ -390,6 +429,8 @@ SM.photoCandidates = async (card) => {
     }
   };
   const kw = (SPORT_EN[card.sport] || ['', ''])[1];
+  // D'abord les autres photos d'action choisies à l'avance
+  (await SM.actionEntries(card)).forEach((e) => add(thumbUrl(e, 500)));
   if (card.type === 'moment') {
     (await momentList(card, 16)).forEach((it) => add(it.url));
   }
