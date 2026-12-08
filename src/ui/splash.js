@@ -2,22 +2,27 @@
 import { SM } from '../core/sm.js';
 import { U } from '../core/utils.js';
 
-
 SM.VERSION = 'v9.3';
 
 /* ======================= ÉCRAN D'ACCUEIL ======================= */
-let splashOpen = false; const queued = [];
+let splashOpen = false;
+const queued = [];
 // Les fenêtres d'accueil (bienvenue, récompense du jour) attendent que le joueur touche JOUER
 ['onboarding', 'dailyModal'].forEach((k) => {
-  const f = SM.modes[k]; if (!f) return;
-  SM.modes[k] = (...a) => { if (splashOpen) queued.push(() => f(...a)); else f(...a); };
+  const f = SM.modes[k];
+  if (!f) return;
+  SM.modes[k] = (...a) => {
+    if (splashOpen) queued.push(() => f(...a));
+    else f(...a);
+  };
 });
 
 function splash() {
   if (new URLSearchParams(location.search).has('nosplash')) return;
   splashOpen = true;
   const se = SM.season ? SM.season() : null;
-  const nSports = SM.SPORTS.length, nCards = SM.CARDS.length;
+  const nSports = SM.SPORTS.length,
+    nCards = SM.CARDS.length;
   const crest = `<svg viewBox="0 0 96 110" aria-hidden="true"><defs><linearGradient id="splAu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#F5C451"/><stop offset="1" stop-color="#a16207"/></linearGradient></defs><path d="${SM.LOGO.SHIELD}" fill="none" stroke="url(#splAu)" stroke-width="5" stroke-linejoin="round"/><path d="${SM.LOGO.S}" fill="none" stroke="url(#splAu)" stroke-width="7.5" stroke-linecap="round"/></svg>`;
   const el = document.createElement('div');
   el.id = 'splash';
@@ -36,20 +41,33 @@ function splash() {
         ${se ? `<span class="sp-season">Saison ${se.n} · ${U.esc(se.name)} · ${U.timeLeft(se.end - Date.now())} restants</span>` : ''}
       </div>
       <div class="sp-load"><div class="sp-bar"><i></i></div><div class="sp-meta"><span id="spMsg">Chargement des cartes…</span><span>${SM.VERSION}</span></div></div>`;
-  document.body.appendChild(el); document.body.classList.add('noscroll');
-  const btn = U.$('#spPlay', el), msg = U.$('#spMsg', el);
-  const ready = () => { el.classList.add('ready'); btn.disabled = false; msg.textContent = 'Prêt !'; };
+  document.body.appendChild(el);
+  document.body.classList.add('noscroll');
+  const btn = U.$('#spPlay', el),
+    msg = U.$('#spMsg', el);
+  const ready = () => {
+    el.classList.add('ready');
+    btn.disabled = false;
+    msg.textContent = 'Prêt !';
+  };
   const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   Promise.all([fontsReady, new Promise((r) => setTimeout(r, 900))]).then(ready);
   setTimeout(ready, 3000); // filet de sécurité
   const go = () => {
     if (btn.disabled) return;
-    SM.sfx.init(); SM.sfx.whoosh && SM.sfx.whoosh();
-    el.classList.add('out'); document.body.classList.remove('noscroll');
-    setTimeout(() => { el.remove(); splashOpen = false; queued.splice(0).forEach((f, i) => setTimeout(f, 150 + i * 200)); }, 520);
+    SM.sfx.init();
+    SM.sfx.whoosh && SM.sfx.whoosh();
+    el.classList.add('out');
+    document.body.classList.remove('noscroll');
+    setTimeout(() => {
+      el.remove();
+      splashOpen = false;
+      queued.splice(0).forEach((f, i) => setTimeout(f, 150 + i * 200));
+    }, 520);
   };
   btn.onclick = go;
 }
 
 const start = () => splash();
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+else start();

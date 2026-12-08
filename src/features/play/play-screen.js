@@ -14,7 +14,8 @@ M.renderPlay = () => {
   if (sub === 'hl') return hlView();
   if (sub === 'quiz') return quizView();
   if (sub === 'wheel') return wheelView();
-  const m = SM.save.mini; const earned = m.date === U.today() ? m.earned : 0;
+  const m = SM.save.mini;
+  const earned = m.date === U.today() ? m.earned : 0;
   const wheelFree = SM.save.wheel.date !== U.today();
   return `<h2 class="sec-title">🎮 Jouer</h2>
       <div class="modes">
@@ -28,7 +29,16 @@ M.renderPlay = () => {
 
 ui.afterRender.play = () => {
   const main = U.$('#main');
-  U.$$('[data-mode]', main).forEach((b) => b.onclick = () => { ui.sub.play = b.dataset.mode; ui.render(); });
+  U.$$('[data-mode]', main).forEach(
+    (b) =>
+      (b.onclick = () => {
+        ui.sub.play = b.dataset.mode;
+        ui.render();
+      })
+  );
   const sub = ui.sub.play || 'hub';
-  if (sub === 'arena') arenaBind(); if (sub === 'hl') hlBind(); if (sub === 'quiz') quizBind(); if (sub === 'wheel') wheelBind();
+  if (sub === 'arena') arenaBind();
+  if (sub === 'hl') hlBind();
+  if (sub === 'quiz') quizBind();
+  if (sub === 'wheel') wheelBind();
 };

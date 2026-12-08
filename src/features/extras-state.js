@@ -1,7 +1,6 @@
 /* SportsMasters v8 : dos des cartes, album, saisons & passe, ligue, en ligne */
 import { SM } from '../core/sm.js';
 
-
 export const s = () => SM.save;
 export const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const ensure = () => {

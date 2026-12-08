@@ -1,60 +1,306 @@
 /* v9.1 · autographe discret, posé sur la photo au-dessus du cartouche */
-.c-sign { left: auto; right: 6%; bottom: 42%; max-width: 74%; font-size: var(--sfs, 11cqw); text-align: right; transform: rotate(-7deg); transform-origin: 100% 100%; overflow: hidden; text-overflow: clip; padding: 0 1cqw .6cqw; filter: drop-shadow(0 .3cqw .25cqw rgba(0, 0, 0, .9)); }
-.c-sign::after { left: 30%; right: 2%; bottom: 0; height: .45cqw; opacity: .8; }
-.t-moment .c-sign { bottom: 53%; font-size: var(--sfs, 11cqw); }
-.t-rivalite .c-sign { bottom: 44%; font-size: var(--sfs, 10cqw); }
+.c-sign {
+  left: auto;
+  right: 6%;
+  bottom: 42%;
+  max-width: 74%;
+  font-size: var(--sfs, 11cqw);
+  text-align: right;
+  transform: rotate(-7deg);
+  transform-origin: 100% 100%;
+  overflow: hidden;
+  text-overflow: clip;
+  padding: 0 1cqw 0.6cqw;
+  filter: drop-shadow(0 0.3cqw 0.25cqw rgba(0, 0, 0, 0.9));
+}
+.c-sign::after {
+  left: 30%;
+  right: 2%;
+  bottom: 0;
+  height: 0.45cqw;
+  opacity: 0.8;
+}
+.t-moment .c-sign {
+  bottom: 53%;
+  font-size: var(--sfs, 11cqw);
+}
+.t-rivalite .c-sign {
+  bottom: 44%;
+  font-size: var(--sfs, 10cqw);
+}
 /* v9.1 · numéro d'édition limitée en petite étiquette en haut, plus de bandeau sur la photo */
-.c-ltd { left: 50%; top: -8cqw; transform: translateX(-50%); padding: .9cqw 2.6cqw; gap: 1.4cqw; border: .45cqw solid #fde68a; border-radius: 2cqw; background: rgba(10, 10, 10, .82); box-shadow: 0 1cqw 2cqw rgba(0, 0, 0, .45); backdrop-filter: blur(2px); }
-.c-ltd span { font-size: 3.6cqw; letter-spacing: .6cqw; }
-.c-ltd b { font-size: 3.8cqw; }
-.card:has(.c-photo.ok) .c-ltd { opacity: 1; top: 4.6cqw; }
+.c-ltd {
+  left: 50%;
+  top: -8cqw;
+  transform: translateX(-50%);
+  padding: 0.9cqw 2.6cqw;
+  gap: 1.4cqw;
+  border: 0.45cqw solid #fde68a;
+  border-radius: 2cqw;
+  background: rgba(10, 10, 10, 0.82);
+  box-shadow: 0 1cqw 2cqw rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+}
+.c-ltd span {
+  font-size: 3.6cqw;
+  letter-spacing: 0.6cqw;
+}
+.c-ltd b {
+  font-size: 3.8cqw;
+}
+.card:has(.c-photo.ok) .c-ltd {
+  opacity: 1;
+  top: 4.6cqw;
+}
 /* v9.1 · carte en plein écran */
-#fullcard { position: fixed; inset: 0; z-index: 3500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; background: radial-gradient(80% 60% at 50% 45%, rgba(30, 41, 80, .92), rgba(3, 5, 12, .97)); backdrop-filter: blur(8px); opacity: 0; transition: opacity .28s; }
-#fullcard.open { opacity: 1; }
-.fc-stage { flex: 1; width: 100%; display: grid; place-items: center; min-height: 0; }
-.fc-card { width: min(92vw, calc((100vh - 130px) * 5 / 7), 560px); perspective: 1200px; transform: scale(.85); transition: transform .35s cubic-bezier(.2, .9, .3, 1.2); }
-#fullcard.open .fc-card { transform: none; }
-.fc-card.flipping { animation: fcFlip .4s ease-in-out; }
-@keyframes fcFlip { 50% { transform: rotateY(90deg) scale(.96); } }
-.fc-face .card { cursor: pointer; }
-.fc-face.back .card-back { width: 100%; }
-.fc-face.back { container-type: inline-size; }
-.fc-bar { display: flex; gap: 10px; }
-.fc-hint { font-size: 12px; color: #8b95ad; min-height: 14px; }
-.insp-card > .card { cursor: zoom-in; }
+#fullcard {
+  position: fixed;
+  inset: 0;
+  z-index: 3500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+  background: radial-gradient(80% 60% at 50% 45%, rgba(30, 41, 80, 0.92), rgba(3, 5, 12, 0.97));
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.28s;
+}
+#fullcard.open {
+  opacity: 1;
+}
+.fc-stage {
+  flex: 1;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.fc-card {
+  width: min(92vw, calc((100vh - 130px) * 5 / 7), 560px);
+  perspective: 1200px;
+  transform: scale(0.85);
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+#fullcard.open .fc-card {
+  transform: none;
+}
+.fc-card.flipping {
+  animation: fcFlip 0.4s ease-in-out;
+}
+@keyframes fcFlip {
+  50% {
+    transform: rotateY(90deg) scale(0.96);
+  }
+}
+.fc-face .card {
+  cursor: pointer;
+}
+.fc-face.back .card-back {
+  width: 100%;
+}
+.fc-face.back {
+  container-type: inline-size;
+}
+.fc-bar {
+  display: flex;
+  gap: 10px;
+}
+.fc-hint {
+  font-size: 12px;
+  color: #8b95ad;
+  min-height: 14px;
+}
+.insp-card > .card {
+  cursor: zoom-in;
+}
 /* v9.1 · l'autographe suit le haut du cartouche, quelle que soit sa hauteur */
-.c-plate > .c-sign { position: absolute; bottom: calc(100% + 2.5cqw); right: 5%; left: auto; }
-.t-moment .c-plate > .c-sign, .t-rivalite .c-plate > .c-sign { bottom: calc(100% + 2.5cqw); }
+.c-plate > .c-sign {
+  position: absolute;
+  bottom: calc(100% + 2.5cqw);
+  right: 5%;
+  left: auto;
+}
+.t-moment .c-plate > .c-sign,
+.t-rivalite .c-plate > .c-sign {
+  bottom: calc(100% + 2.5cqw);
+}
 /* v9.1 · marché en ligne */
-.mk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.mk-prev { display: flex; gap: 12px; align-items: center; margin: 8px 0; }
-.mk-mini { width: 90px; flex: none; }
-.mk-filters { margin-top: 4px; }
-.omk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 8px; }
-.omk-item { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 14px; background: var(--panel2, rgba(255, 255, 255, .04)); border: 1px solid var(--line); }
-.omk-c { width: 92px; flex: none; cursor: zoom-in; }
-.omk-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-.omk-info b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.omk-info small { font-size: 12px; }
-.omk-price { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; color: #fde68a; margin: 2px 0 4px; }
-.mk-new { color: #34d399; font-weight: 700; }
-.mk-st { font-weight: 800; font-size: 13px; } .mk-st.sold { color: #34d399; } .mk-st.cancelled { color: #94a3b8; }
+.mk-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.mk-prev {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 8px 0;
+}
+.mk-mini {
+  width: 90px;
+  flex: none;
+}
+.mk-filters {
+  margin-top: 4px;
+}
+.omk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.omk-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--panel2, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--line);
+}
+.omk-c {
+  width: 92px;
+  flex: none;
+  cursor: zoom-in;
+}
+.omk-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.omk-info b {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.omk-info small {
+  font-size: 12px;
+}
+.omk-price {
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: #fde68a;
+  margin: 2px 0 4px;
+}
+.mk-new {
+  color: #34d399;
+  font-weight: 700;
+}
+.mk-st {
+  font-weight: 800;
+  font-size: 13px;
+}
+.mk-st.sold {
+  color: #34d399;
+}
+.mk-st.cancelled {
+  color: #94a3b8;
+}
 /* v9.2 · duels en ligne */
-.du-head h3 { margin: 0 0 4px; }
-.du-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
-.du-stats div { padding: 8px 4px; border-radius: 12px; background: rgba(255, 255, 255, .05); }
-.du-stats b { display: block; font-family: 'Chakra Petch', sans-serif; font-size: 20px; color: #fde68a; }
-.du-stats small { font-size: 10.5px; color: #94a3b8; }
-.du-mine, .du-ot { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.du-warn { color: #fbbf24; font-weight: 700; }
-.du-opp { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); }
-.du-oi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.du-oi small { color: #94a3b8; font-size: 12px; }
-.du-opp .btn { flex: none; }
-.du-h { display: grid; grid-template-columns: 1fr auto 44px; gap: 8px; align-items: center; padding: 6px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
-.du-h small { text-align: right; font-weight: 800; } .du-h.w small { color: #34d399; } .du-h.l small { color: #f87171; }
+.du-head h3 {
+  margin: 0 0 4px;
+}
+.du-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+.du-stats div {
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.du-stats b {
+  display: block;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 20px;
+  color: #fde68a;
+}
+.du-stats small {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+.du-mine,
+.du-ot {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.du-warn {
+  color: #fbbf24;
+  font-weight: 700;
+}
+.du-opp {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+}
+.du-oi {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.du-oi small {
+  color: #94a3b8;
+  font-size: 12px;
+}
+.du-opp .btn {
+  flex: none;
+}
+.du-h {
+  display: grid;
+  grid-template-columns: 1fr auto 44px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.du-h small {
+  text-align: right;
+  font-weight: 800;
+}
+.du-h.w small {
+  color: #34d399;
+}
+.du-h.l small {
+  color: #f87171;
+}
 /* v9.3 · finition rangée sur le filet des stats, plus rien sur la photo */
-.c-stats { position: relative; }
-.c-stats.has-fin { padding-top: 4.2cqw; }
-.c-stats > .c-fin { position: absolute; top: 0; left: 50%; right: auto; transform: translate(-50%, -50%); white-space: nowrap; font-size: 3.6cqw; padding: .5cqw 2.4cqw; border-radius: 3cqw; letter-spacing: .3cqw; line-height: 1.2; box-shadow: 0 0 0 .8cqw rgba(3, 5, 12, .95); }
-.c-ltd { display: none !important; } /* v9.3 : le cartouche « ÉDITION LIMITÉE » suffit, plus de numéro sur la photo */
+.c-stats {
+  position: relative;
+}
+.c-stats.has-fin {
+  padding-top: 4.2cqw;
+}
+.c-stats > .c-fin {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: 3.6cqw;
+  padding: 0.5cqw 2.4cqw;
+  border-radius: 3cqw;
+  letter-spacing: 0.3cqw;
+  line-height: 1.2;
+  box-shadow: 0 0 0 0.8cqw rgba(3, 5, 12, 0.95);
+}
+.c-ltd {
+  display: none !important;
+} /* v9.3 : le cartouche « ÉDITION LIMITÉE » suffit, plus de numéro sur la photo */

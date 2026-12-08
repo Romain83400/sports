@@ -14,7 +14,10 @@ describe('pack definitions', () => {
 });
 
 describe('pack opening', () => {
-  beforeEach(() => { seedRandom(7); freshSave(SM); });
+  beforeEach(() => {
+    seedRandom(7);
+    freshSave(SM);
+  });
 
   it('gives the advertised number of cards and adds them to the collection', () => {
     const pulls = SM.generatePulls('classic');
@@ -29,7 +32,10 @@ describe('pack opening', () => {
     }
   });
 
-  it.each([['premium', 3], ['legendes', 4]])('%s guarantees rarity rank >= %i', (id, min) => {
+  it.each([
+    ['premium', 3],
+    ['legendes', 4],
+  ])('%s guarantees rarity rank >= %i', (id, min) => {
     for (let i = 0; i < 200; i++) expect(Math.max(...SM.generatePulls(id).map(rank))).toBeGreaterThanOrEqual(min);
   });
 
@@ -45,7 +51,9 @@ describe('pack opening', () => {
   });
 
   it('pity timer forces an Épique+ after 10 packs without one', () => {
-    SM.save.pity.epic = 9; SM.save.pity.leg = 0; SM.save.pity.special = 0;
+    SM.save.pity.epic = 9;
+    SM.save.pity.leg = 0;
+    SM.save.pity.special = 0;
     const pulls = SM.generatePulls('classic');
     expect(Math.max(...pulls.map(rank))).toBeGreaterThanOrEqual(3);
     expect(SM.save.pity.epic).toBe(0);
@@ -58,19 +66,33 @@ describe('pack opening', () => {
 });
 
 describe('odds', () => {
-  beforeEach(() => { seedRandom(42); freshSave(SM); });
+  beforeEach(() => {
+    seedRandom(42);
+    freshSave(SM);
+  });
 
   it('rarity frequencies of a classic pack match the weights', () => {
-    const counts = {}; let n = 0;
+    const counts = {};
+    let n = 0;
     for (let i = 0; i < 4000; i++) {
       SM.save.pity = { epic: 0, leg: 0, special: 0 }; // no guarantee on the last card
-      SM.generatePulls('classic').forEach((p) => { counts[p.card.rarity] = (counts[p.card.rarity] || 0) + 1; n++; });
+      SM.generatePulls('classic').forEach((p) => {
+        counts[p.card.rarity] = (counts[p.card.rarity] || 0) + 1;
+        n++;
+      });
     }
     const cfg = SM.getPack('classic');
-    const w = SM.RAR_ORDER.map((k) => { const R = SM.RARITIES[k]; let x = R.weight; if (R.rank >= 3) x *= cfg.boost; if (R.rank >= 6) x *= cfg.special; return [k, x]; });
+    const w = SM.RAR_ORDER.map((k) => {
+      const R = SM.RARITIES[k];
+      let x = R.weight;
+      if (R.rank >= 3) x *= cfg.boost;
+      if (R.rank >= 6) x *= cfg.special;
+      return [k, x];
+    });
     const total = w.reduce((a, [, x]) => a + x, 0);
     for (const [k, x] of w) {
-      const expected = x / total, got = (counts[k] || 0) / n;
+      const expected = x / total,
+        got = (counts[k] || 0) / n;
       // 4 standard deviations of a binomial proportion, plus a small absolute floor
       const tol = 4 * Math.sqrt((expected * (1 - expected)) / n) + 0.001;
       expect(Math.abs(got - expected), k).toBeLessThan(tol);
@@ -78,11 +100,16 @@ describe('odds', () => {
   });
 
   it('finish frequencies match the configured chances', () => {
-    const n = 200000, counts = {};
-    for (let i = 0; i < n; i++) { const f = SM.rollFinish(1); counts[f] = (counts[f] || 0) + 1; }
+    const n = 200000,
+      counts = {};
+    for (let i = 0; i < n; i++) {
+      const f = SM.rollFinish(1);
+      counts[f] = (counts[f] || 0) + 1;
+    }
     const special = Object.keys(SM.FINISHES).filter((f) => f !== 'STANDARD');
     for (const f of special) {
-      const p = SM.FINISHES[f].chance, got = (counts[f] || 0) / n;
+      const p = SM.FINISHES[f].chance,
+        got = (counts[f] || 0) / n;
       expect(Math.abs(got - p), f).toBeLessThan(4 * Math.sqrt((p * (1 - p)) / n) + 0.0005);
     }
     const pStd = 1 - special.reduce((a, f) => a + SM.FINISHES[f].chance, 0);

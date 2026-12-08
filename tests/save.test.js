@@ -32,7 +32,12 @@ describe('save / load', () => {
 
   it('migrates the old CHROME finish to REFRACTEUR and drops unknown cards', () => {
     const id = someId();
-    const s = migrateSave({ coll: { [id]: { n: 3, fin: { CHROME: 2, REFRACTEUR: 1 }, best: 'CHROME' }, 'carte-supprimee': { n: 1, fin: { STANDARD: 1 }, best: 'STANDARD' } } });
+    const s = migrateSave({
+      coll: {
+        [id]: { n: 3, fin: { CHROME: 2, REFRACTEUR: 1 }, best: 'CHROME' },
+        'carte-supprimee': { n: 1, fin: { STANDARD: 1 }, best: 'STANDARD' },
+      },
+    });
     expect(s.coll[id]).toMatchObject({ n: 3, fin: { REFRACTEUR: 3 }, best: 'REFRACTEUR' });
     expect(s.coll['carte-supprimee']).toBeUndefined();
   });
