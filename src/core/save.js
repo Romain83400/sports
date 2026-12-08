@@ -88,6 +88,15 @@ SM.persist = () => {
     localStorage.setItem(SAVE_KEY, JSON.stringify(SM.save));
   } catch (e) {}
 };
+// Replaces the save in memory (cloud save, another tab) without reloading the page.
+// Modules that add their own fields at start-up register them with SM.onSaveReplaced.
+const replacedHooks = [];
+SM.onSaveReplaced = (f) => replacedHooks.push(f);
+SM.replaceSave = (data) => {
+  SM.save = migrateSave(JSON.parse(JSON.stringify(data)));
+  replacedHooks.forEach((f) => f());
+  SM.persist();
+};
 SM.resetSave = () => {
   localStorage.removeItem(SAVE_KEY);
   location.reload();

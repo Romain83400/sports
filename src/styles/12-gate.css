@@ -1,0 +1,72 @@
+/* ================================================================ v9.5 : écran de connexion obligatoire */
+#authGate {
+  display: none;
+}
+body.gate-loading #authGate,
+body.gate-locked #authGate {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow-y: auto;
+  justify-content: center;
+  align-items: flex-start;
+  padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse at top, rgba(59, 130, 246, 0.18), transparent 60%),
+    radial-gradient(ellipse at bottom, rgba(251, 191, 36, 0.1), transparent 55%), var(--bg);
+}
+body.gate-loading .hud,
+body.gate-loading .nav,
+body.gate-loading #main,
+body.gate-locked .hud,
+body.gate-locked .nav,
+body.gate-locked #main {
+  display: none !important;
+}
+.gate-card {
+  width: 100%;
+  max-width: 440px;
+  margin: auto 0;
+}
+.gate-logo {
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 700;
+  font-size: 34px;
+  letter-spacing: 2px;
+  text-align: center;
+}
+.gate-logo span {
+  color: var(--gold);
+}
+.gate-sub {
+  text-align: center;
+  font-size: 14px;
+  margin: 6px 0 0;
+}
+.gate-wait {
+  margin: auto;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.gate-spin {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  border-top-color: var(--gold);
+  animation: gateSpin 0.8s linear infinite;
+}
+@keyframes gateSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate-spin {
+    animation-duration: 3s;
+  }
+}

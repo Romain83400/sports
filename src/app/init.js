@@ -79,15 +79,25 @@ function init() {
       ui.refreshHUD();
     }
   });
+  document.body.classList.add('ready');
+  // Nothing of the game starts before the player is signed in (see features/auth-gate).
+  SM.gate.start({ startGame, welcome });
+}
+
+// Once signed in (or with a valid session already stored).
+function startGame() {
   SM.modes.ensureQuests();
   ui.go('shop');
   setInterval(tick, 1000);
   tick();
+}
+// Welcome window for a new player, daily reward otherwise (after each sign-in).
+function welcome() {
   setTimeout(() => {
+    if (SM.gate.isLocked() || U.$('#modal.open')) return;
     if (!SM.save.onboarded) SM.modes.onboarding();
     else if (SM.save.daily.last !== U.today()) SM.modes.dailyModal();
   }, 500);
-  document.body.classList.add('ready');
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();

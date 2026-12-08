@@ -130,6 +130,8 @@ Réglages → « Atelier photos des Moments » : pour chaque Moment, choisir la 
 ### Comptes (v9.5)
 
 - Inscription : nom d'utilisateur (3 à 20 caractères, lettres, chiffres, `_`, `-`, unique), e-mail, mot de passe (8 caractères minimum, lettres et chiffres), case « au moins 15 ans ou accord d'un parent » (majorité numérique en France), case « conditions d'utilisation et règles de la communauté », vérification anti-robot.
+- **Compte obligatoire (v9.5)** : au lancement, tant que le joueur n'est pas connecté, il ne voit que l'écran de connexion (`src/features/auth-gate/`). Une session déjà valide ouvre directement le jeu ; hors connexion, une session déjà enregistrée suffit pour jouer. Déconnexion : retour à cet écran sans recharger.
+- Sauvegarde à la connexion (`auth-gate/session-rules.js`, testé) : une progression faite sans compte est rattachée au compte ; si l'appareil et le compte ont chacun une progression, le joueur choisit ; la sauvegarde d'un autre compte n'est jamais envoyée. Le compte propriétaire de la sauvegarde de l'appareil est noté dans `sm8_online` (le format de `sportsmasters_v7` ne change pas).
 - Connexion, « Mot de passe oublié ? » (lien par e-mail, puis choix du nouveau mot de passe dans le jeu), confirmation de l'e-mail par lien.
 - Pages Conditions d'utilisation, Règles de la communauté et Confidentialité : `src/features/online/legal.js`. **Modèle de départ à relire** (éditeur, contact) avant l'ouverture au public.
 - Code : `config.js` (serveur intégré au build), `account-rules.js` (règles des formulaires, testées), `captcha.js` (Turnstile), `auth-screen.js` (formulaires), `auth-links.js` (retour depuis les liens des e-mails).

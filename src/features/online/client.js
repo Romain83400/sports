@@ -62,6 +62,7 @@ export const resetCfg = () => {
 const backUrl = () => encodeURIComponent(location.origin + location.pathname);
 // Cloudflare Turnstile token, when the anti-robot check is enabled in Supabase.
 const security = (captcha) => (captcha ? { gotrue_meta_security: { captcha_token: captcha } } : {});
+const logoutHooks = [];
 export const O = (SM.online = {
   configured: () => !!(cfg.url && cfg.key),
   builtIn: hasBuiltInServer,
@@ -174,6 +175,33 @@ export const O = (SM.online = {
   logout() {
     cfg.session = null;
     saveCfg();
+    logoutHooks.forEach((f) => f());
+  },
+  // Called after every sign-out (the sign-in gate comes back).
+  onLogout(f) {
+    logoutHooks.push(f);
+  },
+  // Account this device's save belongs to ('' for a save made without an account).
+  owner: () => cfg.owner || '',
+  setOwner(uid) {
+    cfg.owner = uid || '';
+    saveCfg();
+  },
+  // Checks the stored session with the server (the token is refreshed if needed).
+  // 'ok' | 'none' (no valid session) | 'offline' (server unreachable: keep playing with the stored session)
+  async checkSession() {
+    if (!O.configured() || !O.logged()) return 'none';
+    try {
+      const user = await O.req('/auth/v1/user');
+      if (!user || !user.id) throw new Error('no user');
+      cfg.session.user = user;
+      saveCfg();
+      return 'ok';
+    } catch (e) {
+      if (/failed to fetch|networkerror|load failed/i.test(e.message)) return 'offline';
+      O.logout();
+      return 'none';
+    }
   },
   uid: () => cfg.session && cfg.session.user && cfg.session.user.id,
   async pushProfile() {
@@ -190,7 +218,8 @@ export const O = (SM.online = {
     await O.req('/rest/v1/profiles', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(body) });
   },
   async pushSave() {
-    if (!O.logged()) return;
+    // Only once this device's save is tied to the account (features/auth-gate), never over another account's save.
+    if (!O.logged() || O.owner() !== O.uid()) return;
     await O.pushProfile();
     await O.req('/rest/v1/saves', {
       method: 'POST',

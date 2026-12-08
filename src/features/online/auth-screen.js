@@ -2,15 +2,17 @@
 import { SM } from '../../core/sm.js';
 import { U } from '../../core/utils.js';
 import { ui } from '../../ui/ui.js';
-import { O } from './client.js';
+import { O, cfg, saveCfg } from './client.js';
 import { PASSWORD_MIN, authError, checkEmail, checkSignup } from './account-rules.js';
 import { captchaNeeded, mountCaptcha } from './captcha.js';
 import { bindLegalLinks, legalFooter } from './legal.js';
 
 const form = () => ui.sub.auth || 'login';
+// Redraws the screen holding the forms: the online tab, or the sign-in gate.
+let rerender = () => ui.render();
 const go = (f) => {
   ui.sub.auth = f;
-  ui.render();
+  rerender();
 };
 const captchaBox = () => (captchaNeeded() ? '<div class="captcha" id="auCaptcha"></div>' : '');
 const field = (id, label, attrs) => `<label class="au-field" for="${id}"><span>${label}</span><input id="${id}" ${attrs}/></label>`;
@@ -48,7 +50,31 @@ export function authView() {
       <p class="muted small">Pas encore de compte ? <a href="#" data-au="signup">Créer un compte</a></p>${legalFooter()}${serverLink()}</form>`;
 }
 
-export function authBind(main, { afterLogin }) {
+/* No server written into the site (local development without .env.local): the player pastes it. */
+export const serverView = () =>
+  `<div class="on-box"><h3>Connecter le serveur</h3><p class="muted">Le jeu en ligne utilise Supabase (gratuit). Crée un projet sur supabase.com, exécute le script <b>supabase.sql</b> fourni avec le jeu, puis colle ici l'URL du projet et la clé publique « anon ». Le guide est dans LISEZMOI.md.</p>
+      <input id="onUrl" placeholder="https://xxxx.supabase.co"/><input id="onKey" placeholder="Clé anon (eyJ…)"/><button class="btn blue wide" type="button" id="onSave">Enregistrer</button></div>`;
+
+export function serverBind(root, redraw) {
+  const sv = U.$('#onSave', root);
+  if (!sv) return;
+  sv.onclick = () => {
+    const url = U.$('#onUrl', root).value.trim();
+    const key = U.$('#onKey', root).value.trim();
+    if (!/^https:\/\//.test(url) || key.length < 20) {
+      ui.toast('URL ou clé invalide');
+      return;
+    }
+    cfg.url = url;
+    cfg.key = key;
+    saveCfg();
+    redraw();
+  };
+}
+
+/* afterLogin(kind) runs once the player is signed in: kind is 'login' or 'signup'. */
+export function authBind(main, { afterLogin, redraw }) {
+  rerender = redraw || (() => ui.render());
   const fm = U.$('#auForm', main);
   if (!fm) return;
   const val = (id) => {
@@ -108,13 +134,12 @@ export function authBind(main, { afterLogin }) {
           ui.modal(
             `<h2>📧 Vérifie ta boîte mail</h2><p>Un lien de confirmation vient d'être envoyé à <b>${U.esc(email)}</b>. Clique dessus pour activer ton compte : tu reviendras ici, déjà connecté.</p><p class="muted small">Rien reçu ? Regarde dans les indésirables.</p>`
           );
-          ui.render();
+          rerender();
           return;
         }
-        await O.pushSave();
         SM.sfx && SM.sfx.fanfare && SM.sfx.fanfare();
         ui.toast('🎉 Compte créé !', 'gold');
-        ui.render();
+        await afterLogin('signup');
       });
     }
     const bad = checkEmail(email);
@@ -131,7 +156,7 @@ export function authBind(main, { afterLogin }) {
     return run(async () => {
       msg('Connexion…');
       await O.login(email, val('auPass'), captcha.token());
-      await afterLogin();
+      await afterLogin('login');
     });
   };
 }

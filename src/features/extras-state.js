@@ -10,3 +10,4 @@ const ensure = () => {
   S.league = Object.assign({ week: '', div: 0, team: [], results: {}, pending: null, history: [] }, S.league || {});
 };
 ensure();
+SM.onSaveReplaced(ensure);

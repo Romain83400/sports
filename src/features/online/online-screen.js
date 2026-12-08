@@ -1,10 +1,10 @@
 import { SM } from '../../core/sm.js';
 import { U } from '../../core/utils.js';
-import { O, cardName, cfg, resetCfg, saveCfg } from './client.js';
+import { O, cardName, cfg, resetCfg } from './client.js';
 import { duelBind, duelView } from './duels.js';
 import { marketBind, marketView } from './market.js';
 import { ui } from '../../ui/ui.js';
-import { authBind, authView } from './auth-screen.js';
+import { authBind, authView, serverBind, serverView } from './auth-screen.js';
 
 export async function onlineView() {
   const tab = ui.sub.online || 'compte';
@@ -18,12 +18,7 @@ export async function onlineView() {
       ]
         .map(([k, l]) => `<button class="seg-btn ${tab === k ? 'on' : ''}" data-on="${k}">${l}</button>`)
         .join('')}</div>`;
-  if (!O.configured())
-    return (
-      head +
-      `<div class="on-box"><h3>Connecter le serveur</h3><p class="muted">Le jeu en ligne utilise Supabase (gratuit). Crée un projet sur supabase.com, exécute le script <b>supabase.sql</b> fourni avec le jeu, puis colle ici l'URL du projet et la clé publique « anon ». Le guide est dans LISEZMOI.md.</p>
-      <input id="onUrl" placeholder="https://xxxx.supabase.co"/><input id="onKey" placeholder="Clé anon (eyJ…)"/><button class="btn blue wide" id="onSave">Enregistrer</button></div>`
-    );
+  if (!O.configured()) return head + serverView();
   if (!O.logged()) return head + authView();
   if (tab === 'compte')
     return (
@@ -59,18 +54,7 @@ export async function onlineBind() {
         ui.render();
       })
   );
-  const sv = U.$('#onSave', main);
-  if (sv)
-    sv.onclick = () => {
-      cfg.url = U.$('#onUrl', main).value.trim();
-      cfg.key = U.$('#onKey', main).value.trim();
-      if (!/^https:\/\//.test(cfg.url) || cfg.key.length < 20) {
-        ui.toast('URL ou clé invalide');
-        return;
-      }
-      saveCfg();
-      ui.render();
-    };
+  serverBind(main, () => ui.render());
   const rs = U.$('#onReset', main);
   if (rs)
     rs.onclick = () => {
@@ -113,11 +97,7 @@ export async function onlineBind() {
       }
     };
   const out = U.$('#onOut', main);
-  if (out)
-    out.onclick = () => {
-      O.logout();
-      ui.render();
-    };
+  if (out) out.onclick = () => O.logout(); // the sign-in gate takes over (see features/auth-gate)
   if (O.logged() && tab === 'classement') {
     const box = U.$('#onLb', main);
     try {
@@ -200,7 +180,9 @@ function restoreModal(cloud) {
     O.pushSave().catch(() => {});
   };
   U.$('#rsYes', sh).onclick = () => {
-    localStorage.setItem(SM.SAVE_KEY, JSON.stringify(cloud.data));
-    location.reload();
+    SM.replaceSave(cloud.data);
+    ui.closeModal();
+    ui.toast('☁️ Sauvegarde récupérée', 'green');
+    ui.render();
   };
 }
