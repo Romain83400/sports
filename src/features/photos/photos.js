@@ -448,6 +448,15 @@ function paint(im, key, url, e) {
     im.src = url;
   }
 }
+/* Photos surveillées : l'observateur garde en vie chaque image qu'il surveille, et une image garde en vie tout
+   l'ancien écran dont elle faisait partie. On cesse donc de surveiller les images retirées de la page à chaque
+   nouvel affichage (sinon chaque changement d'écran laissait des milliers d'éléments en mémoire). */
+const watched = new Set();
+const unwatch = (im) => {
+  watched.delete(im);
+  if (io) io.unobserve(im);
+};
+const pruneWatched = () => watched.forEach((im) => im.isConnected || unwatch(im));
 const io =
   'IntersectionObserver' in window
     ? new IntersectionObserver(
@@ -455,7 +464,7 @@ const io =
           es.forEach((e) => {
             if (e.isIntersecting) {
               const im = e.target;
-              io.unobserve(im);
+              unwatch(im);
               if (!widths.has(im)) widths.set(im, e.boundingClientRect.width);
               const u = SM.photoFor(im.dataset.pk);
               if (u) paint(im, im.dataset.pk, u, entryFor(u));
@@ -472,13 +481,16 @@ const io =
    ouvrir la collection ne lance plus des centaines de téléchargements d'un coup. */
 SM.hydrate = (root = document) => {
   if (!SM.save.settings.photos || SM.photosBlocked) return;
+  pruneWatched();
   const ready = [];
   U.$$('img.c-photo:not([src])', root).forEach((img) => {
     const k = img.dataset.pk;
     const u = SM.photoFor(k);
     if (!u && (photoCache[k] === '' || actionUrl(k) === '')) return;
-    if (io) io.observe(img);
-    else if (u) ready.push([img, k, u]);
+    if (io) {
+      watched.add(img);
+      io.observe(img);
+    } else if (u) ready.push([img, k, u]);
     else {
       queue.push(img);
       pump();
