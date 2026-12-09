@@ -38,18 +38,32 @@ const athleteKey = {};
 SM.SPORTS.forEach((s) => {
   SM.cardsBySport[s.id] = [];
 });
-Object.keys(SM.ATHLETES_RAW).forEach((sid) => {
+/* Athlètes importés de Wikidata (src/data/athletes/, générés par scripts/import-athletes.mjs) : ajoutés après les
+   athlètes choisis à la main. Format : Nom|PAYS|NOTE|QID|titre Wikipédia (en)|F|année de naissance|suffixe d'id */
+const RAW = { ...SM.ATHLETES_RAW };
+if (SM.ATHLETES_WIKIDATA)
+  Object.keys(SM.ATHLETES_WIKIDATA).forEach((k) => {
+    if (SM.ATHLETES_WIKIDATA[k]) RAW[k] = RAW[k] ? RAW[k] + ';' + SM.ATHLETES_WIKIDATA[k] : SM.ATHLETES_WIKIDATA[k];
+  });
+Object.keys(RAW).forEach((sid) => {
   const sp = SM.sportById[sid];
-  SM.ATHLETES_RAW[sid].split(';').forEach((entry) => {
-    const [name, cc, o] = entry.split('|');
+  if (!sp) return;
+  RAW[sid].split(';').forEach((entry) => {
+    const [name, cc, o, qid, wiki, sex, born, suffix] = entry.split('|');
     const ovr = parseInt(o, 10);
-    const id = `${sid}-${U.slug(name)}`;
+    const id = `${sid}-${U.slug(name)}${suffix ? '-' + suffix : ''}`;
     if (SM.cardById[id]) return;
     const card = { id, name, cc, ovr, sport: sid, rarity: SM.rarityFromOvr(ovr), type: 'athlete', ...stats(ovr, id, sp.cat) };
+    if (qid) {
+      card.qid = qid;
+      if (sex === 'F') card.female = true;
+      if (born) card.born = +born;
+      if (wiki && SM.WIKI && !SM.WIKI[id]) SM.WIKI[id] = wiki;
+    }
     SM.CARDS.push(card);
     SM.cardById[id] = card;
     SM.cardsBySport[sid].push(card);
-    athleteKey[name + '|' + sid] = card;
+    athleteKey[name + '|' + sid] ||= card; /* un homonyme importé ne remplace pas l'athlète choisi à la main */
   });
 });
 SM.MOMENTS_RAW.forEach((m) => {

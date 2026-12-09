@@ -55,11 +55,12 @@ src/
     sm.js              espace partagé SM (remplace l'ancien window.SM)
     utils.js           utilitaires (U)
     rarity.js          raretés et finitions
-    cards.js           construction des 1 809 cartes, éditions limitées
+    cards.js           construction des cartes (athlètes choisis à la main + importés de Wikidata), éditions limitées
     save.js            sauvegarde, migration, XP et niveaux
     collection.js      retrait d'exemplaires
     audio.js, fx.js    sons synthétiques, particules
   data/                données pures : sports, athlètes (Nom|PAYS|NOTE), Moments, Icônes, Pépites, Rivalités, photos d'action et des Moments
+    athletes/          athlètes importés de Wikidata, un fichier par sport (générés, ne pas modifier à la main)
   ui/                  briques d'interface : ui.js (onglets, modales, toasts), rendu des cartes, visuels des boosters,
                        inclinaison 3D, écran d'accueil, transitions, plein écran, badges
   features/            un dossier par partie du jeu
@@ -77,7 +78,7 @@ src/
     onboarding/        premier lancement
   styles/              CSS découpé par zone ; index.css les importe dans l'ordre (l'ordre compte)
 public/                icônes et manifeste de l'appli (copiés tels quels)
-scripts/               outils lancés à la main (sélection des photos d'action)
+scripts/               outils lancés à la main (import des athlètes, vérification, sélection des photos d'action)
 tests/                 tests Vitest
 supabase.sql           base de données du jeu en ligne
 ```
@@ -108,6 +109,26 @@ Où est passé l'ancien code (v9.3 → v9.4) :
 
 Sauvegarde dans le navigateur (localStorage, clé `sportsmasters_v7`, format inchangé : les collections existantes sont conservées), export/import dans les réglages. Si une sauvegarde est illisible, une copie est gardée sous `sportsmasters_v7_backup` au lieu d'être écrasée.
 
+## Athlètes : import depuis Wikidata
+
+Les ~1 600 athlètes de `src/data/athletes.js` et `extra.js` sont choisis à la main : leur nom et leur note ne changent jamais. Les autres (≈ 10 000 en tout) viennent de Wikidata, jamais écrits de mémoire, avec un script lancé à la main (jamais pendant le build) :
+
+```
+SM_CACHE=D:/sm-cache node scripts/import-athletes.mjs --sports foot,petanque --sample   # essai : classement affiché, rien d'écrit
+SM_CACHE=D:/sm-cache node scripts/import-athletes.mjs --all --write --report rapport.md   # tout : écrit src/data/athletes/<sport>.js
+node scripts/check-athletes.mjs                                                         # vérifications + tableau par sport
+```
+
+- `scripts/import-sports.mjs` : pour chaque sport, les métiers Wikidata (P106) ou le titre (grands maîtres aux échecs), l'objectif, la part de femmes réservée, les filtres propres au sport (clubs pour le foot, équipe pour l'esport…).
+- Filtres : humains (Q5), majeurs, au moins une page Wikipédia fr ou en, pays connu ; écartés : condamnés (P1399), personnes connues surtout pour autre chose (écrivain, acteur, politique, scientifique… sauf vraie carrière sportive), entraîneurs jamais internationaux.
+- Note (OVR 60-99) : notoriété (nombre de Wikipédias, longueur des articles) + palmarès (médailles olympiques, distinctions, compétitions, sélections) + petit bonus pour les anciens, puis rang en centiles **dans le sport, hommes et femmes séparément**, selon une pyramide fixe : ~1 % à 95+, ~4 % à 90-94, ~15 % à 84-89, ~35 % à 75-83, le reste à 60-74.
+- Doublons : par QID, puis par nom normalisé (accents, tirets, initiales, translittérations). Un athlète déjà dans le jeu est relié à une seule personne Wikidata (même titre Wikipédia, sinon même pays). Un homonyme reçoit un id avec suffixe (année de naissance).
+- Format d'une ligne : `Nom|PAYS|NOTE|QID|titre Wikipédia anglais|F|année de naissance|suffixe d'id` (les 3 premiers champs comme avant).
+- Corrections à la main : `scripts/athletes-overrides.mjs` (par QID : nom affiché, note forcée, exclusion), puis relancer l'import.
+- Les réponses de Wikidata sont gardées en cache (`.cache/` ou `SM_CACHE`) : on peut interrompre et relancer.
+- Les athlètes importés vont dans un fichier JS à part (`athletes-*.js`), préchargé en parallèle du code.
+- Photos des nouveaux athlètes, par lots (chaque lot est ajouté à `action-photos.js`) : `node scripts/find-action-photos.mjs --new --batch 500 --write`.
+
 ## Atelier photos
 
 Réglages → « Atelier photos », ou « 🔬 Atelier » dans la fiche d'une carte. Pour une carte (Moment ou athlète), l'atelier montre les photos retenues par le script (★) puis celles trouvées en direct sur Commons, chacune avec son score (🏃 action, 🙂 portrait, ✗ à éviter), son auteur, sa licence et sa taille. On touche la meilleure : elle s'affiche tout de suite sur la carte. Filtres : Moments, athlètes sans photo d'action, tous les athlètes. « Exporter mes choix » donne les lignes à coller dans `src/data/action-photos.js`.
@@ -118,6 +139,7 @@ Réglages → « Atelier photos », ou « 🔬 Atelier » dans la fiche d'une ca
 node scripts/find-action-photos.mjs --sample          # échantillon de contrôle, n'écrit rien
 node scripts/find-action-photos.mjs --only id1,id2    # quelques cartes
 node scripts/find-action-photos.mjs                   # tout : écrit src/data/action-photos.js et scripts/photos-a-verifier.md
+node scripts/find-action-photos.mjs --new --batch 500 --write   # seulement les cartes sans ligne, par lots (relancer pour continuer)
 ```
 
 Pour chaque athlète : sa catégorie Commons (via Wikipédia et Wikidata, `SM.WIKI` pour les homonymes), les sous-catégories utiles (« X in 2019 », « X playing… », matchs, tournois), puis une recherche « Nom + sport ». Chaque photo est notée (`src/features/photos/photo-score.js`, testé) : bonus pour les mots d'action (match, dunk, serve, final, vs…), la compétition, le bon sport, le nom dans le titre, une grande taille (≥ 800 px) ; gros malus pour portrait, conférence de presse, interview, cérémonie, costume, autographe, statue, photo d'équipe, et pour une photo prise après la carrière (date de naissance Wikidata). Les réponses de l'API sont gardées dans `.cache/commons/` (ou `PHOTO_CACHE=D:/…`), ce qui permet d'interrompre et de relancer. La liste des cartes à vérifier à la main est dans `scripts/photos-a-verifier.md`.
