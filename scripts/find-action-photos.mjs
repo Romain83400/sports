@@ -4,6 +4,9 @@
      node scripts/find-action-photos.mjs                 tout (athlètes + Moments), écrit src/data/action-photos.js
      node scripts/find-action-photos.mjs --sample        échantillon de contrôle, affiche les choix sans rien écrire
      node scripts/find-action-photos.mjs --only id1,id2  quelques cartes, affiche les choix sans rien écrire (--write : écrit quand même)
+     node scripts/find-action-photos.mjs --new --batch 500 --write
+                                                         seulement les athlètes absents de action-photos.js, par lots de 500 :
+                                                         chaque lot est ajouté au fichier, relancer pour le lot suivant
    Les réponses de l'API sont gardées dans .cache/commons/ (ignoré par git) : on peut interrompre et relancer. */
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -15,6 +18,8 @@ import { ATHLETES_RAW } from '../src/data/athletes.js';
 import { ATHLETES_EXTRA, MOMENTS_EXTRA, WIKI, MOMENT_QUERY } from '../src/data/extra.js';
 import { MOMENTS_RAW } from '../src/data/specials.js';
 import { MOMENT_PHOTO } from '../src/data/moment-photos.js';
+import { ATHLETES_WIKIDATA } from '../src/data/athletes/index.js';
+import { ACTION_PHOTOS } from '../src/data/action-photos.js';
 import { SPORT_EN, scorePhoto, preScore, freeLicense, cleanAuthor, plainText, rankPhotos } from '../src/features/photos/photo-score.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,7 +27,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = process.env.PHOTO_CACHE || join(ROOT, '.cache', 'commons');
 const OUT = join(ROOT, 'src', 'data', 'action-photos.js');
 const REPORT = join(ROOT, 'scripts', 'photos-a-verifier.md');
-const UA = 'SportsMastersPhotoCurator/1.0 (https://github.com/Romain83400/sports; hand-run curation script, a few requests per second)';
+const UA = 'SportsMastersPhotoCurator/1.0 (hand-run photo curation for a hobby card game; a few requests per second, cached)';
 const PAUSE = 120; // ms entre deux appels réseau (les réponses en cache n'attendent pas)
 const args = process.argv.slice(2);
 const opt = (k) => {
@@ -109,6 +114,14 @@ function athletes() {
       seen.add(id);
       out.push({ id, name, sport: sid });
     }
+  for (const [sid, raw] of Object.entries(ATHLETES_WIKIDATA))
+    for (const entry of raw ? raw.split(';') : []) {
+      const [name, , , qid, wiki, , , suffix] = entry.split('|');
+      const id = `${sid}-${U.slug(name)}${suffix ? '-' + suffix : ''}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push({ id, name, sport: sid, qid, wiki: wiki || name });
+    }
   return out;
 }
 function moments(byKey) {
@@ -155,7 +168,9 @@ async function commonsCats(qids) {
   }
   return res;
 }
-async function resolveCategories(list) {
+async function resolveCategories(all) {
+  const known = all.filter((a) => a.qid);
+  const list = all.filter((a) => !a.qid);
   const title = (a) => WIKI[a.id] || a.name;
   const en = await wikiPages('en', [...new Set(list.map(title))]);
   const sportOk = (a, p) => {
@@ -166,7 +181,12 @@ async function resolveCategories(list) {
   const missing = list.filter((a) => !sportOk(a, en[title(a)]));
   const fr = await wikiPages('fr', [...new Set(missing.map((a) => a.name))]);
   const page = (a) => (sportOk(a, en[title(a)]) ? en[title(a)] : fr[a.name]);
-  const cats = await commonsCats([...new Set(list.map((a) => page(a) && page(a).qid).filter(Boolean))]);
+  const cats = await commonsCats([...new Set([...list.map((a) => page(a) && page(a).qid), ...known.map((a) => a.qid)].filter(Boolean))]);
+  known.forEach((a) => {
+    const w = cats[a.qid];
+    a.cat = w && w.cat ? 'Category:' + w.cat : '';
+    a.born = (w && w.born) || 0;
+  });
   list.forEach((a) => {
     const p = page(a);
     const w = p && cats[p.qid];
@@ -389,8 +409,11 @@ async function main() {
   const byKey = Object.fromEntries(all.map((a) => [a.id, a]));
   const moms = moments(byKey);
   const only = args.includes('--sample') ? SAMPLE : opt('--only') ? opt('--only').split(',') : null;
-  const ath = only ? all.filter((a) => only.includes(a.id)) : all;
-  const mom = only ? moms.filter((m) => only.includes(m.id)) : args.includes('--no-moments') ? [] : moms;
+  /* --new : seulement les athlètes qui n'ont encore aucune ligne dans action-photos.js (reprise : relancer pour le lot suivant) */
+  const fresh = args.includes('--new');
+  const batch = +opt('--batch') || Infinity;
+  const ath = only ? all.filter((a) => only.includes(a.id)) : fresh ? all.filter((a) => !ACTION_PHOTOS[a.id]).slice(0, batch) : all;
+  const mom = only ? moms.filter((m) => only.includes(m.id)) : fresh || args.includes('--no-moments') ? [] : moms;
   if (only) {
     const known = new Set([...ath, ...mom].map((c) => c.id));
     only.filter((id) => !known.has(id)).forEach((id) => console.warn('Carte inconnue :', id));
@@ -432,7 +455,9 @@ async function main() {
   console.log(
     `\nAthlètes : ${JSON.stringify(stats)} — Moments : ${JSON.stringify(mstats)} — ${calls} appels réseau, ${hits} réponses en cache`
   );
-  if (only && !args.includes('--write')) return;
+  if ((only || fresh) && !args.includes('--write')) return;
+  /* --new : on ajoute ce lot aux photos déjà choisies, sans toucher aux autres cartes */
+  if (fresh) for (const [id, list] of Object.entries(ACTION_PHOTOS)) if (!(id in result)) result[id] = list;
 
   const lines = Object.keys(result)
     .sort()
@@ -453,7 +478,18 @@ ${lines.join('\n')}
 };
 `
   );
-  const total = ath.length;
+  if (fresh) {
+    for (const k of Object.keys(stats)) stats[k] = 0;
+    check.length = 0;
+    for (const a of all) {
+      const l = result[a.id];
+      if (!l) continue;
+      const st = !l.length ? 'rien' : l[0].k === 'a' ? 'action' : 'portrait';
+      stats[st]++;
+      if (st !== 'action') check.push(`- [ ] \`${a.id}\` ${a.name} (${a.sport}) — ${st}`);
+    }
+  }
+  const total = stats.action + stats.portrait + stats.rien;
   const pct = (x) => Math.round((x / total) * 100);
   writeFileSync(
     REPORT,
@@ -464,6 +500,7 @@ Généré par \`node scripts/find-action-photos.mjs\` le ${new Date().toISOStrin
 - Athlètes avec une vraie photo d'action : **${stats.action}** / ${total} (${pct(stats.action)} %)
 - Seulement un portrait : **${stats.portrait}** (${pct(stats.portrait)} %)
 - Rien de correct (la carte garde son dessin) : **${stats.rien}** (${pct(stats.rien)} %)
+- Athlètes pas encore traités : ${all.filter((a) => !result[a.id]).length}
 - Moments : ${mstats.action} avec une photo d'action, ${mstats.portrait} avec une photo de secours, ${mstats.rien} sans photo
 
 Pour corriger une carte : Réglages → Atelier photos (ou « 🔬 Atelier » dans la fiche de la carte), choisir la photo, « Exporter », coller la ligne dans \`src/data/action-photos.js\`.
