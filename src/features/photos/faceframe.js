@@ -83,28 +83,73 @@ const loadImg = (url) =>
     im.src = url;
   });
 
-async function detect(key, url) {
+/* Choisit le visage principal (grand, net, plutôt dans le haut de l'image) et en déduit le cadrage */
+function frameFromFaces(key, url, W, H, faces) {
+  if (!W || !H) return null;
+  if (!faces.length) return 0;
+  const best = faces
+    .map((b) => {
+      const yc = (b.y + b.height / 2) / H;
+      return { b, sc: b.width * b.height * b.score * (yc < 0.7 ? 1 : 0.4) };
+    })
+    .sort((a, b) => b.sc - a.sc)[0].b;
+  if (best.height / H < 0.025) return 0; // trop petit pour être fiable
+  return frameFor(key, W, H, { x: best.x, y: best.y, width: best.width, height: best.height }, modeOf(key, url));
+}
+
+/* La détection tourne dans un Web Worker : elle prenait jusqu'à plusieurs secondes sur le fil principal
+   d'un petit téléphone et figeait les animations. Si le worker ne peut pas démarrer (vieux navigateur),
+   on garde l'ancienne méthode. */
+let worker = null,
+  workerOff = typeof Worker === 'undefined',
+  seq = 0;
+const waits = new Map();
+function viaWorker(url) {
+  if (!worker) {
+    worker = new Worker(new URL('./face-worker.js', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }) => {
+      const w = waits.get(data.id);
+      if (!w) return;
+      waits.delete(data.id);
+      if (data.error) w.rej(Object.assign(new Error(data.error), { fatal: data.fatal }));
+      else w.res(data);
+    };
+    worker.onerror = (e) => {
+      e.preventDefault();
+      workerOff = true;
+      waits.forEach((w) => w.rej(Object.assign(new Error('worker'), { fatal: true })));
+      waits.clear();
+    };
+  }
+  return new Promise((res, rej) => {
+    const id = ++seq;
+    waits.set(id, { res, rej });
+    worker.postMessage({ id, url });
+  });
+}
+async function detectHere(key, url) {
   const f = await lib();
   const im = await loadImg(url);
-  const W = im.naturalWidth,
-    H = im.naturalHeight;
-  if (!W || !H) return null;
   let dets = [];
   for (const size of [416, 608]) {
     dets = await f.detectAllFaces(im, new f.TinyFaceDetectorOptions({ inputSize: size, scoreThreshold: 0.4 }));
     if (dets.length) break;
   }
-  if (!dets.length) return 0;
-  // Le visage principal : grand, net, plutôt dans le haut de l'image
-  const best = dets
-    .map((d) => {
-      const b = d.box;
-      const yc = (b.y + b.height / 2) / H;
-      return { b, sc: b.width * b.height * d.score * (yc < 0.7 ? 1 : 0.4) };
-    })
-    .sort((a, b) => b.sc - a.sc)[0].b;
-  if (best.height / H < 0.025) return 0; // trop petit pour être fiable
-  return frameFor(key, W, H, { x: best.x, y: best.y, width: best.width, height: best.height }, modeOf(key, url));
+  const faces = dets.map((d) => ({ x: d.box.x, y: d.box.y, width: d.box.width, height: d.box.height, score: d.score }));
+  return frameFromFaces(key, url, im.naturalWidth, im.naturalHeight, faces);
+}
+async function detect(key, url) {
+  if (!workerOff)
+    try {
+      const r = await viaWorker(url);
+      return frameFromFaces(key, url, r.W, r.H, r.faces);
+    } catch (e) {
+      if (!e.fatal) throw e;
+      workerOff = true;
+      if (worker) worker.terminate();
+      console.warn('[SM] détection des visages dans un worker impossible, retour au fil principal', e.message);
+    }
+  return detectHere(key, url);
 }
 
 /* ---------- file d'attente : une détection à la fois, sans gêner l'interface ---------- */
@@ -113,11 +158,16 @@ const queue = [],
   failed = new Set();
 let busy = false;
 const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+// Repli sur le fil principal : jamais pendant l'ouverture d'un booster (on attend qu'elle soit finie)
+const whenCalm = (fn) => {
+  if (workerOff && SM.scene && SM.scene.isBusy && SM.scene.isBusy()) setTimeout(() => whenCalm(fn), 1000);
+  else idle(fn);
+};
 function pump() {
   if (busy || !queue.length || broken) return;
   busy = true;
   const { key, url } = queue.shift();
-  idle(async () => {
+  whenCalm(async () => {
     try {
       const fr = await detect(key, url);
       if (fr !== null) {
