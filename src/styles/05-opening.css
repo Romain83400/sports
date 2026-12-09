@@ -369,6 +369,8 @@
   justify-content: center;
   margin-top: 16px;
   position: relative;
+  /* au-dessus des cartes qui montent à l'arrivée : « Tout révéler » reste touchable */
+  z-index: 5;
   padding-bottom: 30px;
 }
 #opening.summary .op-bg .op-rays {
