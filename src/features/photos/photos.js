@@ -358,7 +358,7 @@ function pump() {
     active++;
     resolve(img.dataset.pk)
       .then((u) => {
-        if (u) setImg(img.dataset.pk, u);
+        if (u && img.isConnected) paint(img, img.dataset.pk, u, entryFor(u));
       })
       .finally(() => {
         active--;
@@ -394,43 +394,51 @@ SM.setFrame = (key, f) => {
   } catch (e) {}
   U.$$(`img.c-photo[data-pk="${CSS.escape(key)}"]`).forEach((im) => applyFrame(im, key));
 };
-/* Largeur affichée de la carte : le navigateur choisit la vignette 500 ou 960 px (nette sur écran Retina) */
-const sizeOf = (im) => {
+/* Largeur affichée de la carte : le navigateur choisit la vignette 500 ou 960 px (nette sur écran Retina).
+   Lire une largeur juste après avoir modifié la page force le navigateur à tout recalculer : on la lit donc une seule
+   fois par image, toutes les lectures groupées avant les écritures (ou offerte par l'IntersectionObserver). */
+const widths = new WeakMap();
+const measure = (im) => {
+  if (widths.has(im)) return;
   const c = im.closest('.card');
-  return Math.max(120, Math.round((c && c.clientWidth) || 240)) + 'px';
+  widths.set(im, (c && c.clientWidth) || 0);
 };
+const sizeOf = (im) => Math.max(120, Math.round(widths.get(im) || 240)) + 'px';
 function setImg(key, url) {
   const e = entryFor(url);
-  U.$$(`img.c-photo[data-pk="${CSS.escape(key)}"]`).forEach((im) => {
-    applyFrame(im, key);
-    if (im.getAttribute('src') !== url) {
-      // Aperçu flou (vignette de 60 px) pendant le chargement
-      if (e && im.parentElement) im.parentElement.style.setProperty('--ph', `url("${thumbUrl(e, 60)}")`);
-      im.classList.add('loading');
-      im.classList.toggle('action', !!e && e.k === 'a');
-      if (e) {
-        im.sizes = sizeOf(im);
-        im.srcset = `${thumbUrl(e, 500)} 500w, ${thumbUrl(e, 960)} 960w`;
-      } else im.removeAttribute('srcset');
-      im.onload = () => {
-        im.classList.remove('loading');
-        im.classList.add('ok');
-        im.closest('.c-art') && im.closest('.card').classList.add('has-photo');
-        applyFrame(im, key);
-        if (SM.onPhotoLoad && !frames[key]) SM.onPhotoLoad(key, url);
-      };
-      im.onerror = () => {
-        im.classList.remove('ok', 'loading');
-        if (photoCache[key] === url) {
-          delete photoCache[key];
-          try {
-            localStorage.setItem(PHOTO_KEY, JSON.stringify(photoCache));
-          } catch (e) {}
-        }
-      };
-      im.src = url;
-    }
-  });
+  const ims = U.$$(`img.c-photo[data-pk="${CSS.escape(key)}"]`);
+  ims.forEach(measure);
+  ims.forEach((im) => paint(im, key, url, e));
+}
+function paint(im, key, url, e) {
+  applyFrame(im, key);
+  if (im.getAttribute('src') !== url) {
+    // Aperçu flou (vignette de 60 px) pendant le chargement
+    if (e && im.parentElement) im.parentElement.style.setProperty('--ph', `url("${thumbUrl(e, 60)}")`);
+    im.classList.add('loading');
+    im.classList.toggle('action', !!e && e.k === 'a');
+    if (e) {
+      im.sizes = sizeOf(im);
+      im.srcset = `${thumbUrl(e, 500)} 500w, ${thumbUrl(e, 960)} 960w`;
+    } else im.removeAttribute('srcset');
+    im.onload = () => {
+      im.classList.remove('loading');
+      im.classList.add('ok');
+      im.closest('.c-art') && im.closest('.card').classList.add('has-photo');
+      applyFrame(im, key);
+      if (SM.onPhotoLoad && !frames[key]) SM.onPhotoLoad(key, url);
+    };
+    im.onerror = () => {
+      im.classList.remove('ok', 'loading');
+      if (photoCache[key] === url) {
+        delete photoCache[key];
+        try {
+          localStorage.setItem(PHOTO_KEY, JSON.stringify(photoCache));
+        } catch (e) {}
+      }
+    };
+    im.src = url;
+  }
 }
 const io =
   'IntersectionObserver' in window
@@ -439,6 +447,7 @@ const io =
           es.forEach((e) => {
             if (e.isIntersecting) {
               io.unobserve(e.target);
+              if (!widths.has(e.target)) widths.set(e.target, e.boundingClientRect.width);
               queue.push(e.target);
               pump();
             }
@@ -448,10 +457,11 @@ const io =
     : null;
 SM.hydrate = (root = document) => {
   if (!SM.save.settings.photos || SM.photosBlocked) return;
+  const ready = [];
   U.$$('img.c-photo:not([src])', root).forEach((img) => {
     const k = img.dataset.pk;
     const u = SM.photoFor(k);
-    if (u) setImg(k, u);
+    if (u) ready.push([img, k, u]);
     else if (photoCache[k] === '' || actionUrl(k) === '') return;
     else if (io) io.observe(img);
     else {
@@ -459,12 +469,38 @@ SM.hydrate = (root = document) => {
       pump();
     }
   });
+  ready.forEach(([img]) => measure(img)); // toutes les lectures d'abord…
+  ready.forEach(([img, k, u]) => paint(img, k, u, entryFor(u))); // …puis toutes les écritures
 };
-SM.prefetchPhotos = (cards) =>
+/* Booster : pendant la déchirure, on télécharge et décode déjà les photos des cartes tirées,
+   à la taille de la carte de la scène, pour qu'elles soient là au retournement. */
+const warm = new Map();
+function warmUp(url, w) {
+  if (!url || warm.has(url) || url.startsWith('data:')) return;
+  const e = entryFor(url);
+  const im = new Image();
+  im.decoding = 'async';
+  if (e) {
+    im.sizes = w + 'px';
+    im.srcset = `${thumbUrl(e, 500)} 500w, ${thumbUrl(e, 960)} 960w`;
+  }
+  im.src = url;
+  warm.set(url, im);
+  const drop = () => setTimeout(() => warm.delete(url), 60000);
+  if (im.decode) im.decode().then(drop, drop);
+  else drop();
+}
+SM.prefetchPhotos = (cards) => {
+  if (!SM.save.settings.photos || SM.photosBlocked) return;
+  const w = Math.round(Math.min(window.innerWidth * 0.62, 290)); // largeur de .op-card
   cards.forEach((c) => {
-    const k = c.type === 'moment' ? 'M:' + c.id : 'A:' + (c.baseId || c.id);
-    if (c.type !== 'rivalite' && photoCache[k] === undefined && actionUrl(k) === null) resolve(k);
+    if (c.type === 'rivalite') return;
+    const k = SM.photoKeyOf(c);
+    const u = SM.photoFor(k);
+    if (u) warmUp(u, w);
+    else if (photoCache[k] === undefined && actionUrl(k) !== '') resolve(k).then((v) => warmUp(v, w));
   });
+};
 /* Choix manuel d'une photo (fiche carte) */
 SM.photoCandidates = async (card) => {
   const seen = new Set(),
