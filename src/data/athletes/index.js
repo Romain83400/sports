@@ -33,7 +33,9 @@ import tennis from './tennis.js';
 import tkd from './tkd.js';
 import trail from './trail.js';
 import tri from './tri.js';
+import velo from './velo.js';
 import voile from './voile.js';
 import volley from './volley.js';
+import vtt from './vtt.js';
 
-export const ATHLETES_WIKIDATA = { athle, aviron, badminton, baseball, basket, boxe, cricket, equitation, escalade, escrime, f1, foot, force, hand, hockey, judo, lutte, mma, moto, natation, nfl, padel, pingpong, plongeon, rallye, rugby, skate, squash, surf, tennis, tkd, trail, tri, voile, volley };
+export const ATHLETES_WIKIDATA = { athle, aviron, badminton, baseball, basket, boxe, cricket, equitation, escalade, escrime, f1, foot, force, hand, hockey, judo, lutte, mma, moto, natation, nfl, padel, pingpong, plongeon, rallye, rugby, skate, squash, surf, tennis, tkd, trail, tri, velo, voile, volley, vtt };
