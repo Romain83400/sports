@@ -74,7 +74,8 @@ function kick() {
   }
 }
 FX.burst = (x, y, colors, n = 60, o = {}) => {
-  if (SM.save.settings.reduceFx) n = Math.ceil(n / 4);
+  // mode allégé (features/perf/perf-mode.js) ou « Effets réduits » : quatre fois moins de particules
+  if (SM.fxLite ? SM.fxLite() : SM.save.settings.reduceFx) n = Math.ceil(n / 4);
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2,
       sp = (o.speed || 9) * (0.3 + Math.random());

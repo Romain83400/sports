@@ -18,6 +18,7 @@ import './features/packs/packs.js';
 import './features/packs/opening.js';
 import './core/collection.js';
 import './features/packs/walkout.js';
+import './features/perf/perf-mode.js';
 import './ui/packart.js';
 import './ui/ui.js';
 import './features/shop/shop.js';

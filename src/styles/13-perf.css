@@ -1,0 +1,16 @@
+/* ------------------------------------------------ FLUIDITÉ (features/perf/perf-mode.js) */
+/* Mode allégé : plus d'effets continus sur les cartes des listes ni sur les boosters de la boutique.
+   Les cartes en grand (ouverture, walkout, fiche) gardent les leurs. Mesuré sur la collection d'un
+   petit téléphone : 15 images/s avec ces effets, 25 sans (les mettre seulement en pause ne gagnait rien). */
+.fx-lite .card:not(#opening .card, #walkout .card, .insp-card > .card) :is(.c-frame, .c-inner, .c-rays, .c-foil, .c-spark, .c-art, .c-vs),
+.fx-lite .card:not(#opening .card, #walkout .card, .insp-card > .card) :is(.c-frame, .c-inner, .c-foil)::after {
+  animation: none !important;
+}
+.fx-lite :not(#opening *) > :is(.pk-dodge, .pk-shine, .pk-beam, .pk-tw, .pack-shine) {
+  animation: none !important;
+}
+/* Le flou d'arrière-plan coûte cher sur un petit processeur graphique : fond uni à la place. */
+.fx-lite * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}

@@ -293,13 +293,15 @@
   transform: skewX(-20deg);
   animation: btnShine 3.5s infinite;
 }
+/* Le reflet traverse le bouton par transform (et non par « left », qui recalculait la mise en page à chaque image) :
+   500 % de sa propre largeur (40 % du bouton) = de -60 % à 140 % du bouton, comme avant. */
 @keyframes btnShine {
   0%,
   70% {
-    left: -60%;
+    transform: translateX(0) skewX(-20deg);
   }
   100% {
-    left: 140%;
+    transform: translateX(500%) skewX(-20deg);
   }
 }
 .back {
