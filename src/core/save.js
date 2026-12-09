@@ -84,12 +84,38 @@ function load() {
 }
 SM.loadSave = load;
 SM.save = load();
-SM.persist = () => {
+/* Écrire toute la sauvegarde prend du temps sur un petit téléphone, et une seule action (un booster) en
+   demande une quinzaine. SM.persist() annonce le changement tout de suite mais n'écrit qu'une fois,
+   au plus 300 ms après, et sans attendre quand l'appli passe en arrière-plan ou se ferme. */
+const WRITE_MS = 300;
+let dirty = false,
+  timer = 0;
+const writeSave = () => {
+  clearTimeout(timer);
+  timer = 0;
+  if (!dirty) return;
+  dirty = false;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(SM.save));
   } catch (e) {}
+};
+// Oublie une écriture en attente (la sauvegarde va être remplacée ou effacée).
+const dropPendingSave = () => {
+  dirty = false;
+  clearTimeout(timer);
+  timer = 0;
+};
+SM.flushSave = writeSave;
+SM.dropPendingSave = dropPendingSave;
+SM.persist = () => {
+  dirty = true;
+  if (!timer) timer = setTimeout(writeSave, WRITE_MS);
   emit('state:changed', { source: 'local' });
 };
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') writeSave();
+});
+window.addEventListener('pagehide', writeSave);
 // Replaces the save in memory (cloud save, another tab) without reloading the page.
 // Modules that add their own fields at start-up register them with SM.onSaveReplaced.
 const replacedHooks = [];
@@ -97,6 +123,7 @@ SM.onSaveReplaced = (f) => replacedHooks.push(f);
 // source: 'cloud' (account save), 'tab' (another open tab: already stored, so not written again).
 SM.replaceSave = (data, { source = 'cloud' } = {}) => {
   SM.save = migrateSave(JSON.parse(JSON.stringify(data)));
+  dropPendingSave();
   replacedHooks.forEach((f) => f());
   if (source !== 'tab')
     try {
@@ -105,6 +132,7 @@ SM.replaceSave = (data, { source = 'cloud' } = {}) => {
   emit('state:changed', { source });
 };
 SM.resetSave = () => {
+  dropPendingSave();
   localStorage.removeItem(SAVE_KEY);
   location.reload();
 };

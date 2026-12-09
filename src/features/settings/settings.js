@@ -80,6 +80,7 @@ export function ioModal(title, sub, val, isImport) {
     try {
       const d = JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));
       if (!d.coll) throw 0;
+      SM.dropPendingSave(); // sinon l'ancienne partie serait réécrite par-dessus en quittant la page
       localStorage.setItem(SM.SAVE_KEY, JSON.stringify(d));
       location.reload();
     } catch (e) {
