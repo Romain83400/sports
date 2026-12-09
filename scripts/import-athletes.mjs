@@ -178,15 +178,15 @@ async function details(qids) {
 
 /* ---------- pays ---------- */
 function country(p) {
-  const pick = (list) => {
-    for (const { c, iso } of list) {
-      const code = COUNTRY_FIX[c] || iso;
-      if (code && COUNTRIES[code]) return code;
-    }
-    return null;
-  };
+  const codes = (list) => list.map(({ c, iso }) => COUNTRY_FIX[c] || iso).filter((code) => code && COUNTRIES[code]);
+  const sport = codes(p.p1532);
+  const citizen = codes(p.p27);
+  /* plusieurs nationalités sportives (parfois une erreur de Wikidata, ex. Angleterre + États-Unis) :
+     on préfère celle qui correspond à la citoyenneté (Angleterre, Écosse… comptent pour le Royaume-Uni) */
+  const home = { ENG: 'GB', SCO: 'GB', WAL: 'GB', NIR: 'GB' };
+  const matching = new Set(sport).size > 1 ? sport.find((x) => citizen.includes(x) || citizen.includes(home[x])) : null;
   /* nationalité sportive d'abord, puis citoyenneté (pays actuels avant les États disparus) */
-  const known = pick(p.p1532) || pick(p.p27);
+  const known = matching || sport[0] || citizen[0];
   if (known) return known;
   /* code ISO absent de COUNTRIES : gardé, et listé pour l'ajouter à COUNTRIES */
   const iso = [...p.p1532, ...p.p27].map((x) => COUNTRY_FIX[x.c] || x.iso).find(Boolean);
@@ -303,14 +303,9 @@ async function importSport(sid, cfg, existing, taken, allExisting) {
         rejected.push([p, 'mineur']);
         continue;
       }
-      if (p.n.cv && !ov.keep) {
-        rejected.push([p, 'condamné (P1399)']);
-        continue;
-      }
-      if (p.n.dp && !ov.keep) {
-        rejected.push([p, 'affaire de dopage (P793)']);
-        continue;
-      }
+      /* condamnation ou affaire de dopage : gardé, mais signalé dans le rapport pour relecture.
+         Ceux qui sont connus surtout pour ça (ou dont les titres ont été retirés) vont dans la liste noire des overrides. */
+      p.legal = [p.n.cv && 'condamné (P1399)', p.n.dp && 'dopage (P793)'].filter(Boolean);
       /* autres métiers : 'hard' = toujours écarté, sinon il faut une carrière sportive au moins égale au seuil */
       const jobs = { ...OTHER_JOBS, ...Object.fromEntries(Object.entries(cfg.notJobs || {}).map(([q, l]) => [q, [l, cfg.evidence ?? 6]])) };
       const other = [...p.occ].filter((o) => jobs[o]).map((o) => jobs[o]);
@@ -484,15 +479,12 @@ function report(res) {
   );
   const notable = res.rejected.filter(([p]) => p.sl >= (res.cfg.showRejected ?? 40)).slice(0, 15);
   if (notable.length) out.push('', 'Écartés notables : ' + notable.map(([p, w]) => `${p.name || p.qid} (${p.sl} wikis, ${w})`).join(' ; '));
-  const convicted = res.rejected.filter(([, w]) => w.startsWith('condamné')).sort(([a], [b]) => b.sl - a.sl);
-  if (convicted.length)
+  const flagged = res.chosen.filter((p) => !p.existing && p.legal && p.legal.length && !OVERRIDES[p.qid]).sort((a, b) => b.sl - a.sl);
+  if (flagged.length)
     out.push(
       '',
-      'Condamnés écartés (P1399) : ' +
-        convicted
-          .slice(0, 15)
-          .map(([p]) => `${p.name} (${p.qid}, ${p.sl} wikis)`)
-          .join(' ; ')
+      'Condamnation ou dopage, gardés (à relire ; liste noire dans les overrides) : ' +
+        flagged.map((p) => `${p.name} (${p.qid}, ${p.legal.join(' + ')}, ${p.sl} wikis)`).join(' ; ')
     );
   if (res.doubtful.length)
     out.push(

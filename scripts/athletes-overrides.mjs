@@ -1,6 +1,6 @@
 /* Corrections manuelles de l'import Wikidata (scripts/import-athletes.mjs), par QID.
    { name: 'Nom affiché' }  { ovr: 88 }  { exclude: 'raison' }
-   { keep: 'raison' }   garder malgré une condamnation, une affaire de dopage ou un autre métier sur Wikidata
+   { keep: 'raison' }   garder malgré un autre métier ou un autre sport sur Wikidata
    { sport: 'athle' }   ne le prendre que dans ce sport (quand Wikidata le classe aussi ailleurs)
    Les athlètes déjà présents dans src/data/athletes.js et extra.js ne sont jamais modifiés par l'import. */
 export const OVERRIDES = {
@@ -17,10 +17,16 @@ export const OVERRIDES = {
   Q553321: { exclude: 'connu comme entraîneur' },
   Q2256996: { exclude: 'connu comme entraîneur' },
   Q212914: { exclude: 'connu comme entraîneur (rallye en amateur)' },
-  /* suspendu pour dopage, sans affaire de dopage sur Wikidata */
+  /* liste noire : connus surtout pour une affaire judiciaire, ou titres retirés pour dopage.
+     Les autres condamnés ou cas de dopage sont gardés (le rapport de l'import les liste pour relecture). */
   Q717441: { exclude: 'suspendu pour violations des règles antidopage' },
-  /* gardés malgré Wikidata */
-  Q2925780: { keep: 'détention en Russie jugée arbitraire ; connue pour le basket' },
+  Q2172: { exclude: 'titres du Tour de France retirés pour dopage' },
+  Q209396: { exclude: 'médailles olympiques retirées pour dopage' },
+  Q302091: { exclude: 'connu surtout pour une condamnation pour meurtre' },
+  Q201377: { exclude: 'connu surtout pour une condamnation pour meurtre' },
+  Q3655973: { exclude: 'connu surtout pour une condamnation pour meurtre (mécène, pas lutteur de haut niveau)' },
+  Q1371363: { exclude: 'gangster' },
+  Q98931509: { exclude: 'connu surtout pour son procès et son exécution' },
   /* rangés dans leur sport principal */
   Q317422: { sport: 'athle' },
   Q203982: { sport: 'freestyle' },
