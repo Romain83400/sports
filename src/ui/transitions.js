@@ -18,8 +18,9 @@ SM.ui.go = (t, sub) => {
   go0(t, sub);
   const btn = U.$(`.nav-btn[data-tab="${t}"]`);
   if (btn) {
+    // Relance l'animation deux images plus tard plutôt qu'en lisant offsetWidth : lire une taille juste après
+    // avoir construit le nouvel écran forçait le calcul immédiat de toute sa mise en page.
     btn.classList.remove('pop');
-    void btn.offsetWidth;
-    btn.classList.add('pop');
+    requestAnimationFrame(() => requestAnimationFrame(() => btn.classList.add('pop')));
   }
 };

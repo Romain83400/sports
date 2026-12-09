@@ -59,8 +59,11 @@ ui.go = (t, sub) => {
     if (b.dataset.tab === t) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
+  // Position lue avant de changer la page (gratuit) : remonter en haut juste après l'avoir changée forçait le
+  // navigateur à calculer tout de suite la mise en page du nouvel écran (jusqu'à 2,6 s au démarrage sur un petit téléphone).
+  const y = window.scrollY;
   ui.render();
-  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  if (y) window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
 };
 ui.render = () => {
   const main = U.$('#main');

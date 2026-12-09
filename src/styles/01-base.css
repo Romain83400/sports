@@ -1,6 +1,16 @@
 /* ==========================================================================
    SportsMasters v7 — style
    ========================================================================== */
+/* Police de secours aux mêmes dimensions qu'Inter (Arial ajustée) : le texte occupe la même place avant et après
+   l'arrivée d'Inter, l'écran ne saute pas quand la police bascule (les polices ne bloquent plus le premier affichage). */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Helvetica'), local('Roboto');
+  size-adjust: 107.1%;
+  ascent-override: 90.4%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
 @property --ang {
   syntax: '<angle>';
   inherits: false;
@@ -39,6 +49,7 @@ html {
 body {
   font-family:
     Inter,
+    'Inter Fallback',
     'Noto Color Emoji',
     system-ui,
     -apple-system,

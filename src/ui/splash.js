@@ -51,8 +51,9 @@ function splash() {
     msg.textContent = 'Prêt !';
   };
   const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  Promise.all([fontsReady, new Promise((r) => setTimeout(r, 900))]).then(ready);
-  setTimeout(ready, 3000); // filet de sécurité
+  // « JOUER » dès que les polices sont là et que l'intro a eu le temps de s'afficher (400 ms), au plus tard 1,5 s
+  Promise.all([fontsReady, new Promise((r) => setTimeout(r, 400))]).then(ready);
+  setTimeout(ready, 1500); // filet de sécurité
   const go = () => {
     if (btn.disabled) return;
     SM.sfx.init();

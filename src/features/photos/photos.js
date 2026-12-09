@@ -66,12 +66,20 @@ async function getJSON(url) {
 /* ---- Photos d'action choisies à l'avance (src/data/action-photos.js, fichier chargé à part) ---- */
 let ACTION = null;
 const byFile = new Map();
-const actionReady = import('../../data/action-photos.js')
-  .then((m) => {
-    ACTION = m.ACTION_PHOTOS || {};
-    Object.values(ACTION).forEach((list) => list.forEach((e) => byFile.has(e.file) || byFile.set(e.file, e)));
-  })
-  .catch(() => (ACTION = {}));
+/* Gros fichier (≈ 1 Mo) : chargé quand une photo est demandée, ou dès que l'appli est au repos après le
+   démarrage — plus pendant le premier affichage, où il retardait l'écran de connexion. */
+let actionP = null;
+const actionReady = () =>
+  actionP ||
+  (actionP = import('../../data/action-photos.js')
+    .then((m) => {
+      ACTION = m.ACTION_PHOTOS || {};
+      Object.values(ACTION).forEach((list) => list.forEach((e) => byFile.has(e.file) || byFile.set(e.file, e)));
+    })
+    .catch(() => (ACTION = {})));
+const whenIdle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 2000));
+if (document.readyState === 'complete') whenIdle(actionReady);
+else window.addEventListener('load', () => whenIdle(actionReady), { once: true });
 const entryFor = (url) => byFile.get(fileFromUrl(url)) || null;
 /* Adresse de la photo d'action d'une clé (« A:id » ou « M:id ») :
    null = carte absente du fichier (ancienne recherche) ; '' = aucune photo libre correcte (la carte garde son dessin) */
@@ -89,12 +97,12 @@ function actionUrl(key) {
 }
 /* Liste retenue pour un identifiant de carte (null si la carte n'est pas dans le fichier) */
 SM.actionFor = async (id) => {
-  await actionReady;
+  await actionReady();
   return ACTION[id] || null;
 };
 /* Toutes les photos d'action d'une carte (Moment : celles de l'instant, puis celles de l'athlète) */
 SM.actionEntries = async (card) => {
-  await actionReady;
+  await actionReady();
   const ids = card.type === 'moment' ? [card.id, card.baseId] : [card.baseId || card.id];
   return ids.flatMap((id) => (id && ACTION[id]) || []);
 };
@@ -108,7 +116,7 @@ SM.photoCredit = async (key) => {
   const url = SM.photoFor(key);
   if (!url) return null;
   if (url.startsWith('data:')) return { own: true };
-  await actionReady;
+  await actionReady();
   const file = fileFromUrl(url);
   if (!file) return null;
   const e = byFile.get(file);
@@ -326,7 +334,7 @@ function resolve(key) {
   if (photoCache[key] !== undefined) return Promise.resolve(photoCache[key]);
   if (inflight[key]) return inflight[key];
   inflight[key] = (async () => {
-    await actionReady;
+    await actionReady();
     const a = actionUrl(key);
     if (a !== null) {
       delete inflight[key];
