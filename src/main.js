@@ -7,6 +7,7 @@ import './core/utils.js';
 import './core/rarity.js';
 import './core/cards.js';
 import './core/save.js';
+import './app/errors.js';
 import './core/audio.js';
 import './core/fx.js';
 import './ui/sport-art.js';

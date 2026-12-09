@@ -7,6 +7,14 @@ import { s } from '../extras-state.js';
 import { duelTeamPayload } from './duel-state.js';
 import { ui } from '../../ui/ui.js';
 import { BUILT_IN, hasBuiltInServer } from './config.js';
+import { on } from '../../core/bus.js';
+import { TIMEOUT_MS, backoff, shouldRetry } from './net-rules.js';
+
+// La partie a changé sur cet appareil depuis le dernier envoi au serveur
+let changed = true;
+on('state:changed', (d) => {
+  if (d && d.source === 'local') changed = true;
+});
 
 // Retire un exemplaire d'une finition précise (on garde toujours au moins une carte)
 function takeCopy(id, fin) {
@@ -81,13 +89,31 @@ export const O = (SM.online = {
   async req(path, opt = {}) {
     const h = { apikey: cfg.key, 'Content-Type': 'application/json', ...(opt.headers || {}) };
     if (cfg.session && !opt.noAuth) h.Authorization = 'Bearer ' + cfg.session.access_token;
-    let r;
-    try {
-      r = await fetch(cfg.url.replace(/\/$/, '') + path, { ...opt, headers: h });
-    } catch (e) {
-      throw new Error('Serveur injoignable. Vérifie ta connexion internet.', { cause: e });
+    // Délai maximum, et nouvel essai des lectures seulement (features/online/net-rules.js)
+    let r, err, late;
+    const { timeout, noRetry, retried, ...init } = opt;
+    for (let attempt = 0; ; attempt++) {
+      const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      const tm = ctl && setTimeout(() => ctl.abort(), timeout || TIMEOUT_MS);
+      r = null;
+      try {
+        r = await fetch(cfg.url.replace(/\/$/, '') + path, { ...init, headers: h, signal: ctl ? ctl.signal : undefined });
+      } catch (e) {
+        err = e;
+        late = !!(ctl && ctl.signal.aborted);
+      } finally {
+        clearTimeout(tm);
+      }
+      const online = typeof navigator === 'undefined' || navigator.onLine !== false;
+      if (!shouldRetry({ method: init.method, attempt, status: r ? r.status : 0, online, noRetry })) break;
+      await new Promise((ok) => setTimeout(ok, backoff(attempt)));
     }
-    if (r.status === 401 && cfg.session && !opt.noAuth && !opt.retried) {
+    if (!r)
+      throw new Error(
+        late ? 'Serveur injoignable : il ne répond pas. Réessaie dans un instant.' : 'Serveur injoignable. Vérifie ta connexion internet.',
+        { cause: err }
+      );
+    if (r.status === 401 && cfg.session && !opt.noAuth && !retried) {
       if (cfg.session.refresh_token && (await O.refresh())) return O.req(path, { ...opt, retried: true });
       // The session can no longer be renewed (expired, password changed elsewhere): back to the sign-in screen.
       O.logout();
@@ -210,7 +236,8 @@ export const O = (SM.online = {
   async checkSession() {
     if (!O.configured() || !O.logged()) return 'none';
     try {
-      const user = await O.req('/auth/v1/user');
+      // au démarrage : pas de nouvel essai, on décide vite (hors ligne → on joue avec la sauvegarde de l'appareil)
+      const user = await O.req('/auth/v1/user', { timeout: 8000, noRetry: true });
       if (!user || !user.id) throw new Error('no user');
       cfg.session.user = user;
       saveCfg();
@@ -238,12 +265,19 @@ export const O = (SM.online = {
   async pushSave() {
     // Only once this device's save is tied to the account (features/auth-gate), never over another account's save.
     if (!O.logged() || O.owner() !== O.uid()) return;
-    await O.pushProfile();
-    await O.req('/rest/v1/saves', {
-      method: 'POST',
-      headers: { Prefer: 'resolution=merge-duplicates' },
-      body: JSON.stringify({ id: O.uid(), data: s(), updated_at: new Date().toISOString() }),
-    });
+    const was = changed;
+    changed = false; // un changement pendant l'envoi le remettra à vrai
+    try {
+      await O.pushProfile();
+      await O.req('/rest/v1/saves', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates' },
+        body: JSON.stringify({ id: O.uid(), data: s(), updated_at: new Date().toISOString() }),
+      });
+    } catch (e) {
+      changed = changed || was;
+      throw e;
+    }
     cfg.lastSync = Date.now();
     saveCfg();
   },
@@ -381,13 +415,16 @@ export const O = (SM.online = {
     return n;
   },
 });
-// synchronisation automatique toutes les 2 minutes si connecté
+// Synchronisation automatique toutes les 2 minutes si connecté : la sauvegarde complète ne part que si la
+// partie a changé depuis le dernier envoi (avant, elle partait à chaque fois), et aussi quand l'appli passe
+// en arrière-plan, pour ne pas perdre les dernières minutes si le téléphone la ferme.
 setInterval(() => {
   if (O.logged() && document.visibilityState === 'visible')
-    O.pushSave()
-      .then(() => O.collect())
-      .catch(() => {});
+    (changed ? O.pushSave() : Promise.resolve()).then(() => O.collect()).catch(() => {});
 }, 120000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && changed && O.logged()) O.pushSave().catch(() => {});
+});
 setTimeout(() => {
   if (O.logged()) O.collect().catch(() => {});
 }, 4000);
