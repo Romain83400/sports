@@ -6,7 +6,8 @@
      node scripts/find-action-photos.mjs --only id1,id2  quelques cartes, affiche les choix sans rien écrire (--write : écrit quand même)
      node scripts/find-action-photos.mjs --new --batch 500 --write
                                                          seulement les athlètes absents de action-photos.js, par lots de 500 :
-                                                         chaque lot est ajouté au fichier, relancer pour le lot suivant
+                                                         chaque lot est ajouté au fichier, relancer pour le lot suivant ;
+                                                         une seule photo par carte (--keep N pour en garder plus)
    Les réponses de l'API sont gardées dans .cache/commons/ (ignoré par git) : on peut interrompre et relancer. */
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -412,6 +413,8 @@ async function main() {
   /* --new : seulement les athlètes qui n'ont encore aucune ligne dans action-photos.js (reprise : relancer pour le lot suivant) */
   const fresh = args.includes('--new');
   const batch = +opt('--batch') || Infinity;
+  /* photos gardées par carte : une seule pour les nouveaux athlètes (≈ 10 000 cartes, le fichier doit rester léger) */
+  const keep = +opt('--keep') || (fresh ? 1 : Infinity);
   const ath = only ? all.filter((a) => only.includes(a.id)) : fresh ? all.filter((a) => !ACTION_PHOTOS[a.id]).slice(0, batch) : all;
   const mom = only ? moms.filter((m) => only.includes(m.id)) : fresh || args.includes('--no-moments') ? [] : moms;
   if (only) {
@@ -438,7 +441,7 @@ async function main() {
   await Promise.all([worker(), worker()]);
   for (const a of ath) {
     const r = done[a.id];
-    result[a.id] = r.list.map(entry);
+    result[a.id] = r.list.slice(0, keep).map(entry);
     stats[status(r.list)]++;
     if (status(r.list) !== 'action')
       check.push(`- [ ] \`${a.id}\` ${a.name} (${a.sport}) — ${status(r.list)}${a.cat ? '' : ', pas de catégorie Commons'}`);
@@ -457,7 +460,9 @@ async function main() {
   );
   if ((only || fresh) && !args.includes('--write')) return;
   /* --new : on ajoute ce lot aux photos déjà choisies, sans toucher aux autres cartes */
-  if (fresh) for (const [id, list] of Object.entries(ACTION_PHOTOS)) if (!(id in result)) result[id] = list;
+  /* (les cartes qui ne sont plus dans le jeu sont retirées) */
+  const inGame = new Set([...all, ...moms].map((c) => c.id));
+  if (fresh) for (const [id, list] of Object.entries(ACTION_PHOTOS)) if (!(id in result) && inGame.has(id)) result[id] = list;
 
   const lines = Object.keys(result)
     .sort()
