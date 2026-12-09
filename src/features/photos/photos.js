@@ -446,24 +446,31 @@ const io =
         (es) =>
           es.forEach((e) => {
             if (e.isIntersecting) {
-              io.unobserve(e.target);
-              if (!widths.has(e.target)) widths.set(e.target, e.boundingClientRect.width);
-              queue.push(e.target);
-              pump();
+              const im = e.target;
+              io.unobserve(im);
+              if (!widths.has(im)) widths.set(im, e.boundingClientRect.width);
+              const u = SM.photoFor(im.dataset.pk);
+              if (u) paint(im, im.dataset.pk, u, entryFor(u));
+              else {
+                queue.push(im);
+                pump();
+              }
             }
           }),
         { rootMargin: '300px' }
       )
     : null;
+/* Une photo ne se charge qu'à l'approche de l'écran (300 px), même quand son adresse est déjà connue :
+   ouvrir la collection ne lance plus des centaines de téléchargements d'un coup. */
 SM.hydrate = (root = document) => {
   if (!SM.save.settings.photos || SM.photosBlocked) return;
   const ready = [];
   U.$$('img.c-photo:not([src])', root).forEach((img) => {
     const k = img.dataset.pk;
     const u = SM.photoFor(k);
-    if (u) ready.push([img, k, u]);
-    else if (photoCache[k] === '' || actionUrl(k) === '') return;
-    else if (io) io.observe(img);
+    if (!u && (photoCache[k] === '' || actionUrl(k) === '')) return;
+    if (io) io.observe(img);
+    else if (u) ready.push([img, k, u]);
     else {
       queue.push(img);
       pump();

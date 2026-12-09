@@ -104,17 +104,26 @@ function sportPage(sid, page) {
         <button class="btn blue sm" data-open-sport="${sid}">Acheter un booster ${U.esc(sp.name)} (300 🪙)</button>
       </div>
       ${specials.length ? `<h3 class="cat-title">◈ Cartes spéciales</h3>${grid(specials)}` : ''}
-      <h3 class="cat-title">Athlètes <small class="muted">${U.fmt(cards.length)}</small></h3>${grid(cards.slice(0, page * PAGE))}
+      <h3 class="cat-title">Athlètes <small class="muted">${U.fmt(cards.length)}</small></h3>${grid(remember(cards).slice(0, page * PAGE))}
       ${cards.length > page * PAGE ? `<button class="btn ghost wide" id="more">Afficher plus (${U.fmt(cards.length - page * PAGE)} restantes)</button>` : ''}`;
 }
-function grid(cards, fin) {
-  return `<div class="card-grid tilt-zone">${cards
+const gridItems = (cards, fin) =>
+  cards
     .map((c) => {
       const o = SM.owned(c.id);
       return `<div class="cg-item">${SM.cardHTML(c, { locked: !o, count: true, markNew: true, fin: fin && o ? fin : undefined })}</div>`;
     })
-    .join('')}</div>`;
+    .join('');
+function grid(cards, fin) {
+  return `<div class="card-grid tilt-zone">${gridItems(cards, fin)}</div>`;
 }
+/* Liste complète de la grille paginée affichée : « Afficher plus » y prend la page suivante
+   et l'ajoute au bout, sans reconstruire les cartes déjà affichées. */
+let paged = null;
+const remember = (cards, fin = null) => {
+  paged = { cards, fin };
+  return cards;
+};
 function gridPage(cards) {
   return grid(cards);
 }
@@ -156,7 +165,13 @@ function allPage(sub) {
         : SM.RARITIES[b.rarity].rank - SM.RARITIES[a.rarity].rank || b.ovr - a.ovr
   );
   const page = sub.page || 1;
-  const shown = list.slice(0, page * PAGE);
+  const shown = remember(list, fin !== 'ALL' ? fin : null).slice(0, page * PAGE);
+  // nombre de cartes possédées par finition, en un seul passage sur la collection
+  const finCount = {};
+  for (const id in SM.save.coll) {
+    const o = SM.save.coll[id];
+    if (o.n > 0 && o.fin) for (const f in o.fin) if (o.fin[f] > 0) finCount[f] = (finCount[f] || 0) + 1;
+  }
   return `<div class="filters">
         <input type="search" id="fQ" placeholder="🔍 Nom, sport, pays…" value="${U.esc(sub.q || '')}" />
         <select id="fRar"><option value="ALL">Toutes raretés</option>${SM.RAR_ORDER.slice()
@@ -177,7 +192,7 @@ function allPage(sub) {
           .slice()
           .reverse()
           .map((f) => {
-            const n = Object.values(SM.save.coll).filter((o) => o.n > 0 && o.fin && o.fin[f] > 0).length;
+            const n = finCount[f] || 0;
             return `<option value="${f}" ${fin === f ? 'selected' : ''}>✨ ${SM.FINISHES[f].label} (${n})</option>`;
           })
           .join('')}</select>
@@ -211,7 +226,13 @@ ui.afterRender.coll = () => {
         window.scrollTo(0, 0);
       })
   );
-  U.$$('.cg-item .card, .vit-slot .card', main).forEach((c) => c.addEventListener('click', () => ui.inspect(c.dataset.id)));
+  // un seul écouteur par grille (et non un par carte) : il couvre aussi les cartes ajoutées ensuite
+  U.$$('.card-grid, .vit-row', main).forEach((g) =>
+    g.addEventListener('click', (e) => {
+      const c = e.target.closest('.cg-item .card, .vit-slot .card');
+      if (c && g.contains(c)) ui.inspect(c.dataset.id);
+    })
+  );
   U.$$('[data-claimset]', main).forEach(
     (b) =>
       (b.onclick = () => {
@@ -261,9 +282,16 @@ ui.afterRender.coll = () => {
   const m = U.$('#more');
   if (m)
     m.onclick = () => {
-      sub.page = (sub.page || 1) + 1;
-      const y = scrollY;
-      ui.render();
-      scrollTo(0, y);
+      const grids = U.$$('.card-grid', main);
+      const g = grids[grids.length - 1];
+      const page = sub.page || 1;
+      if (!paged || !g) return;
+      const next = paged.cards.slice(page * PAGE, (page + 1) * PAGE);
+      sub.page = page + 1;
+      g.insertAdjacentHTML('beforeend', gridItems(next, paged.fin));
+      SM.hydrate(g);
+      const left = paged.cards.length - sub.page * PAGE;
+      if (left > 0) m.textContent = `Afficher plus (${U.fmt(left)} restantes)`;
+      else m.style.display = 'none';
     };
 };
