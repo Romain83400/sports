@@ -15,6 +15,7 @@ import f1 from './f1.js';
 import foot from './foot.js';
 import force from './force.js';
 import freestyle from './freestyle.js';
+import gym from './gym.js';
 import hand from './hand.js';
 import hockey from './hockey.js';
 import judo from './judo.js';
@@ -42,4 +43,4 @@ import voile from './voile.js';
 import volley from './volley.js';
 import vtt from './vtt.js';
 
-export const ATHLETES_WIKIDATA = { athle, aviron, badminton, baseball, basket, biathlon, boxe, cricket, equitation, escalade, escrime, f1, foot, force, freestyle, hand, hockey, judo, lutte, mma, moto, natation, nfl, padel, patinage, pingpong, plongeon, rallye, rugby, skate, ski, squash, surf, tennis, tkd, trail, tri, velo, voile, volley, vtt };
+export const ATHLETES_WIKIDATA = { athle, aviron, badminton, baseball, basket, biathlon, boxe, cricket, equitation, escalade, escrime, f1, foot, force, freestyle, gym, hand, hockey, judo, lutte, mma, moto, natation, nfl, padel, patinage, pingpong, plongeon, rallye, rugby, skate, ski, squash, surf, tennis, tkd, trail, tri, velo, voile, volley, vtt };
