@@ -40,7 +40,7 @@ export async function onlineView() {
       })
         .map((c) => `<option value="${c.id}">${SM.RAR_ICON[c.rarity]} ${U.esc(cardName(c.id))} (×${SM.owned(c.id).n})</option>`)
         .join('')}</select>
-      <input id="trWantQ" placeholder="Je veux… (tape un nom)" list="trList"/><datalist id="trList">${SM.CARDS.map((c) => `<option value="${U.esc(cardName(c.id))}">`).join('')}</datalist>
+      <input id="trWantQ" placeholder="Je veux… (tape un nom)" list="trList"/><datalist id="trList"></datalist>
       <button class="btn blue wide" id="trPost">Publier l'offre</button></div><div class="on-box" id="onTr"><p class="muted">Chargement des offres…</p></div>`
   );
 }
@@ -110,6 +110,13 @@ export async function onlineBind() {
   if (O.logged() && tab === 'marche') await marketBind(main);
   if (O.logged() && tab === 'duels') await duelBind(main);
   if (O.logged() && tab === 'echanges') {
+    /* suggestions : les 30 premières cartes dont le nom contient le texte tapé (pas les 10 000 d'un coup) */
+    const wantQ = U.$('#trWantQ', main);
+    wantQ.oninput = () => {
+      const q = U.slug(wantQ.value);
+      const hits = q.length < 2 ? [] : SM.CARDS.filter((c) => U.slug(cardName(c.id)).includes(q)).slice(0, 30);
+      U.$('#trList', main).innerHTML = hits.map((c) => `<option value="${U.esc(cardName(c.id))}">`).join('');
+    };
     U.$('#trPost', main).onclick = async () => {
       const give = U.$('#trGive', main).value;
       const q = U.$('#trWantQ', main).value.trim().toLowerCase();

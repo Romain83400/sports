@@ -54,7 +54,7 @@ ui.renderCollection = () => {
             `<button class="seg-btn ${sub.view === k || (sub.view === 'sport' && k === 'sports') ? 'on' : ''}" data-view="${k}">${l}</button>`
         )
         .join('')}</div>`;
-  if (sub.view === 'sport') return header + sportPage(sub.sport);
+  if (sub.view === 'sport') return header + sportPage(sub.sport, sub.page || 1);
   if (sub.view === 'specials')
     return (
       header +
@@ -86,7 +86,7 @@ ui.renderCollection = () => {
       .join('')
   );
 };
-function sportPage(sid) {
+function sportPage(sid, page) {
   const sp = SM.sportById[sid];
   const pr = SM.setProgress(sid);
   const got = SM.save.setRewards[sid] || 0;
@@ -104,7 +104,8 @@ function sportPage(sid) {
         <button class="btn blue sm" data-open-sport="${sid}">Acheter un booster ${U.esc(sp.name)} (300 🪙)</button>
       </div>
       ${specials.length ? `<h3 class="cat-title">◈ Cartes spéciales</h3>${grid(specials)}` : ''}
-      <h3 class="cat-title">Athlètes</h3>${grid(cards)}`;
+      <h3 class="cat-title">Athlètes <small class="muted">${U.fmt(cards.length)}</small></h3>${grid(cards.slice(0, page * PAGE))}
+      ${cards.length > page * PAGE ? `<button class="btn ghost wide" id="more">Afficher plus (${U.fmt(cards.length - page * PAGE)} restantes)</button>` : ''}`;
 }
 function grid(cards, fin) {
   return `<div class="card-grid tilt-zone">${cards
@@ -117,6 +118,7 @@ function grid(cards, fin) {
 function gridPage(cards) {
   return grid(cards);
 }
+const hay = new WeakMap();
 function allPage(sub) {
   const q = (sub.q || '').toLowerCase().trim();
   const rar = sub.rar || 'ALL';
@@ -126,11 +128,15 @@ function allPage(sub) {
   const nq = q.normalize('NFD').replace(/[̀-ͯ]/g, '');
   let list = SM.CARDS.filter((c) => {
     if (nq) {
-      const hay = (c.name + ' ' + (c.title || '') + ' ' + SM.sportById[c.sport].name + ' ' + U.country(c.cc))
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '');
-      if (!hay.includes(nq)) return false;
+      if (!hay.has(c))
+        hay.set(
+          c,
+          (c.name + ' ' + (c.title || '') + ' ' + SM.sportById[c.sport].name + ' ' + U.country(c.cc))
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[̀-ͯ]/g, '')
+        );
+      if (!hay.get(c).includes(nq)) return false;
     }
     if (rar !== 'ALL' && c.rarity !== rar) return false;
     const o = SM.owned(c.id);
@@ -251,13 +257,13 @@ ui.afterRender.coll = () => {
     U.$('#fSt').onchange = (e) => upd('st', e.target.value);
     U.$('#fSort').onchange = (e) => upd('sort', e.target.value);
     U.$('#fFin').onchange = (e) => upd('fin', e.target.value);
-    const m = U.$('#more');
-    if (m)
-      m.onclick = () => {
-        sub.page = (sub.page || 1) + 1;
-        const y = scrollY;
-        ui.render();
-        scrollTo(0, y);
-      };
   }
+  const m = U.$('#more');
+  if (m)
+    m.onclick = () => {
+      sub.page = (sub.page || 1) + 1;
+      const y = scrollY;
+      ui.render();
+      scrollTo(0, y);
+    };
 };

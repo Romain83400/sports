@@ -45,6 +45,15 @@ self.addEventListener('fetch', (e) => {
 export default defineConfig(({ mode }) => ({
   base: './',
   plugins: mode === 'single' ? [viteSingleFile()] : [serviceWorker()],
-  build: mode === 'single' ? { target: 'es2020', outDir: 'dist-single', copyPublicDir: false } : { target: 'es2020', sourcemap: true },
+  build:
+    mode === 'single'
+      ? { target: 'es2020', outDir: 'dist-single', copyPublicDir: false }
+      : {
+          target: 'es2020',
+          sourcemap: true,
+          /* les ~10 000 athlètes importés vont dans leur propre fichier, préchargé en parallèle du code
+             (modulepreload) et gardé en cache tant que les données ne changent pas */
+          rollupOptions: { output: { manualChunks: (id) => (id.includes('/src/data/athletes/') ? 'athletes' : undefined) } },
+        },
   test: { environment: 'jsdom' },
 }));
