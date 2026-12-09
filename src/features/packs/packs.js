@@ -188,12 +188,23 @@ function rollFinish(mult = 1) {
   return 'STANDARD';
 }
 SM.rollFinish = rollFinish;
+/* Cartes d'un tirage rangées par rareté, dans leur ordre d'origine : le tirage est identique à un filtre
+   sur toutes les cartes, mais on ne parcourt les 10 800 cartes qu'une fois par booster, pas une fois par carte. */
+const rarityIndex = new WeakMap();
+function byRarity(pool) {
+  const hit = rarityIndex.get(pool);
+  if (hit && hit.size === pool.length) return hit.idx;
+  const idx = {};
+  for (const c of pool) (idx[c.rarity] || (idx[c.rarity] = [])).push(c);
+  rarityIndex.set(pool, { size: pool.length, idx });
+  return idx;
+}
 function pickCard(rarity, pool) {
+  const idx = byRarity(pool);
   let rk = SM.RARITIES[rarity].rank,
     cands = [];
   while (rk >= 0) {
-    const r = SM.RAR_ORDER[rk];
-    cands = pool.filter((c) => c.rarity === r);
+    cands = idx[SM.RAR_ORDER[rk]] || [];
     if (cands.length) break;
     rk--;
   }

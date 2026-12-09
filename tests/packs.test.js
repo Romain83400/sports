@@ -116,3 +116,39 @@ describe('odds', () => {
     expect(counts.STANDARD / n).toBeCloseTo(pStd, 2);
   });
 });
+
+describe('card draw index', () => {
+  /* l'ancien tirage, qui filtrait toutes les cartes à chaque carte : le nouveau doit donner exactement les mêmes cartes */
+  function oldPick(rarity, pool) {
+    let rk = SM.RARITIES[rarity].rank,
+      cands = [];
+    while (rk >= 0) {
+      const r = SM.RAR_ORDER[rk];
+      cands = pool.filter((c) => c.rarity === r);
+      if (cands.length) break;
+      rk--;
+    }
+    if (!cands.length) cands = pool.length ? pool : SM.CARDS;
+    if (Math.random() < 0.25) {
+      const miss = cands.filter((c) => !SM.owned(c.id));
+      if (miss.length) return miss[Math.floor(Math.random() * miss.length)];
+    }
+    return cands[Math.floor(Math.random() * cands.length)];
+  }
+
+  it('draws exactly the same cards as before for the same random numbers', () => {
+    freshSave(SM);
+    SM.CARDS.slice(0, 400).forEach((c) => SM.addCard(c));
+    const foot = SM.CARDS.filter((c) => c.sport === 'foot');
+    for (const pool of [SM.CARDS, foot]) {
+      for (const rar of SM.RAR_ORDER) {
+        for (let seed = 1; seed <= 100; seed++) {
+          seedRandom(seed);
+          const a = oldPick(rar, pool);
+          seedRandom(seed);
+          expect(SM.pickCard(rar, pool)).toBe(a);
+        }
+      }
+    }
+  });
+});

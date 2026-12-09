@@ -7,7 +7,16 @@ import { s } from '../extras-state.js';
 import { ui } from '../../ui/ui.js';
 
 const PER_PAGE = 12;
+/* Les albums (cartes de chaque sport triées) ne changent pas pendant la partie : construits une fois.
+   Avant, chaque rafraîchissement des pastilles retriait les 10 800 cartes pour chacun des 48 sports. */
+let booksCache = null,
+  booksFor = -1;
 const albumBooks = () => {
+  if (booksCache && booksFor === SM.CARDS.length) return booksCache;
+  booksFor = SM.CARDS.length;
+  return (booksCache = buildBooks());
+};
+const buildBooks = () => {
   const books = SM.SPORTS.map((sp) => ({
     key: sp.id,
     name: sp.name,
