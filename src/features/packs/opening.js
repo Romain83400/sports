@@ -4,12 +4,26 @@ import { U } from '../../core/utils.js';
 
 export const Scene = (SM.scene = {});
 let st = null;
+/* Numéro de la scène : une minuterie lancée par une ouverture fermée ou remplacée ne fait plus rien. */
+let gen = 0;
+const later = (f, ms) => {
+  const g = gen;
+  return setTimeout(() => {
+    if (g === gen && st) f();
+  }, ms);
+};
 const $ = (s) => U.$(s, U.$('#opening'));
+
+/* Une ouverture est en cours tant que son récapitulatif n'est pas affiché :
+   on ne peut pas en lancer une autre (double clic, clic pendant l'animation). */
+Scene.isBusy = () => !!st && !st.done;
 
 Scene.start = (id, pulls, mode) => {
   const ov = U.$('#opening');
   const cfg = SM.getPack(id);
-  st = { id, pulls, idx: 0, flipped: false, mode, busy: false, torn: false };
+  gen++;
+  st = { id, pulls, idx: 0, flipped: false, mode, busy: false, torn: false, done: false, wantAll: false };
+  ov.className = 'overlay'; // efface « hot » et « summary » de l'ouverture précédente
   ov.style.setProperty('--pa', cfg.a);
   ov.style.setProperty('--pb', cfg.b);
   const best = pulls.reduce((m, p) => Math.max(m, SM.RARITIES[p.card.rarity].rank), 0);
@@ -36,6 +50,7 @@ Scene.start = (id, pulls, mode) => {
   bindTear();
 };
 Scene.close = () => {
+  gen++;
   const ov = U.$('#opening');
   ov.classList.remove('open');
   document.body.classList.remove('noscroll');
@@ -110,11 +125,12 @@ function tear() {
     SM.sfx.rumble();
     ov.classList.add('hot');
   }
-  setTimeout(() => {
+  later(() => {
+    if (st.done) return; // déjà tout révélé pendant la déchirure
     pack.classList.add('drop');
     $('.op-pack').style.pointerEvents = 'none';
     buildStack();
-    setTimeout(() => {
+    later(() => {
       const op = $('.op-pack');
       if (op) op.classList.add('hidden');
     }, 800);
@@ -160,11 +176,15 @@ async function onTap() {
   $('.op-hint').classList.add('hidden');
   if (!st.flipped) {
     st.busy = true;
+    const g = gen;
     const rk = SM.RARITIES[p.card.rarity].rank;
     if (rk >= 4 || SM.FINISHES[p.fin].rank >= 5) await SM.walkout(p);
+    if (g !== gen || !st) return; // scène fermée pendant le walkout
     flipEl(el, p);
     st.flipped = true;
     st.busy = false;
+    // « Tout révéler » touché pendant le walkout : on le fait maintenant
+    if (st.wantAll) revealAll();
   } else {
     el.classList.add('gone');
     SM.sfx.whoosh();
@@ -173,7 +193,7 @@ async function onTap() {
     st.idx++;
     st.flipped = false;
     updateTop();
-    if (st.idx >= st.pulls.length) setTimeout(showSummary, 350);
+    if (st.idx >= st.pulls.length) later(showSummary, 350);
   }
 }
 function flipEl(el, p) {
@@ -189,20 +209,27 @@ function flipEl(el, p) {
     setTimeout(() => SM.fx.sparkles(r.left + r.width / 2, r.top + r.height * 0.3, ['#fff', '#a5f3fc', '#f0abfc'], 14), 250);
 }
 async function revealAll() {
-  if (!st || st.busy) return;
+  if (!st || st.done) return;
+  if (st.busy) {
+    st.wantAll = true;
+    return;
+  }
   st.busy = true;
+  const g = gen;
   const rest = st.pulls.slice(st.idx);
   const best = rest.reduce((b, p) => (!b || SM.RARITIES[p.card.rarity].rank > SM.RARITIES[b.card.rarity].rank ? p : b), null);
   if (best && (SM.RARITIES[best.card.rarity].rank >= 4 || SM.FINISHES[best.fin].rank >= 5) && !(st.flipped && best === st.pulls[st.idx]))
     await SM.walkout(best);
   else if (best) SM.sfx.flip(best.card.rarity);
+  if (g !== gen || !st) return;
   st.idx = st.pulls.length;
   st.busy = false;
   showSummary();
 }
 
 function showSummary() {
-  if (!st) return;
+  if (!st || st.done) return;
+  st.done = true;
   const sm = $('.op-summary');
   const ov = U.$('#opening');
   ov.classList.add('summary');
@@ -261,9 +288,9 @@ function showSummary() {
   const ag = $('.sum-again');
   if (ag)
     ag.onclick = () => {
-      const id = st.id,
-        mode = st.mode;
-      SM.buyOrOpen(id, mode);
+      if (!st || ag.disabled) return;
+      ag.disabled = true; // un seul booster par clic, même en double-cliquant
+      SM.buyOrOpen(st.id, st.mode);
     };
   $('.sum-done').onclick = Scene.close;
   const best = st.pulls[st.pulls.length - 1];

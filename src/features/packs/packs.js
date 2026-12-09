@@ -305,6 +305,8 @@ SM.buyOrOpen = (id, mode) => {
   const s = SM.save,
     cfg = SM.getPack(id);
   if (!cfg) return;
+  // Une ouverture déjà en cours (double clic, clic pendant l'animation) : rien n'est dépensé
+  if (Scene.isBusy()) return;
   if (mode === 'inventory') {
     if (!s.packs[id]) return;
     s.packs[id]--;
