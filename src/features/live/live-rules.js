@@ -8,6 +8,12 @@ export function canRedrawScreen({ source, opening, walkout, modal, typing, locke
   return source !== 'local';
 }
 
+/* Another tab wrote the save: this tab keeps its own (and writes it at once) while the player is opening a
+   booster here or has changes not written yet, so cards just drawn are never replaced by an older copy. */
+export function keepMine({ pending, opening, walkout }) {
+  return !!(pending || opening || walkout);
+}
+
 /* Groups bursts of changes (several SM.persist() in one action, a flood of realtime events) into one call. */
 export function coalesce(run, schedule) {
   let pending = null;

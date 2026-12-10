@@ -8,7 +8,8 @@ import { U } from '../../core/utils.js';
 import { emit, on } from '../../core/bus.js';
 import { ui } from '../../ui/ui.js';
 import { ON_STORAGE_KEY, reloadCfg } from '../online/client.js';
-import { canRedrawScreen, coalesce } from './live-rules.js';
+import { canRedrawScreen, coalesce, keepMine } from './live-rules.js';
+import { diag } from '../../app/diag.js';
 
 const isLocked = () => !SM.gate || SM.gate.isLocked();
 const typing = () => {
@@ -40,7 +41,18 @@ SM.live = { changed: (source = 'remote') => refresh({ source }) };
 /* Other tabs of this browser. */
 window.addEventListener('storage', (e) => {
   if (e.storageArea !== localStorage) return;
+  if (e.key === SM.SAVE_KEY || e.key === ON_STORAGE_KEY) diag('storage', { key: e.key });
   if (e.key === SM.SAVE_KEY && e.newValue) {
+    // On joue ici (ouverture de booster, walkout) ou des changements ne sont pas encore écrits : on garde cette
+    // partie-ci et on l'écrit tout de suite (l'autre onglet la reprendra), pour ne jamais perdre les cartes tirées.
+    if (
+      keepMine({ pending: !!(SM.hasPendingSave && SM.hasPendingSave()), opening: !!U.$('#opening.open'), walkout: !!U.$('#walkout.open') })
+    ) {
+      diag('tab-conflict', { kept: 'this-tab' }, { now: true });
+      SM.persist();
+      SM.flushSave();
+      return;
+    }
     try {
       SM.replaceSave(JSON.parse(e.newValue), { source: 'tab' });
     } catch (err) {}

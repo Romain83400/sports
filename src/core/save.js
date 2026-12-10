@@ -2,6 +2,7 @@
 import { emit } from './bus.js';
 import { SM } from './sm.js';
 import { U } from './utils.js';
+import { diag } from '../app/diag.js';
 
 const SAVE_KEY = 'sportsmasters_v7';
 SM.FREE_COOLDOWN = 30 * 60 * 1000;
@@ -106,6 +107,7 @@ const dropPendingSave = () => {
   timer = 0;
 };
 SM.flushSave = writeSave;
+SM.hasPendingSave = () => dirty;
 SM.dropPendingSave = dropPendingSave;
 SM.persist = () => {
   dirty = true;
@@ -122,6 +124,7 @@ const replacedHooks = [];
 SM.onSaveReplaced = (f) => replacedHooks.push(f);
 // source: 'cloud' (account save), 'tab' (another open tab: already stored, so not written again).
 SM.replaceSave = (data, { source = 'cloud' } = {}) => {
+  diag('replaceSave', { source, hadPending: dirty }, { now: true });
   SM.save = migrateSave(JSON.parse(JSON.stringify(data)));
   dropPendingSave();
   replacedHooks.forEach((f) => f());
@@ -132,6 +135,7 @@ SM.replaceSave = (data, { source = 'cloud' } = {}) => {
   emit('state:changed', { source });
 };
 SM.resetSave = () => {
+  diag('resetSave', {}, { now: true });
   dropPendingSave();
   localStorage.removeItem(SAVE_KEY);
   location.reload();

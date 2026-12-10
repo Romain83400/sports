@@ -34,6 +34,9 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator && /^https?:$/.test(loc
 
 /* Minuteries : boosters gratuits, marché, fin de journée */
 function tick() {
+  // Onglet caché : rien (au retour, « visibilitychange » rattrape le temps passé). Sinon un onglet oublié en
+  // arrière-plan écrivait la sauvegarde pendant qu'on jouait dans un autre, et remplaçait ses boosters ouverts.
+  if (document.hidden) return;
   const s = SM.save,
     now = Date.now();
   if (s.freeCharges < SM.FREE_MAX) {
@@ -44,7 +47,9 @@ function tick() {
       s.lastFreeTick = s.freeCharges >= SM.FREE_MAX ? now : s.lastFreeTick + g * SM.FREE_COOLDOWN;
       SM.persist();
       ui.refreshHUD();
-      if (ui.current() === 'shop' && !U.$('#opening.open')) ui.render();
+      // jamais pendant une ouverture, un walkout, une fenêtre ouverte ou une saisie
+      if (ui.current() === 'shop' && !U.$('#opening.open') && !U.$('#walkout.open') && !U.$('#modal.open') && !U.$('#main input:focus'))
+        ui.render();
     }
   } else s.lastFreeTick = now;
   const ft = U.$('#freeTimer');
@@ -55,7 +60,7 @@ function tick() {
   if (mt) {
     if (s.market.next <= now) {
       SM.modes.ensureMarket();
-      if (ui.current() === 'forge') ui.render();
+      if (ui.current() === 'forge' && !U.$('#modal.open') && !U.$('#opening.open') && !U.$('#walkout.open')) ui.render();
     } else mt.textContent = `nouvelles offres dans ${U.timeLeft(s.market.next - now)}`;
   }
 }
@@ -100,7 +105,7 @@ function startGame() {
 // Welcome window for a new player, daily reward otherwise (after each sign-in).
 function welcome() {
   setTimeout(() => {
-    if (SM.gate.isLocked() || U.$('#modal.open')) return;
+    if (SM.gate.isLocked() || U.$('#modal.open') || U.$('#opening.open') || U.$('#walkout.open')) return;
     if (!SM.save.onboarded) SM.modes.onboarding();
     else if (SM.save.daily.last !== U.today()) SM.modes.dailyModal();
   }, 500);

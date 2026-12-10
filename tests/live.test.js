@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canRedrawScreen, coalesce } from '../src/features/live/live-rules.js';
+import { canRedrawScreen, coalesce, keepMine } from '../src/features/live/live-rules.js';
 
 const calm = { opening: false, walkout: false, modal: false, typing: false, locked: false };
 
@@ -49,5 +49,14 @@ describe('save events', () => {
     SM.replaceSave(SM.defaultSave(), { source: 'tab' });
     off();
     expect(seen).toEqual(['local', 'tab']);
+  });
+});
+
+describe('two tabs', () => {
+  it('keeps this tab’s save while a booster opens here or changes are not written yet', () => {
+    expect(keepMine({ pending: false, opening: true, walkout: false })).toBe(true);
+    expect(keepMine({ pending: false, opening: false, walkout: true })).toBe(true);
+    expect(keepMine({ pending: true, opening: false, walkout: false })).toBe(true);
+    expect(keepMine({ pending: false, opening: false, walkout: false })).toBe(false);
   });
 });
