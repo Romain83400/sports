@@ -1,0 +1,6 @@
+# Fins de ligne LF partout, quel que soit le réglage git du poste (Prettier exige LF).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
