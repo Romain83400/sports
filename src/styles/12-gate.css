@@ -21,7 +21,9 @@ body.gate-loading .nav,
 body.gate-loading #main,
 body.gate-locked .hud,
 body.gate-locked .nav,
-body.gate-locked #main {
+body.gate-locked #main,
+body.gate-locked #opening,
+body.gate-locked #walkout {
   display: none !important;
 }
 .gate-card {

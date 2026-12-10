@@ -8,6 +8,7 @@ import { O } from '../online/client.js';
 import { authBind, authView, serverBind, serverView } from '../online/auth-screen.js';
 import { consumeEmailLink, newPasswordModal } from '../online/auth-links.js';
 import { chooseSave, countCards } from './session-rules.js';
+import { diag, shortStack } from '../../app/diag.js';
 
 let box = null;
 let hooks = null; // { startGame, welcome } from app/init.js
@@ -30,18 +31,13 @@ function draw() {
 }
 
 /* Shows the gate (first start without a session, or after signing out). */
-function lock() {
+function lock(reason = 'logout') {
+  diag('gate:lock', { reason, already: locked, stack: shortStack() }, { now: true });
   if (locked) return;
   locked = true;
   if (U.$('#modal.open')) ui.closeModal();
-  ['#opening', '#walkout'].forEach((sel) => {
-    const el = U.$(sel);
-    if (el) {
-      el.classList.remove('open');
-      el.innerHTML = '';
-    }
-  });
-  document.body.classList.remove('noscroll');
+  // Une ouverture de booster en cours n'est pas effacée : l'écran de connexion la cache (12-gate.css)
+  // et on la retrouve telle quelle après s'être reconnecté. Ses cartes sont déjà dans la sauvegarde.
   ui.sub.auth = 'login';
   setState('locked');
   draw();
@@ -91,18 +87,20 @@ async function attachSave() {
 
 async function onSignedIn() {
   await attachSave();
-  enter();
+  enter({ reason: 'signed-in' });
 }
 
 /* Shows the game. `recovery`: the player came from a « new password » e-mail. */
-function enter({ recovery = false } = {}) {
+function enter({ recovery = false, reason = 'start' } = {}) {
+  diag('gate:enter', { reason, started }, { now: true });
   locked = false;
   setState('game');
   box.innerHTML = '';
   if (!started) {
     started = true;
     hooks.startGame();
-  } else ui.go('shop');
+  } else if (!U.$('#opening.open') && !U.$('#walkout.open')) ui.render();
+  // (le jeu était déjà lancé : on reste sur l'écran où l'on était, au lieu de revenir à la boutique)
   ui.refreshHUD();
   if (recovery) {
     newPasswordModal();
@@ -118,7 +116,8 @@ async function start(h) {
   box.innerHTML = '<div class="gate-wait" role="status"><span class="gate-spin"></span>Connexion…</div>';
   const link = await consumeEmailLink();
   const st = await O.checkSession();
-  if (st === 'none') return lock();
+  diag('gate:start', { session: st, link: link || '' }, { now: true });
+  if (st === 'none') return lock('no-session');
   if (st === 'ok' && O.owner() !== O.uid()) await attachSave();
   enter({ recovery: link === 'recovery' });
 }
@@ -126,10 +125,11 @@ async function start(h) {
 /* Another tab signed in or out (features/live re-reads the settings first). */
 function sync() {
   if (!hooks || document.body.classList.contains('gate-loading')) return;
-  if (!O.logged() && !locked) lock();
+  diag('gate:sync', { logged: O.logged(), locked });
+  if (!O.logged() && !locked) lock('other-tab-signed-out');
   // the other tab already tied the save of this browser to the account
-  else if (O.logged() && locked && O.owner() === O.uid()) enter();
+  else if (O.logged() && locked && O.owner() === O.uid()) enter({ reason: 'other-tab-signed-in' });
 }
 
-O.onLogout(lock);
+O.onLogout((cause) => lock(cause));
 SM.gate = { start, lock, sync, isLocked: () => locked || document.body.classList.contains('gate-loading') };

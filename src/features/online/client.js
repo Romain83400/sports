@@ -9,6 +9,8 @@ import { ui } from '../../ui/ui.js';
 import { BUILT_IN, hasBuiltInServer } from './config.js';
 import { on } from '../../core/bus.js';
 import { TIMEOUT_MS, backoff, shouldRetry } from './net-rules.js';
+import { diag } from '../../app/diag.js';
+import { expiresSoon, refreshFailure } from './token-rules.js';
 
 // La partie a changé sur cet appareil depuis le dernier envoi au serveur
 let changed = true;
@@ -81,12 +83,51 @@ const backUrl = () => encodeURIComponent(location.origin + location.pathname);
 // Cloudflare Turnstile token, when the anti-robot check is enabled in Supabase.
 const security = (captcha) => (captcha ? { gotrue_meta_security: { captcha_token: captcha } } : {});
 const logoutHooks = [];
+const fail = (msg, extra) => Object.assign(new Error(msg, extra && extra.cause ? { cause: extra.cause } : undefined), extra);
+let renewing = null;
+// La session enregistrée sur l'appareil (un autre onglet a pu la renouveler entre-temps)
+const storedSession = () => {
+  try {
+    return JSON.parse(localStorage.getItem(ON_KEY) || '{}').session || null;
+  } catch (e) {
+    return null;
+  }
+};
+async function renewNow() {
+  const used = cfg.session && cfg.session.refresh_token;
+  const stored = storedSession();
+  if (stored && stored.access_token && stored.refresh_token && stored.refresh_token !== used) {
+    cfg.session = stored; // déjà renouvelée par un autre onglet : pas besoin de redemander
+    diag('refresh', { result: 'ok', from: 'other-tab' }, { now: true });
+    return 'ok';
+  }
+  if (!used) return cfg.session ? 'invalid' : 'error';
+  try {
+    const d = await O.req('/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      body: JSON.stringify({ refresh_token: used }),
+      noAuth: true,
+      retried: true,
+    });
+    if (!d || !d.access_token) throw fail('réponse incomplète', { status: 0 });
+    cfg.session = { ...d, user: d.user || (cfg.session && cfg.session.user) };
+    saveCfg();
+    diag('refresh', { result: 'ok' }, { now: true });
+    return 'ok';
+  } catch (e) {
+    const result = refreshFailure(e.status, e.data);
+    diag('refresh', { result, status: e.status, msg: String(e.message).slice(0, 120) }, { now: true });
+    return result;
+  }
+}
 export const O = (SM.online = {
   configured: () => !!(cfg.url && cfg.key),
   builtIn: hasBuiltInServer,
   logged: () => !!(cfg.session && cfg.session.access_token),
   pseudo: () => cfg.pseudo || '',
   async req(path, opt = {}) {
+    // Jeton bientôt périmé : on le renouvelle avant d'envoyer la requête (un seul renouvellement à la fois)
+    if (cfg.session && !opt.noAuth && expiresSoon(cfg.session)) await O.refresh();
     const h = { apikey: cfg.key, 'Content-Type': 'application/json', ...(opt.headers || {}) };
     if (cfg.session && !opt.noAuth) h.Authorization = 'Bearer ' + cfg.session.access_token;
     // Délai maximum, et nouvel essai des lectures seulement (features/online/net-rules.js)
@@ -109,15 +150,26 @@ export const O = (SM.online = {
       await new Promise((ok) => setTimeout(ok, backoff(attempt)));
     }
     if (!r)
-      throw new Error(
+      throw fail(
         late ? 'Serveur injoignable : il ne répond pas. Réessaie dans un instant.' : 'Serveur injoignable. Vérifie ta connexion internet.',
-        { cause: err }
+        {
+          cause: err,
+          status: 0,
+        }
       );
     if (r.status === 401 && cfg.session && !opt.noAuth && !retried) {
-      if (cfg.session.refresh_token && (await O.refresh())) return O.req(path, { ...opt, retried: true });
-      // The session can no longer be renewed (expired, password changed elsewhere): back to the sign-in screen.
-      O.logout();
-      throw new Error('Session expirée : reconnecte-toi.');
+      diag('401', { path: path.split('?')[0] }, { now: true });
+      // Une autre requête (ou un autre onglet) a déjà renouvelé la session pendant que celle-ci partait : on la renvoie.
+      const renewed = 'Bearer ' + cfg.session.access_token !== h.Authorization;
+      const res = renewed ? 'ok' : await O.refresh();
+      if (res === 'ok' && O.logged()) return O.req(path, { ...opt, retried: true });
+      // Supabase dit clairement que la session est finie (mot de passe changé ailleurs, compte supprimé…) : reconnexion.
+      if (res === 'invalid') {
+        if (O.logged()) O.logout('session-invalide');
+        throw fail('Session expirée : reconnecte-toi.', { status: 401 });
+      }
+      // Réseau coupé, serveur lent… : on garde la session, la requête pourra être refaite.
+      throw fail("Serveur injoignable : ta session n'a pas pu être renouvelée. Réessaie dans un instant.", { status: 0 });
     }
     const txt = await r.text();
     let data;
@@ -126,23 +178,31 @@ export const O = (SM.online = {
     } catch (e) {
       data = txt;
     }
-    if (!r.ok) throw new Error((data && (data.msg || data.message || data.error_description || data.error)) || 'Erreur ' + r.status);
+    if (!r.ok)
+      throw fail((data && (data.msg || data.message || data.error_description || data.error)) || 'Erreur ' + r.status, {
+        status: r.status,
+        data,
+      });
     return cleanRows(data);
   },
-  async refresh() {
-    try {
-      const d = await O.req('/auth/v1/token?grant_type=refresh_token', {
-        method: 'POST',
-        body: JSON.stringify({ refresh_token: cfg.session.refresh_token }),
-        noAuth: true,
-        retried: true,
-      });
-      cfg.session = d;
-      saveCfg();
-      return true;
-    } catch (e) {
-      return false;
-    }
+  /* Renouvelle la session. Une seule fois à la fois, même si plusieurs requêtes la demandent ensemble
+     (elles attendent toutes la même réponse), et un seul onglet à la fois (verrou du navigateur) :
+     le jeton de renouvellement ne sert qu'une fois chez Supabase.
+     Renvoie 'ok', 'invalid' (il faut se reconnecter) ou 'error' (réseau : on garde la session). */
+  refresh() {
+    if (!renewing)
+      renewing = (async () => {
+        try {
+          const locks = typeof navigator !== 'undefined' && navigator.locks;
+          return locks ? await locks.request('sm-session-renew', renewNow) : await renewNow();
+        } catch (e) {
+          diag('refresh', { result: 'error', msg: String(e.message).slice(0, 120) }, { now: true });
+          return 'error';
+        } finally {
+          renewing = null;
+        }
+      })();
+    return renewing;
   },
   // true when another player already uses this pseudo (case ignored). Needs the « Comptes (v9.5) » part of supabase.sql;
   // on an older database the check is skipped.
@@ -210,16 +270,22 @@ export const O = (SM.online = {
     const access = q.get('access_token');
     if (q.get('error_description')) throw new Error(q.get('error_description'));
     if (!access || !O.configured()) return '';
-    cfg.session = { access_token: access, refresh_token: q.get('refresh_token') || '', token_type: 'bearer' };
+    cfg.session = {
+      access_token: access,
+      refresh_token: q.get('refresh_token') || '',
+      token_type: 'bearer',
+      expires_at: Number(q.get('expires_at')) || 0,
+    };
     cfg.session.user = await O.req('/auth/v1/user');
     saveCfg();
     await O.loadPseudo();
     return q.get('type') || 'magiclink';
   },
-  logout() {
+  logout(cause = 'player') {
+    diag('logout', { cause }, { now: true });
     cfg.session = null;
     saveCfg();
-    logoutHooks.forEach((f) => f());
+    logoutHooks.forEach((f) => f(cause));
   },
   // Called after every sign-out (the sign-in gate comes back).
   onLogout(f) {
@@ -243,9 +309,10 @@ export const O = (SM.online = {
       saveCfg();
       return 'ok';
     } catch (e) {
-      if (/injoignable|failed to fetch|networkerror|load failed/i.test(e.message)) return 'offline';
-      O.logout();
-      return 'none';
+      // Session vraiment terminée : req() a déjà déconnecté le joueur. Toute autre erreur (réseau, serveur lent,
+      // réponse inattendue) : on joue avec la session de l'appareil, elle sera revérifiée à la prochaine requête.
+      diag('check-session', { error: String(e.message).slice(0, 80), logged: O.logged() });
+      return O.logged() ? 'offline' : 'none';
     }
   },
   uid: () => cfg.session && cfg.session.user && cfg.session.user.id,
