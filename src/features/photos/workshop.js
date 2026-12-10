@@ -1,7 +1,7 @@
 /* ======================= ATELIER PHOTOS =======================
    Pour une carte (athlète ou Moment) : toutes les photos libres possibles, avec leur score, leur licence et leur auteur.
    On touche la meilleure : elle s'affiche tout de suite sur la carte. « Exporter » donne les lignes à coller
-   dans src/data/action-photos.js pour que tout le monde en profite. */
+   dans src/data/action-photos/<sport>.js pour que tout le monde en profite. */
 import { SM } from '../../core/sm.js';
 import { U } from '../../core/utils.js';
 import { M } from '../modes.js';
@@ -31,7 +31,7 @@ async function cardsFor(f) {
   return out;
 }
 const label = (c) => (c.type === 'moment' ? `${c.title} — ${c.name}` : `${c.name} — ${(SM.sportById[c.sport] || {}).name || c.sport}`);
-// Une entrée propre pour src/data/action-photos.js (sans les champs de l'atelier)
+// Une entrée propre pour src/data/action-photos/<sport>.js (sans les champs de l'atelier)
 const clean = (e) => ({
   file: e.file,
   p: e.p,
@@ -119,7 +119,7 @@ M.atelier = async (i = 0, extra = '', id = null) => {
     }
     ioModal(
       'Exporter mes choix',
-      `${lines.length} carte(s). Remplace les lignes correspondantes dans <code>src/data/action-photos.js</code> (ou envoie ce texte dans la conversation).`,
+      `${lines.length} carte(s). Remplace les lignes correspondantes dans <code>src/data/action-photos/&lt;sport&gt;.js</code> (ou envoie ce texte dans la conversation).`,
       U.esc(lines.join('\n')),
       false
     );

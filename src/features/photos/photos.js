@@ -1,7 +1,7 @@
 /* ======================= PHOTOS (Wikipédia / Wikimedia Commons, chargées automatiquement) ======================= */
 import { SM } from '../../core/sm.js';
 import { U } from '../../core/utils.js';
-import { SPORT_EN, thumbUrl, fileFromUrl, freeLicense, cleanAuthor, plainText, scorePhoto } from './photo-score.js';
+import { SPORT_EN, actionGroup, thumbUrl, fileFromUrl, freeLicense, cleanAuthor, plainText, scorePhoto } from './photo-score.js';
 
 // v9.6 : nouvelle clé, car les photos d'action passent avant les portraits mis en cache par sm7_photos4
 const PHOTO_KEY = 'sm7_photos5',
@@ -63,28 +63,42 @@ async function getJSON(url) {
     return null;
   }
 }
-/* ---- Photos d'action choisies à l'avance (src/data/action-photos.js, fichier chargé à part) ---- */
-let ACTION = null;
+/* ---- Photos d'action choisies à l'avance (src/data/action-photos/<sport>.js, un fichier par sport) ---- */
+/* Un petit fichier par sport, chargé seulement quand une carte de ce sport a besoin de sa photo : un téléphone
+   ne télécharge plus tout le fichier (≈ 1 Mo) au démarrage, seulement les sports qu'il affiche. */
+const ACTION_FILES = import.meta.glob('../../data/action-photos/*.js');
+const ACTION = {};
 const byFile = new Map();
-/* Gros fichier (≈ 1 Mo) : chargé quand une photo est demandée, ou dès que l'appli est au repos après le
-   démarrage — plus pendant le premier affichage, où il retardait l'écran de connexion. */
-let actionP = null;
-const actionReady = () =>
-  actionP ||
-  (actionP = import('../../data/action-photos.js')
+const groupP = {};
+const loadedGroups = new Set();
+const loadGroup = (g) => {
+  if (groupP[g]) return groupP[g];
+  const load = ACTION_FILES[`../../data/action-photos/${g}.js`];
+  return (groupP[g] = (load ? load() : Promise.resolve({}))
     .then((m) => {
-      ACTION = m.ACTION_PHOTOS || {};
-      Object.values(ACTION).forEach((list) => list.forEach((e) => byFile.has(e.file) || byFile.set(e.file, e)));
+      const part = m.ACTION_PHOTOS || {};
+      Object.assign(ACTION, part);
+      loadedGroups.add(g);
+      Object.values(part).forEach((list) => list.forEach((e) => byFile.has(e.file) || byFile.set(e.file, e)));
     })
-    .catch(() => (ACTION = {})));
-const whenIdle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 2000));
-if (document.readyState === 'complete') whenIdle(actionReady);
-else window.addEventListener('load', () => whenIdle(actionReady), { once: true });
+    .catch(() => {
+      delete groupP[g]; // hors ligne : on réessaiera à la prochaine demande
+    }));
+};
+/* Fichiers utiles pour une carte : le sien, et pour un Moment celui de son athlète */
+const groupsFor = (id) => {
+  const c = SM.cardById && SM.cardById[id];
+  return [actionGroup(id), c && c.baseId ? actionGroup(c.baseId) : ''].filter(Boolean);
+};
+/* Vrai quand les fichiers de la clé (« A:id » ou « M:id ») sont là : avant, une photo mise en cache par une ancienne
+   recherche ne doit pas passer devant une photo d'action ajoutée depuis. */
+const actionKnown = (key) => groupsFor(key.slice(2)).every((g) => loadedGroups.has(g));
+const actionReady = (id) => Promise.all(groupsFor(id).map(loadGroup));
 const entryFor = (url) => byFile.get(fileFromUrl(url)) || null;
 /* Adresse de la photo d'action d'une clé (« A:id » ou « M:id ») :
    null = carte absente du fichier (ancienne recherche) ; '' = aucune photo libre correcte (la carte garde son dessin) */
 function actionUrl(key) {
-  if (!ACTION) return null;
+  if (!loadedGroups.has(actionGroup(key.slice(2)))) return null;
   const id = key.slice(2),
     own = ACTION[id];
   if (own && own.length) return thumbUrl(own[0], 500);
@@ -97,13 +111,13 @@ function actionUrl(key) {
 }
 /* Liste retenue pour un identifiant de carte (null si la carte n'est pas dans le fichier) */
 SM.actionFor = async (id) => {
-  await actionReady();
+  await actionReady(id);
   return ACTION[id] || null;
 };
 /* Toutes les photos d'action d'une carte (Moment : celles de l'instant, puis celles de l'athlète) */
 SM.actionEntries = async (card) => {
-  await actionReady();
   const ids = card.type === 'moment' ? [card.id, card.baseId] : [card.baseId || card.id];
+  await Promise.all(ids.filter(Boolean).map(actionReady));
   return ids.flatMap((id) => (id && ACTION[id]) || []);
 };
 SM.photoKind = (key, url) => {
@@ -116,7 +130,7 @@ SM.photoCredit = async (key) => {
   const url = SM.photoFor(key);
   if (!url) return null;
   if (url.startsWith('data:')) return { own: true };
-  await actionReady();
+  await actionReady(key.slice(2));
   const file = fileFromUrl(url);
   if (!file) return null;
   const e = byFile.get(file);
@@ -331,14 +345,14 @@ async function momentPhoto(card) {
 }
 const inflight = {};
 function resolve(key) {
-  if (photoCache[key] !== undefined) return Promise.resolve(photoCache[key]);
+  if (actionKnown(key) && actionUrl(key) === null && photoCache[key] !== undefined) return Promise.resolve(photoCache[key]);
   if (inflight[key]) return inflight[key];
   inflight[key] = (async () => {
-    await actionReady();
+    await actionReady(key.slice(2));
     const a = actionUrl(key);
-    if (a !== null) {
+    if (a !== null || photoCache[key] !== undefined) {
       delete inflight[key];
-      return a;
+      return a !== null ? a : photoCache[key];
     }
     const id = key.slice(2);
     const card = SM.cardById[id];
@@ -466,7 +480,8 @@ const io =
               const im = e.target;
               unwatch(im);
               if (!widths.has(im)) widths.set(im, e.boundingClientRect.width);
-              const u = SM.photoFor(im.dataset.pk);
+              const k = im.dataset.pk;
+              const u = custom[k] || actionKnown(k) ? SM.photoFor(k) : '';
               if (u) paint(im, im.dataset.pk, u, entryFor(u));
               else {
                 queue.push(im);
@@ -485,8 +500,8 @@ SM.hydrate = (root = document) => {
   const ready = [];
   U.$$('img.c-photo:not([src])', root).forEach((img) => {
     const k = img.dataset.pk;
-    const u = SM.photoFor(k);
-    if (!u && (photoCache[k] === '' || actionUrl(k) === '')) return;
+    const u = custom[k] || actionKnown(k) ? SM.photoFor(k) : '';
+    if (!u && actionKnown(k) && (photoCache[k] === '' || actionUrl(k) === '')) return;
     if (io) {
       watched.add(img);
       io.observe(img);
@@ -523,9 +538,9 @@ SM.prefetchPhotos = (cards) => {
   cards.forEach((c) => {
     if (c.type === 'rivalite') return;
     const k = SM.photoKeyOf(c);
-    const u = SM.photoFor(k);
+    const u = custom[k] || actionKnown(k) ? SM.photoFor(k) : '';
     if (u) warmUp(u, w);
-    else if (photoCache[k] === undefined && actionUrl(k) !== '') resolve(k).then((v) => warmUp(v, w));
+    else if (!actionKnown(k) || (photoCache[k] === undefined && actionUrl(k) !== '')) resolve(k).then((v) => warmUp(v, w));
   });
 };
 /* Choix manuel d'une photo (fiche carte) */

@@ -360,3 +360,10 @@ export function preScore(title, catName, who) {
 /* Classement final : actions d'abord, puis portraits ; jamais les « bad » */
 export const rankPhotos = (list) =>
   list.filter((x) => x.kind !== 'bad').sort((a, b) => (a.kind === b.kind ? b.s - a.s : a.kind === 'action' ? -1 : 1));
+
+/* Photos d'action rangées par sport : src/data/action-photos/<groupe>.js, le groupe étant le début de l'identifiant
+   de la carte (« tennis-rafael-nadal » → tennis, « moment-… » → moment). Le jeu ne charge que les groupes utiles. */
+export const actionGroup = (id) => {
+  const i = String(id).indexOf('-');
+  return i > 0 ? String(id).slice(0, i) : '';
+};

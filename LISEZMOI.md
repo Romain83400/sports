@@ -37,7 +37,7 @@ Holo, Glace brisée, Réfracteur, Or (numérotée /50), Galaxie, Prisme, Autogra
 ## Photos
 
 - Uniquement des photos sous licence libre de Wikimedia Commons (CC0, domaine public, CC BY, CC BY-SA). Jamais de photos d'agences (Getty, AFP, Reuters…), de captures de sites de presse ni d'images générées.
-- Photos d'action (v9.6) : `src/data/action-photos.js` donne pour chaque carte les meilleures photos de l'athlète **en action dans son sport**, avec auteur et licence. Le fichier est préparé à l'avance par `scripts/find-action-photos.mjs` (voir plus bas) et chargé à part. Une liste vide veut dire « aucune photo libre correcte » : la carte garde sa silhouette dessinée plutôt qu'une mauvaise photo.
+- Photos d'action (v9.6) : `src/data/action-photos/` (un fichier par sport, plus `moment.js`) donne pour chaque carte les meilleures photos de l'athlète **en action dans son sport**, avec auteur et licence. Le fichier est préparé à l'avance par `scripts/find-action-photos.mjs` (voir plus bas) et chargé à part : le jeu ne télécharge le fichier d'un sport que quand une carte de ce sport s'affiche (le service worker ne les précharge pas). Une liste vide veut dire « aucune photo libre correcte » : la carte garde sa silhouette dessinée plutôt qu'une mauvaise photo.
 - Crédit : la fiche d'une carte affiche « Photo : Auteur — Licence » avec un lien vers la page Commons (obligatoire pour CC BY et CC BY-SA).
 - Recherche automatique en dernier recours (cartes absentes du fichier) : Wikipédia (en, puis fr), puis Commons, fichiers de Commons uniquement. Mise en cache dans le navigateur (clé `sm7_photos5`).
 - Priorités : ta photo (« Ma photo » ou choix dans « Autre photo ») et ton recadrage manuel passent toujours avant le reste.
@@ -127,18 +127,18 @@ node scripts/check-athletes.mjs                                                 
 - Corrections à la main : `scripts/athletes-overrides.mjs` (par QID : nom affiché, note forcée, exclusion), puis relancer l'import.
 - Les réponses de Wikidata sont gardées en cache (`.cache/` ou `SM_CACHE`) : on peut interrompre et relancer.
 - Les athlètes importés vont dans un fichier JS à part (`athletes-*.js`), préchargé en parallèle du code.
-- Photos des nouveaux athlètes, par lots (chaque lot est ajouté à `action-photos.js`) : `node scripts/find-action-photos.mjs --new --batch 500 --write`.
+- Photos des nouveaux athlètes, par lots (chaque lot est ajouté à `src/data/action-photos/`) : `node scripts/find-action-photos.mjs --new --batch 500 --write`.
 
 ## Atelier photos
 
-Réglages → « Atelier photos », ou « 🔬 Atelier » dans la fiche d'une carte. Pour une carte (Moment ou athlète), l'atelier montre les photos retenues par le script (★) puis celles trouvées en direct sur Commons, chacune avec son score (🏃 action, 🙂 portrait, ✗ à éviter), son auteur, sa licence et sa taille. On touche la meilleure : elle s'affiche tout de suite sur la carte. Filtres : Moments, athlètes sans photo d'action, tous les athlètes. « Exporter mes choix » donne les lignes à coller dans `src/data/action-photos.js`.
+Réglages → « Atelier photos », ou « 🔬 Atelier » dans la fiche d'une carte. Pour une carte (Moment ou athlète), l'atelier montre les photos retenues par le script (★) puis celles trouvées en direct sur Commons, chacune avec son score (🏃 action, 🙂 portrait, ✗ à éviter), son auteur, sa licence et sa taille. On touche la meilleure : elle s'affiche tout de suite sur la carte. Filtres : Moments, athlètes sans photo d'action, tous les athlètes. « Exporter mes choix » donne les lignes à coller dans `src/data/action-photos/<sport>.js` (le sport est le début de l'identifiant de la carte).
 
 ### Préparer les photos d'action (à la main, jamais au build)
 
 ```
 node scripts/find-action-photos.mjs --sample          # échantillon de contrôle, n'écrit rien
 node scripts/find-action-photos.mjs --only id1,id2    # quelques cartes
-node scripts/find-action-photos.mjs                   # tout : écrit src/data/action-photos.js et scripts/photos-a-verifier.md
+node scripts/find-action-photos.mjs                   # tout : écrit src/data/action-photos/*.js et scripts/photos-a-verifier.md
 node scripts/find-action-photos.mjs --new --batch 500 --write   # seulement les cartes sans ligne, par lots (relancer pour continuer)
 ```
 
