@@ -27,7 +27,10 @@ const PHOTOS = 'sportsmasters-photos';
 const MAX_PHOTOS = 500;
 let puts = 0;
 const trimPhotos = (c) => c.keys().then((ks) => Promise.all(ks.slice(0, Math.max(0, ks.length - MAX_PHOTOS)).map((k) => c.delete(k))));
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
+// A new version waits until the player taps « Mettre à jour » (src/app/update.js sends SKIP_WAITING):
+// it never takes over in the middle of a game. The very first install still takes control at once.
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); });
+self.addEventListener('message', (e) => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== PHOTOS).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;

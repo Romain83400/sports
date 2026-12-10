@@ -7,4 +7,7 @@ const QUIET = [
   /resizeobserver loop/i,
   /^script error\.?$/i,
 ];
+// Un fichier de l'appli chargé à la demande n'existe plus (une nouvelle version a été publiée entre-temps)
+export const chunkError = (msg) =>
+  /dynamically imported module|importing a module script failed|error loading dynamically imported/i.test(String(msg || ''));
 export const quietError = (msg) => !msg || QUIET.some((re) => re.test(String(msg)));

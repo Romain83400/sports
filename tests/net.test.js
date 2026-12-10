@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { backoff, shouldRetry } from '../src/features/online/net-rules.js';
-import { quietError } from '../src/app/error-rules.js';
+import { chunkError, quietError } from '../src/app/error-rules.js';
 
 describe('network retries', () => {
   it('retries a read after a network failure, a timeout or a server error', () => {
@@ -42,5 +42,14 @@ describe('global error messages', () => {
 
   it('reports real bugs', () => {
     expect(quietError("TypeError: Cannot read properties of null (reading 'className')")).toBe(false);
+  });
+});
+
+describe('new version published during a game', () => {
+  it('recognises a file of the old version that no longer loads', () => {
+    expect(chunkError('Failed to fetch dynamically imported module: https://x.test/assets/a.js')).toBe(true);
+    expect(chunkError('Importing a module script failed.')).toBe(true);
+    expect(chunkError("TypeError: Cannot read properties of null (reading 'x')")).toBe(false);
+    expect(quietError('Failed to fetch dynamically imported module: x')).toBe(true); // jamais le message générique
   });
 });
