@@ -168,6 +168,20 @@
 .toggle input:checked + i::after {
   transform: translateX(20px);
 }
+/* Bouton discret du journal de diagnostic (réglages) */
+.set-diag {
+  display: block;
+  margin: 6px auto 0;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--muted, #8a93a6);
+  font: inherit;
+  font-size: 11px;
+  opacity: 0.55;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .set-block {
   margin-top: 14px;
 }

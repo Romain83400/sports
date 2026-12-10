@@ -3,6 +3,7 @@ import { SM } from '../../core/sm.js';
 import { U } from '../../core/utils.js';
 import { M } from '../modes.js';
 import { ui } from '../../ui/ui.js';
+import { diagText } from '../../app/diag.js';
 
 M.settings = () => {
   const s = SM.save.settings;
@@ -18,7 +19,8 @@ M.settings = () => {
       <div class="set-block">${SM.pwa.canInstall() ? '<button class="btn blue wide" id="install">📲 Installer l\'appli</button>' : `<p class="muted">📲 Pour installer l'appli : sur iPhone, bouton Partager puis « Sur l'écran d'accueil » ; sur Android ou ordinateur, menu du navigateur puis « Installer l'application ».</p>`}</div>
       <div class="set-block row"><button class="btn ghost" id="exp">💾 Exporter</button><button class="btn ghost" id="imp">📂 Importer</button></div>
       <div class="set-block row"><button class="btn ghost" id="test">🛠️ Mode test</button><button class="btn red" id="reset">🗑️ Réinitialiser</button></div>
-      <p class="muted small">SportsMasters v7 • ${SM.CARDS.length} cartes • ${SM.SPORTS.length} sports. Noms d'athlètes réels, photos issues de Wikipédia / Wikimedia Commons, aucun logo officiel.</p>`);
+      <p class="muted small">SportsMasters v7 • ${SM.CARDS.length} cartes • ${SM.SPORTS.length} sports. Noms d'athlètes réels, photos issues de Wikipédia / Wikimedia Commons, aucun logo officiel.</p>
+      <button class="set-diag" type="button" id="diagCopy">Copier le journal de diagnostic</button>`);
   U.$$('[data-set]', sheet).forEach(
     (i) =>
       (i.onchange = () => {
@@ -58,6 +60,18 @@ M.settings = () => {
     U.$('#yes', sh).onclick = SM.resetSave;
   };
   U.$('#test', sheet).onclick = testModal;
+  // Journal de diagnostic (app/diag.js) : à envoyer quand un problème arrive (retour inattendu à la boutique…)
+  U.$('#diagCopy', sheet).onclick = () => {
+    const txt = diagText();
+    try {
+      navigator.clipboard.writeText(txt).then(
+        () => ui.toast('📋 Journal copié : colle-le dans ton message.'),
+        () => ioModal('Journal de diagnostic', 'Copie ce texte et envoie-le :', U.esc(txt), false)
+      );
+    } catch (e) {
+      ioModal('Journal de diagnostic', 'Copie ce texte et envoie-le :', U.esc(txt), false);
+    }
+  };
 };
 
 export function ioModal(title, sub, val, isImport) {

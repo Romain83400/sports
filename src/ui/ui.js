@@ -1,6 +1,7 @@
 /* SportsMasters v7 — interface : navigation, boutique, collection, inspecteur */
 import { SM } from '../core/sm.js';
 import { U } from '../core/utils.js';
+import { diag, shortStack } from '../app/diag.js';
 
 export const ui = (SM.ui = {});
 let tab = 'shop';
@@ -52,6 +53,7 @@ ui.closeModal = () => {
   }
 };
 ui.go = (t, sub) => {
+  diag('go', { from: tab, to: t, ...(sub !== undefined ? { sub } : {}), stack: shortStack() });
   tab = t;
   if (sub !== undefined) ui.sub[t] = sub;
   U.$$('.nav-btn').forEach((b) => {

@@ -1,9 +1,11 @@
 /* ======================= WALKOUT (révélation cinématique) ======================= */
 import { SM } from '../../core/sm.js';
 import { U } from '../../core/utils.js';
+import { diag } from '../../app/diag.js';
 
 SM.walkout = (p) =>
   new Promise((resolve) => {
+    diag('walkout:start', { rarity: p.card.rarity });
     const ov = U.$('#walkout');
     const R = SM.RARITIES[p.card.rarity];
     const sp = SM.sportById[p.card.sport];
@@ -60,6 +62,7 @@ SM.walkout = (p) =>
       setTimeout(() => {
         ov.className = 'overlay';
         ov.innerHTML = '';
+        diag('walkout:end');
         resolve();
       }, 300);
     };

@@ -1,6 +1,7 @@
 /* ======================= SCÈNE D'OUVERTURE ======================= */
 import { SM } from '../../core/sm.js';
 import { U } from '../../core/utils.js';
+import { diag } from '../../app/diag.js';
 
 export const Scene = (SM.scene = {});
 let st = null;
@@ -19,6 +20,7 @@ const $ = (s) => U.$(s, U.$('#opening'));
 Scene.isBusy = () => !!st && !st.done;
 
 Scene.start = (id, pulls, mode) => {
+  diag('booster:start', { id, cards: pulls.length });
   const ov = U.$('#opening');
   const cfg = SM.getPack(id);
   gen++;
@@ -50,6 +52,7 @@ Scene.start = (id, pulls, mode) => {
   bindTear();
 };
 Scene.close = () => {
+  diag('booster:close', { done: !!(st && st.done) });
   gen++;
   const ov = U.$('#opening');
   ov.classList.remove('open');
@@ -230,6 +233,7 @@ async function revealAll() {
 function showSummary() {
   if (!st || st.done) return;
   st.done = true;
+  diag('booster:summary');
   const sm = $('.op-summary');
   const ov = U.$('#opening');
   ov.classList.add('summary');
