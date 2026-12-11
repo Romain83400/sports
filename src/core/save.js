@@ -21,6 +21,7 @@ SM.defaultSave = () => ({
   quests: { date: '', list: [], chest: false },
   wheel: { date: '', paidSpins: 0 },
   mini: { date: '', earned: 0 },
+  draft: { date: '', picks: [], score: 0, sent: false, reward: 0, record: 0, played: 0 },
   pity: { epic: 0, leg: 0, special: 0 },
   coll: {}, // id -> { n: copies, fin: {FIN: count}, best: 'FIN', new: bool }
   vitrine: [],
@@ -44,7 +45,7 @@ SM.defaultSave = () => ({
 export function migrateSave(p, defaults = SM.defaultSave, cardById = SM.cardById) {
   const d = defaults();
   const merged = Object.assign(d, p);
-  ['daily', 'quests', 'wheel', 'mini', 'pity', 'arena', 'market', 'stats', 'settings'].forEach((k) => {
+  ['daily', 'quests', 'wheel', 'mini', 'draft', 'pity', 'arena', 'market', 'stats', 'settings'].forEach((k) => {
     merged[k] = Object.assign(defaults()[k], p[k] || {});
   });
   merged.coll = merged.coll || {};

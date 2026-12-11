@@ -16,6 +16,7 @@ Détails de chaque étape : [LISEZMOI.md](LISEZMOI.md), section « Mettre en pla
   - `SUPABASE_ANON_KEY` : la clé **anon public** (jamais la clé `service_role`)
 - [ ] **Base de données** : Supabase → SQL Editor → New query → coller la partie « Comptes (v9.5) » de la fin de [supabase.sql](supabase.sql) → Run. (Si la base est neuve : coller tout le fichier.)
 - [ ] **Temps réel** : Supabase → SQL Editor → coller la partie « Temps réel (v9.5) » de la fin de [supabase.sql](supabase.sql) → Run (marché, échanges, classement et duels en direct).
+- [ ] **Draft du jour** : Supabase → SQL Editor → coller la partie « Draft du jour (v9.8) » de la fin de [supabase.sql](supabase.sql) → Run (classement du draft entre joueurs ; sans elle, le draft marche mais sans classement).
 - [ ] **Liens des e-mails** : Supabase → Authentication → URL Configuration :
   - Site URL : `https://romain83400.github.io/sports/`
   - Redirect URLs : ajouter `https://romain83400.github.io/sports/` et `http://localhost:5173/`

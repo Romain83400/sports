@@ -53,6 +53,7 @@ import './features/online/auth-links.js';
 import './features/live/live.js';
 import './features/online/realtime.js';
 import './features/play/play-extras.js';
+import './features/draft/draft.js';
 import './ui/badges.js';
 import './ui/splash.js';
 import './ui/transitions.js';

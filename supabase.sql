@@ -161,3 +161,23 @@ begin
     end if;
   end loop;
 end $$;
+
+-- ======================= Draft du jour (v9.8) =======================
+-- À exécuter une fois, même si la base existe déjà (sans danger si relancé).
+-- Un score par joueur et par jour, lisible par les connectés, jamais modifiable une fois envoyé.
+-- Le lien vers profiles donne le pseudo affiché (on ne fait pas confiance à un pseudo envoyé avec le score).
+create table if not exists public.drafts (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  day date not null,
+  score integer not null check (score between 0 and 1364),
+  picks jsonb not null default '[]' check (jsonb_typeof(picks) = 'array' and jsonb_array_length(picks) = 11),
+  created_at timestamptz default now(),
+  primary key (user_id, day)
+);
+alter table public.drafts enable row level security;
+drop policy if exists "drafts lisibles par les connectés" on public.drafts;
+create policy "drafts lisibles par les connectés" on public.drafts for select using (auth.role() = 'authenticated');
+drop policy if exists "envoyer son draft du jour" on public.drafts;
+create policy "envoyer son draft du jour" on public.drafts for insert
+  with check (auth.uid() = user_id and day between current_date - 1 and current_date + 1);
+create index if not exists drafts_day_score on public.drafts (day, score desc);
