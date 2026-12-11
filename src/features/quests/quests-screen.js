@@ -25,7 +25,7 @@ M.renderQuests = () => {
       </div>
       <div class="track">${next.map((n) => `<div class="track-step"><b>Niv. ${n.l}</b><span>${SM.rewardText(n.r)}</span></div>`).join('')}</div>
       <button class="banner ${daily ? 'daily-banner' : ''}" id="openDaily2"><span class="b-ico">📅</span><span><b>Calendrier quotidien</b><small>${daily ? 'Ta récompense du jour est prête !' : `Série en cours : ${s.daily.streak} jour${s.daily.streak > 1 ? 's' : ''}`}</small></span><span class="b-go">›</span></button>
-      <h2 class="sec-title">🎯 Défis du jour <small>nouveaux dans ${U.timeLeft(msLeft)}</small></h2>
+      <h2 class="sec-title">Défis du jour <small>nouveaux dans ${U.timeLeft(msLeft)}</small></h2>
       <div class="quests">${q.list
         .map((x) => {
           const d = QUEST_POOL.find((k) => k.id === x.id);
@@ -37,7 +37,7 @@ M.renderQuests = () => {
         })
         .join('')}
       <div class="quest chest ${q.chest ? 'done' : ''}"><div class="q-main"><b>🧰 Coffre bonus : termine les 3 défis</b><small>1 booster Premium + 150 💎</small></div>${q.chest ? '<span class="q-ok">✓</span>' : `<button class="btn ${allDone ? 'gold' : 'ghost'} sm" id="chest" ${allDone ? '' : 'disabled'}>Ouvrir</button>`}</div></div>
-      <h2 class="sec-title">🏆 Succès</h2>
+      <h2 class="sec-title">Succès</h2>
       <div class="quests">${ACH.map((a) => {
         const lv = SM.save.ach[a.id] || 0;
         const max = lv >= a.t.length;

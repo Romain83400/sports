@@ -8,7 +8,7 @@ import { authBind, authView, serverBind, serverView } from './auth-screen.js';
 
 export async function onlineView() {
   const tab = ui.sub.online || 'compte';
-  const head = `<button class="back" data-mode="hub">‹ Jouer</button><h2 class="sec-title">🌐 En ligne</h2>
+  const head = `<button class="back" data-mode="hub">‹ Jouer</button><h2 class="sec-title">En ligne</h2>
       <div class="seg">${[
         ['compte', '👤 Compte'],
         ['duels', '⚔️ Duels'],
@@ -180,7 +180,7 @@ export async function onlineBind() {
 function restoreModal(cloud) {
   const n = Object.keys(cloud.data.coll || {}).length;
   const sh = ui.modal(
-    `<h2>☁️ Sauvegarde trouvée</h2><p>Sauvegarde du ${new Date(cloud.updated_at).toLocaleString('fr-FR')} : <b>${n} cartes</b>, niveau ${cloud.data.level}. Sur cet appareil : ${SM.uniqueCount()} cartes.</p><div class="row"><button class="btn ghost" id="rsNo">Garder cet appareil</button><button class="btn green" id="rsYes">Récupérer la sauvegarde</button></div>`
+    `<h2>Sauvegarde trouvée</h2><p>Sauvegarde du ${new Date(cloud.updated_at).toLocaleString('fr-FR')} : <b>${n} cartes</b>, niveau ${cloud.data.level}. Sur cet appareil : ${SM.uniqueCount()} cartes.</p><div class="row"><button class="btn ghost" id="rsNo">Garder cet appareil</button><button class="btn green" id="rsYes">Récupérer la sauvegarde</button></div>`
   );
   U.$('#rsNo', sh).onclick = () => {
     ui.closeModal();

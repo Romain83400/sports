@@ -1,0 +1,388 @@
+/* ==========================================================================
+   Thème « Nocturne » : un stade le soir. Pelouse sombre tondue en bandes, lignes à la craie, or du trophée.
+   Ce fichier redonne le style de l'interface (en-tête, barre d'onglets, boutons, écrans, fenêtres) par-dessus
+   les feuilles précédentes. Les cartes et les boosters gardent leur propre style : ce sont les objets à collectionner.
+   Une seule couleur d'action (l'or), la craie pour le reste ; les couleurs vives restent aux raretés et aux boosters.
+   ========================================================================== */
+:root {
+  --bg: #0b1411;
+  --bg2: #101c18;
+  --panel: #13201b;
+  --panel2: #1a2a24;
+  --line: rgba(222, 238, 228, 0.1);
+  --line2: rgba(222, 238, 228, 0.2);
+  --txt: #edf2ec;
+  --muted: #92a69c;
+  --chalk: #edf2ec;
+  --gold: #e8b84a;
+  --gold2: #c9952b;
+  --green: #4cc38a;
+  --red: #e5484d;
+  --r: 14px;
+  --display: 'Big Shoulders Display', 'Arial Narrow', 'Inter Fallback', sans-serif;
+}
+html,
+body {
+  background: var(--bg);
+}
+/* La pelouse : bandes de tonte et ligne médiane avec son rond central, à la craie très pâle, éclairées par le haut.
+   Calque fixe et immobile (dessiné une fois), comme le fond d'avant. */
+body::before {
+  background:
+    radial-gradient(70% 45% at 50% -8%, rgba(236, 246, 226, 0.1), transparent 70%),
+    radial-gradient(circle at 50% 62%, transparent 118px, rgba(237, 242, 236, 0.045) 119px 121px, transparent 122px),
+    linear-gradient(transparent calc(62% - 1px), rgba(237, 242, 236, 0.045) calc(62% - 1px) calc(62% + 1px), transparent calc(62% + 1px)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 64px, transparent 64px 128px), var(--bg);
+}
+::selection {
+  background: rgba(232, 184, 74, 0.35);
+}
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.05;
+  letter-spacing: 0.2px;
+}
+select option {
+  background: var(--panel);
+}
+input,
+select,
+textarea {
+  background: var(--panel2);
+  border-color: var(--line2);
+  border-radius: 10px;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--gold);
+}
+
+/* ---------------------------------------------------------------- EN-TÊTE */
+.hud {
+  gap: 8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.logo {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 19px;
+  letter-spacing: 0.3px;
+  min-width: 0;
+  gap: 6px;
+}
+.logo .logo-t {
+  background: none;
+  color: var(--chalk);
+}
+.logo-crest {
+  filter: none;
+  background: none;
+  color: var(--chalk);
+}
+.logo span {
+  background: none;
+  color: var(--gold);
+}
+.pill {
+  gap: 4px;
+  padding: 5px 9px 5px 7px;
+  background: var(--panel);
+  border-color: var(--line);
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+.pill.coin b {
+  color: var(--gold);
+}
+.pill.shard b {
+  color: #b9c3ff;
+}
+.hud-right {
+  gap: 5px;
+}
+.icon-btn {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: transparent;
+  border-color: var(--line2);
+  color: var(--muted);
+}
+.ring-xp {
+  background: conic-gradient(var(--gold) calc(var(--p) * 360deg), rgba(237, 242, 236, 0.12) 0);
+}
+.ring-xp::before {
+  inset: 3px;
+  background: var(--bg);
+}
+.ring-xp b {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 18px;
+  color: var(--chalk);
+}
+
+/* ---------------------------------------------------------------- BARRE D'ONGLETS */
+.nav {
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.nav-btn {
+  color: var(--muted);
+}
+.nav-btn .ni {
+  filter: none;
+}
+.nav-btn .nl {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.nav-btn.active {
+  color: var(--gold);
+}
+.nav-btn.active .nl {
+  color: var(--chalk);
+  font-weight: 800;
+}
+.nav-btn.active .ni {
+  transform: translateY(-2px);
+  color: var(--gold);
+  filter: none;
+}
+.nav-btn.active::after {
+  width: 28px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--gold);
+  box-shadow: none;
+}
+.badge {
+  background: var(--red);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+@media (min-width: 900px) {
+  .nav {
+    background: var(--bg);
+  }
+  .nav-btn.active .ni {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- BOUTONS */
+/* L'or pour l'action principale, la craie pour acheter, le vert pour ce qui est gratuit, le rouge pour effacer. */
+.btn {
+  border-radius: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+}
+.btn:active:not(:disabled) {
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+.btn:disabled {
+  filter: saturate(0.3);
+}
+.btn.gold {
+  background: var(--gold);
+  color: #1d1505;
+  box-shadow: 0 3px 0 #8a6416;
+}
+.btn.gold:active:not(:disabled) {
+  box-shadow: 0 1px 0 #8a6416;
+}
+.btn.blue {
+  background: var(--chalk);
+  color: #102019;
+  box-shadow: 0 3px 0 #8d9c94;
+}
+.btn.blue:active:not(:disabled) {
+  box-shadow: 0 1px 0 #8d9c94;
+}
+.btn.green {
+  background: var(--green);
+  color: #062016;
+  box-shadow: 0 3px 0 #23784f;
+}
+.btn.purple {
+  background: #8f7cf0;
+  color: #120c2b;
+  box-shadow: 0 3px 0 #4d3fa3;
+}
+.btn.red {
+  background: var(--red);
+  box-shadow: 0 3px 0 #8e2226;
+}
+.btn.ghost {
+  background: transparent;
+  border: 1px solid var(--line2);
+  color: var(--chalk);
+  box-shadow: none;
+}
+.btn.sm {
+  border-radius: 10px;
+}
+/* Un seul reflet qui passe : sur le bouton d'or. */
+.btn.blue::after,
+.btn.green::after,
+.btn.purple::after {
+  content: none;
+}
+.btn.gold::after {
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+}
+.back {
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- TITRES DE SECTION */
+/* Le titre tient la ligne, puis la ligne de touche à la craie part jusqu'au bord. */
+.sec-title {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  margin: 30px 0 12px;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.sec-title::after {
+  content: '';
+  order: 2;
+  flex: 1 1 24px;
+  align-self: center;
+  height: 1px;
+  background: var(--line2);
+}
+.sec-title small {
+  order: 3;
+  flex-basis: 100%;
+  font-family: Inter, 'Inter Fallback', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.sec-title.center {
+  justify-content: center;
+}
+.sec-title.center::after {
+  content: none;
+}
+.cat-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--chalk);
+  margin: 24px 0 10px;
+  letter-spacing: 0.2px;
+}
+.screen > h2:first-child:not(.sec-title) {
+  margin-top: 8px;
+}
+
+/* ---------------------------------------------------------------- BANDEAUX, BARRES */
+.banner {
+  border-radius: var(--r);
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.banner b {
+  font-size: 15px;
+  font-weight: 800;
+}
+.banner .b-go,
+.pb-go {
+  font-size: 24px;
+  color: var(--muted);
+  opacity: 1;
+}
+.daily-banner {
+  background: var(--panel);
+  border-color: color-mix(in srgb, var(--green) 55%, transparent);
+  box-shadow: inset 4px 0 0 var(--green);
+}
+.daily-banner::after {
+  box-shadow: 0 0 18px rgba(76, 195, 138, 0.28);
+}
+.daily-banner b {
+  color: var(--chalk);
+}
+.bar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(237, 242, 236, 0.1);
+}
+.bar i {
+  border-radius: 3px;
+  background: var(--chalk);
+}
+.bar.xp i {
+  background: var(--gold);
+}
+.b-dot {
+  background: var(--red);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* ---------------------------------------------------------------- FENÊTRES */
+.modal {
+  background: rgba(4, 9, 7, 0.78);
+}
+.sheet {
+  background: var(--bg2);
+  border-color: var(--line2);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+}
+/* poignée de la feuille, comme sur le téléphone */
+.sheet::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  margin-left: -20px;
+  border-radius: 2px;
+  background: var(--line2);
+}
+@media (min-width: 700px) {
+  .sheet {
+    border-bottom: 1px solid var(--line2);
+    border-radius: 22px;
+  }
+  .sheet::before {
+    content: none;
+  }
+}
+.sheet-x {
+  background: transparent;
+  border: 1px solid var(--line2);
+  color: var(--muted);
+}
+.sheet h2 {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+#toasts > * {
+  border-radius: 12px;
+}
+/* Téléphone : le blason seul tient lieu de logo, pour que les compteurs et les réglages restent entiers. */
+@media (max-width: 430px) {
+  .logo-t {
+    display: none;
+  }
+}

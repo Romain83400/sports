@@ -16,14 +16,14 @@ M.renderForge = () => {
   const avail = dupsOf(sub.rar);
   ensureMarket();
   const mk = SM.save.market;
-  return `<h2 class="sec-title">🔥 Forge <small>fusionne tes doublons</small></h2>
+  return `<h2 class="sec-title">Forge <small>fusionne tes doublons</small></h2>
       <div class="forge">
         <p class="muted">Sacrifie 5 doublons d'une même rareté pour obtenir 1 carte de la rareté supérieure (avec 60 % de chances que ce soit une carte qui te manque).</p>
         <div class="fuse-rars">${fusable.map((r) => `<button class="fr ${sub.rar === r ? 'on' : ''}" data-fr="${r}" style="--rc:${SM.RARITIES[r].color}"><b>${SM.RAR_ICON[r]} ${SM.RARITIES[r].label}</b><small>${dupsOf(r)} doublon(s)</small></button>`).join('')}</div>
         <div class="fuse-line"><div class="fuse-slots">${[0, 1, 2, 3, 4].map((i) => `<span class="fs ${i < avail ? 'ok' : ''}" style="--rc:${SM.RARITIES[sub.rar].color}">${SM.RAR_ICON[sub.rar]}</span>`).join('')}</div><span class="fuse-arrow">➜</span><span class="fs big" style="--rc:${SM.RARITIES[nextOf(sub.rar)].color}">${SM.RAR_ICON[nextOf(sub.rar)]}</span></div>
         <button class="btn purple wide" id="fuse" ${avail >= 5 ? '' : 'disabled'}>Fusionner 5 ${SM.RARITIES[sub.rar].label} → 1 ${SM.RARITIES[nextOf(sub.rar)].label}</button>
       </div>
-      <h2 class="sec-title">⚡ Marché flash <small id="mkTimer">nouvelles offres dans ${U.timeLeft(mk.next - Date.now())}</small></h2>
+      <h2 class="sec-title">Marché flash <small id="mkTimer">nouvelles offres dans ${U.timeLeft(mk.next - Date.now())}</small></h2>
       <div class="market tilt-zone">${mk.items
         .map((it, i) => {
           const c = SM.cardById[it.id];

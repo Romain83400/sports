@@ -175,7 +175,7 @@ export function leagueView() {
   const bots = botTeams(lg.week, lg.div);
   if (lg.pending) {
     const p = lg.pending;
-    return `<button class="back" data-mode="hub">‹ Jouer</button><div class="lg-end"><h2>🏁 Fin de la semaine</h2><p>Tu termines <b>${p.rank}${p.rank === 1 ? 'er' : 'e'}</b> en division ${LDIVS[p.div][0]}.</p>
+    return `<button class="back" data-mode="hub">‹ Jouer</button><div class="lg-end"><h2>Fin de la semaine</h2><p>Tu termines <b>${p.rank}${p.rank === 1 ? 'er' : 'e'}</b> en division ${LDIVS[p.div][0]}.</p>
         <p class="${p.newDiv > p.div ? 'up' : p.newDiv < p.div ? 'down' : ''}">${p.newDiv > p.div ? `⬆️ Promotion en ${LDIVS[p.newDiv][0]} !` : p.newDiv < p.div ? `⬇️ Relégation en ${LDIVS[p.newDiv][0]}` : `Maintien en ${LDIVS[p.newDiv][0]}`}</p>
         <p>Récompense : <b>${SM.rewardText(p.r)}</b></p><button class="btn gold wide" id="lgClaim">Récupérer</button></div>`;
   }

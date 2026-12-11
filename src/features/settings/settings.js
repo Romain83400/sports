@@ -9,7 +9,7 @@ M.settings = () => {
   const s = SM.save.settings;
   const tog = (k, l, d) =>
     `<label class="toggle"><span><b>${l}</b><small>${d}</small></span><input type="checkbox" data-set="${k}" ${s[k] ? 'checked' : ''}/><i></i></label>`;
-  const sheet = ui.modal(`<h2>⚙️ Réglages</h2>
+  const sheet = ui.modal(`<h2>Réglages</h2>
       ${tog('sound', 'Son', 'Effets sonores synthétisés')}
       ${tog('vibrate', 'Vibrations', 'Retour haptique sur mobile')}
       ${tog('reduceFx', 'Effets réduits', 'Moins de particules (appareils modestes)')}
@@ -103,7 +103,7 @@ export function ioModal(title, sub, val, isImport) {
   };
 }
 function testModal() {
-  const sh = ui.modal(`<h2>🛠️ Mode test</h2><p class="muted">Pour tester l'équilibrage et les animations.</p>
+  const sh = ui.modal(`<h2>Mode test</h2><p class="muted">Pour tester l'équilibrage et les animations.</p>
       <div class="grid2"><button class="btn gold" data-t="coins">+10 000 🪙</button><button class="btn purple" data-t="shards">+5 000 💎</button>
       <button class="btn blue" data-t="packs">+5 boosters de chaque</button><button class="btn green" data-t="timers">Recharger gratuits & roue</button>
       <button class="btn ghost" data-t="xp">+1 000 XP</button><button class="btn ghost" data-t="cards">+50 cartes au hasard</button></div>

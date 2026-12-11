@@ -18,7 +18,7 @@ let wheelAngle = 0,
   spinning = false;
 export function wheelView() {
   const free = SM.save.wheel.date !== U.today();
-  return `${back()}<h2 class="center">🎡 Roue du jour</h2><p class="muted center">${free ? '1 tour gratuit par jour !' : 'Tours bonus : 200 🪙 (3 max par jour)'}</p>
+  return `${back()}<h2 class="center">Roue du jour</h2><p class="muted center">${free ? '1 tour gratuit par jour !' : 'Tours bonus : 200 🪙 (3 max par jour)'}</p>
       <div class="wheel-wrap"><div class="wheel-pointer"></div><canvas id="wheel" width="560" height="560"></canvas></div>
       <button class="btn gold wide" id="spin">${free ? 'Tourner gratuitement' : `Tourner (200 🪙) • ${Math.max(0, 3 - (SM.save.wheel.paidDate === U.today() ? SM.save.wheel.paid || 0 : 0))} restant(s)`}</button>`;
 }

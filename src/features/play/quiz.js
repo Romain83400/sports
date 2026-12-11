@@ -23,7 +23,7 @@ export function quizView() {
     `🔤 Initiales : <b>${U.initials(a.name)}</b>`,
   ];
   const reward = Math.max(40, 140 - (quiz.clues - 1) * 30) + quiz.streak * 10;
-  return `${back()}<h2>🕵️ Qui suis-je ?</h2>
+  return `${back()}<h2>Qui suis-je ?</h2>
       <div class="quiz-card tilt-zone">${SM.cardHTML(a, { locked: !quiz.done, hideName: !quiz.done })}</div>
       <div class="clues">${clues.map((c, i) => `<div class="clue ${i < quiz.clues ? 'on' : ''}">${i < quiz.clues ? c : `Indice ${i + 1} verrouillé`}</div>`).join('')}</div>
       <div class="row"><span class="muted">🔥 Série ${quiz.streak} • Gain ${reward} 🪙</span>${quiz.clues < 4 && !quiz.done ? '<button class="btn ghost sm" id="clue">+ Indice (−30)</button>' : ''}</div>

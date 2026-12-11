@@ -27,14 +27,14 @@ ui.renderShop = () => {
     `<div class="pity ${cls}"><div class="pity-top"><span>${lbl}</span><b>${Math.max(0, max - v)}</b></div><div class="bar"><i style="width:${Math.min(100, (v / max) * 100)}%"></i></div></div>`;
   return `
       ${daily ? `<button class="banner daily-banner" id="openDaily"><span class="b-ico">🎁</span><span><b>Récompense du jour prête !</b><small>Jour ${(s.daily.streak % 7) + 1}/7 de ta série — touche pour la récupérer</small></span><span class="b-go">›</span></button>` : ''}
-      ${inv.length ? `<h2 class="sec-title">🎒 Mes boosters</h2><div class="shelf inv">${inv.map((k) => packTile(k, { inv: true })).join('')}</div>` : ''}
-      <h2 class="sec-title">⚡ Boosters du jour <small>renouvelés à minuit</small></h2>
+      ${inv.length ? `<h2 class="sec-title">Mes boosters</h2><div class="shelf inv">${inv.map((k) => packTile(k, { inv: true })).join('')}</div>` : ''}
+      <h2 class="sec-title">Boosters du jour <small>renouvelés à minuit</small></h2>
       <div class="shelf">${packTile('free', { cls: 'hl' })}${ds.map((sp) => packTile('sport:' + sp.id)).join('')}${packTile('cat:' + cat)}</div>
-      <h2 class="sec-title">🎴 Collection</h2>
+      <h2 class="sec-title">Collection</h2>
       <div class="shelf">${packTile('classic')}${packTile('france')}${packTile('premium')}</div>
-      <h2 class="sec-title">👑 Haut de gamme</h2>
+      <h2 class="sec-title">Haut de gamme</h2>
       <div class="shelf">${packTile('legendes', { cls: 'lux' })}${packTile('prestige', { cls: 'lux' })}</div>
-      <h2 class="sec-title">🎯 Garanties <small>compteurs de chance</small></h2>
+      <h2 class="sec-title">Garanties <small>compteurs de chance</small></h2>
       <div class="pity-row">
         ${pity(s.pity.epic, 10, '✦ Épique+ garantie dans', 'p-epic')}
         ${pity(s.pity.leg, 40, '✪ Légendaire+ garantie dans', 'p-leg')}
