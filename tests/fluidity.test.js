@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import process from 'node:process';
 import { describe, expect, it } from 'vitest';
 
 /* Garde-fous de fluidité sur les feuilles de style : ce qui faisait ramer l'appli sur téléphone ne doit pas revenir.
