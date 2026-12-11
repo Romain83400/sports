@@ -202,3 +202,20 @@ begin
 end; $$;
 revoke execute on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- ======================= Signalements (v9.9) =======================
+-- À exécuter une fois, même si la base existe déjà (sans danger si relancé).
+-- Demandé par Apple : un joueur peut signaler un autre joueur (appui sur son pseudo).
+-- Les signalements se lisent dans Table Editor → reports ; personne ne peut les lire depuis le jeu.
+create table if not exists public.reports (
+  id bigint generated always as identity primary key,
+  reporter_id uuid not null references auth.users(id) on delete cascade,
+  target_id uuid not null references auth.users(id) on delete cascade,
+  reason text not null check (reason in ('pseudo', 'triche', 'arnaque', 'autre')),
+  created_at timestamptz default now()
+);
+alter table public.reports enable row level security;
+drop policy if exists "signaler un joueur" on public.reports;
+create policy "signaler un joueur" on public.reports for insert
+  with check (auth.uid() = reporter_id and reporter_id <> target_id);
+create index if not exists reports_target on public.reports (target_id, created_at desc);

@@ -6,6 +6,7 @@ import { marketBind, marketView } from './market.js';
 import { ui } from '../../ui/ui.js';
 import { authBind, authView, serverBind, serverView } from './auth-screen.js';
 import { deleteBind, deleteButton } from './account-delete.js';
+import { hideBlocked, moderationBind, playerTag } from './moderation.js';
 
 export async function onlineView() {
   const tab = ui.sub.online || 'compte';
@@ -103,7 +104,8 @@ export async function onlineBind() {
     const box = U.$('#onLb', main);
     try {
       const rows = await O.leaderboard();
-      box.innerHTML = `<table class="lg-table"><tr><th>#</th><th>Joueur</th><th>Cartes</th><th>Niv.</th><th>Score</th></tr>${rows.map((r, i) => `<tr class="${r.id === O.uid() ? 'me' : ''}"><td>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td>${U.esc(r.pseudo)}</td><td>${r.uniq}</td><td>${r.level}</td><td><b>${U.fmt(r.score)}</b></td></tr>`).join('')}</table>`;
+      box.innerHTML = `<table class="lg-table"><tr><th>#</th><th>Joueur</th><th>Cartes</th><th>Niv.</th><th>Score</th></tr>${rows.map((r, i) => `<tr class="${r.id === O.uid() ? 'me' : ''}"><td>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td>${playerTag(r.id, r.pseudo)}</td><td>${r.uniq}</td><td>${r.level}</td><td><b>${U.fmt(r.score)}</b></td></tr>`).join('')}</table>`;
+      moderationBind(box, () => ui.render());
     } catch (e) {
       box.innerHTML = `<p class="muted">${U.esc(e.message)}</p>`;
     }
@@ -138,16 +140,17 @@ export async function onlineBind() {
     try {
       await O.collect();
       const [open, mine] = await Promise.all([O.trades(), O.myTrades()]);
-      const others = open.filter((t) => t.from_id !== O.uid());
+      const others = hideBlocked(open, (t) => t.from_id).filter((t) => t.from_id !== O.uid());
       const row = (t, act) => {
         const g = SM.cardById[t.give_card],
           w = SM.cardById[t.want_card];
         if (!g || !w) return '';
-        return `<div class="tr-row"><div class="tr-c">${SM.cardHTML(g, { fin: t.give_fin || 'STANDARD' })}</div><div class="tr-mid"><small>${U.esc(t.from_pseudo || '')}</small>⇄<span class="muted small">${t.status === 'open' ? 'ouvert' : t.status === 'done' ? 'conclu' : 'annulé'}</span></div><div class="tr-c">${SM.cardHTML(w, { locked: !SM.owned(w.id) })}</div>${act}</div>`;
+        return `<div class="tr-row"><div class="tr-c">${SM.cardHTML(g, { fin: t.give_fin || 'STANDARD' })}</div><div class="tr-mid"><small>${playerTag(t.from_id, t.from_pseudo || '')}</small>⇄<span class="muted small">${t.status === 'open' ? 'ouvert' : t.status === 'done' ? 'conclu' : 'annulé'}</span></div><div class="tr-c">${SM.cardHTML(w, { locked: !SM.owned(w.id) })}</div>${act}</div>`;
       };
       box.innerHTML = `<h3>Offres des autres joueurs</h3>${others.map((t) => row(t, `<button class="btn green" data-acc="${t.id}" ${SM.owned(t.want_card) && SM.owned(t.want_card).n > 1 ? '' : 'disabled'}>Accepter</button>`)).join('') || '<p class="muted">Aucune offre pour l\'instant.</p>'}
           <h3>Mes offres</h3>${mine.map((t) => row(t, t.status === 'open' ? `<button class="btn ghost" data-can="${t.id}">Annuler</button>` : '')).join('') || '<p class="muted">Aucune.</p>'}`;
       SM.hydrate(box);
+      moderationBind(box, () => ui.render());
       U.$$('[data-acc]', box).forEach(
         (b) =>
           (b.onclick = async () => {

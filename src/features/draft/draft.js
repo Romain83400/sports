@@ -5,6 +5,7 @@ import { SM } from '../../core/sm.js';
 import { U } from '../../core/utils.js';
 import { M } from '../modes.js';
 import { O } from '../online/client.js';
+import { moderationBind, playerTag } from '../online/moderation.js';
 import { back } from '../play/shared.js';
 import { ui } from '../../ui/ui.js';
 import { PAIR_COUNTRY, PAIR_SPORT, ROUNDS, bestScore, dayDraft, draftReward, draftScore, draftStars, validScore } from './draft-rules.js';
@@ -142,10 +143,11 @@ async function leaderboard(box) {
       ? `<table class="lg-table"><tr><th>#</th><th>Joueur</th><th>Score</th></tr>${ok
           .map(
             (r, i) =>
-              `<tr class="${r.user_id === O.uid() ? 'me' : ''}"><td>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td>${U.esc(r.profiles.pseudo)}</td><td><b>${r.score}</b></td></tr>`
+              `<tr class="${r.user_id === O.uid() ? 'me' : ''}"><td>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td>${playerTag(r.user_id, r.profiles.pseudo)}</td><td><b>${r.score}</b></td></tr>`
           )
           .join('')}</table>${mine < 0 ? '<p class="muted center">Tu es au-delà du top 50.</p>' : ''}`
       : '<p class="muted">Personne d’autre n’a encore joué aujourd’hui.</p>';
+    moderationBind(box, () => leaderboard(box));
   } catch (e) {
     box.innerHTML =
       e.status === 404
