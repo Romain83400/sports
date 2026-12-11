@@ -6,8 +6,8 @@ Détails de chaque étape : [LISEZMOI.md](LISEZMOI.md), section « Mettre en pla
 
 ## Site
 
-- [ ] **Rendre le dépôt public** : [Settings → General](https://github.com/Romain83400/sports/settings), tout en bas, Danger Zone → Change repository visibility → Change to public. (GitHub Pages n'est gratuit que pour les dépôts publics.)
-- [ ] **Activer Pages** : [Settings → Pages](https://github.com/Romain83400/sports/settings/pages) → Source : **GitHub Actions**.
+- [x] **Rendre le dépôt public** : [Settings → General](https://github.com/Romain83400/sports/settings), tout en bas, Danger Zone → Change repository visibility → Change to public. (GitHub Pages n'est gratuit que pour les dépôts publics.)
+- [x] **Activer Pages** : [Settings → Pages](https://github.com/Romain83400/sports/settings/pages) → Source : **GitHub Actions**.
 
 ## Comptes joueurs (Supabase)
 
@@ -23,7 +23,7 @@ Détails de chaque étape : [LISEZMOI.md](LISEZMOI.md), section « Mettre en pla
 
 ## Publier
 
-- [ ] [Actions → Deploy to GitHub Pages](https://github.com/Romain83400/sports/actions/workflows/deploy.yml) → **Run workflow**. Ensuite, chaque push sur `main` republie tout seul.
+- [x] [Actions → Deploy to GitHub Pages](https://github.com/Romain83400/sports/actions/workflows/deploy.yml) → **Run workflow**. Ensuite, chaque push sur `main` republie tout seul.
 - [ ] Ouvrir **https://romain83400.github.io/sports/** → Jouer → En ligne → créer un compte pour vérifier (e-mail de confirmation, connexion, mot de passe oublié).
 
 ## Avant d'ouvrir au public

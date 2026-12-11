@@ -1,8 +1,10 @@
 /* SportsMasters v9 — écran d'accueil & transitions entre onglets */
 import { SM } from '../core/sm.js';
 import { U } from '../core/utils.js';
+import { version } from '../../package.json';
 
-SM.VERSION = 'v9.3';
+// Numéro affiché sur l'écran d'accueil : vient de package.json (une seule source).
+SM.VERSION = 'v' + version.split('.').slice(0, 2).join('.');
 
 /* ======================= ÉCRAN D'ACCUEIL ======================= */
 let splashOpen = false;

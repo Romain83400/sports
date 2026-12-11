@@ -1,6 +1,6 @@
 {
   "name": "sportsmasters",
-  "version": "9.4.0",
+  "version": "9.6.0",
   "private": true,
   "type": "module",
   "description": "SportsMasters — jeu de collection de cartes sportives (PWA)",

@@ -1,4 +1,4 @@
-# SportsMasters v9.4
+# SportsMasters v9.6
 
 Jeu de collection de cartes sportives (web app installable / PWA), 1 809 cartes, 48 sports.
 
@@ -220,3 +220,14 @@ Elles ne s'obtiennent que pendant la saison : booster « Édition limitée » (5
 - Jeu en ligne plus sûr : les données des autres joueurs sont filtrées avant affichage, et `supabase.sql` gagne une partie « Sécurité ».
 - Accessibilité : Échap ferme les fenêtres, contour visible au clavier, onglet actif annoncé, effets réduits par défaut si le téléphone le demande.
 - Une sauvegarde illisible n'est plus écrasée : une copie est conservée.
+
+## Nouveautés v9.5
+
+- Compte obligatoire pour jouer, avec pseudo unique, mot de passe oublié et confirmation de l'e-mail (détails : « Comptes (v9.5) » plus haut).
+- Mises à jour en direct : Marché, Échanges, Classement et Duels se redessinent quand un autre joueur agit, et plusieurs onglets restent synchronisés (détails : « Mises à jour en direct (v9.5) »).
+  **À faire une fois sur Supabase** : exécuter les parties « Comptes (v9.5) » et « Temps réel (v9.5) » à la fin de `supabase.sql`.
+
+## Nouveautés v9.6
+
+- Photos d'action : les cartes montrent l'athlète en action dans son sport, avec le crédit de la photo (détails : section « Photos »).
+- Démarrage plus rapide, délais et nouvelles tentatives sur le réseau, synchronisation du compte plus économe.
