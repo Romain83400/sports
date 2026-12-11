@@ -1,4 +1,4 @@
-# SportsMasters v9.6
+# SportsMasters v9.7
 
 Jeu de collection de cartes sportives (web app installable / PWA), 1 809 cartes, 48 sports.
 
@@ -231,3 +231,10 @@ Elles ne s'obtiennent que pendant la saison : booster « Édition limitée » (5
 
 - Photos d'action : les cartes montrent l'athlète en action dans son sport, avec le crédit de la photo (détails : section « Photos »).
 - Démarrage plus rapide, délais et nouvelles tentatives sur le réseau, synchronisation du compte plus économe.
+
+## Nouveautés v9.7
+
+- Nouvelle interface « Nocturne » : un stade le soir, titres en Big Shoulders Display, l'or réservé aux actions.
+- Appli plus fluide sur téléphone : animations allégées, plus de flou d'arrière-plan.
+- Photos d'action rangées dans un fichier par sport, chargé seulement quand il sert : premier chargement plus léger.
+- Ouverture des boosters : tirer l'écran vers le bas ne recharge plus la page.
