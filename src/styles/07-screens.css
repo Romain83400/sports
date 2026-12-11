@@ -677,12 +677,17 @@
   border: 2px solid var(--rc);
   color: var(--rc);
   font-size: 26px;
-  animation: teaseGlow2 1.6s infinite;
+  position: relative;
 }
-@keyframes teaseGlow2 {
-  50% {
-    box-shadow: 0 0 22px var(--rc);
-  }
+.fs.big::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  box-shadow: 0 0 22px var(--rc);
+  opacity: 0;
+  animation: glowPulse 1.6s infinite;
+  pointer-events: none;
 }
 .fuse-arrow {
   font-size: 24px;

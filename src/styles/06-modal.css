@@ -3,9 +3,7 @@
   position: fixed;
   inset: 0;
   z-index: 3000;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.74);
   display: none;
   align-items: flex-end;
   justify-content: center;
@@ -236,8 +234,17 @@
 .cal-day.today {
   border-color: var(--gold);
   box-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
-  animation: glowPulse 1.6s infinite;
   opacity: 1;
+}
+.cal-day.today::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.5);
+  opacity: 0;
+  animation: glowPulse 1.6s infinite;
+  pointer-events: none;
 }
 .onb {
   text-align: center;

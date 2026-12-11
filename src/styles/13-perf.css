@@ -1,16 +1,41 @@
 /* ------------------------------------------------ FLUIDITÉ (features/perf/perf-mode.js) */
-/* Mode allégé : plus d'effets continus sur les cartes des listes ni sur les boosters de la boutique.
-   Les cartes en grand (ouverture, walkout, fiche) gardent les leurs. Mesuré sur la collection d'un
-   petit téléphone : 15 images/s avec ces effets, 25 sans (les mettre seulement en pause ne gagnait rien). */
-.fx-lite .card:not(#opening .card, #walkout .card, .insp-card > .card) :is(.c-frame, .c-inner, .c-rays, .c-foil, .c-spark, .c-art, .c-vs),
-.fx-lite .card:not(#opening .card, #walkout .card, .insp-card > .card) :is(.c-frame, .c-inner, .c-foil)::after {
+/* Cartes « en grand » : la carte retournée de l'ouverture, le walkout, la fiche et le plein écran.
+   Toutes les autres (collection, vitrine, récapitulatif, marché…) sont des cartes de liste. */
+
+/* 1. Cartes de liste, pour tout le monde : les effets qui redessinent la carte à chaque image (cadre qui tourne,
+   reflet holographique qui dérive, étincelles qui montent) restent figés sur leur première image. Ceux que le
+   processeur graphique anime seul (reflet qui balaie le cadre, braises, scintillement, rayons) continuent.
+   Mesuré au téléphone simulé : au repos, ces effets occupaient la moitié du temps du processeur. */
+.card:not(#opening .op-card .card, #walkout .card, .insp-card > .card, #fullcard .card) :is(.c-frame, .c-foil) {
+  animation: none !important;
+}
+.card:not(#opening .op-card .card, #walkout .card, .insp-card > .card, #fullcard .card) .c-spark {
+  animation: twinkle 1.7s ease-in-out infinite !important;
+}
+
+/* 2. Écran de jeu caché sous une ouverture de booster ou un walkout (fonds opaques) : il n'est plus du tout
+   dessiné ni animé (ses boosters flottants, reflets et boutons brillants tournaient derrière pendant toute
+   l'ouverture). La taille retenue (auto) garde la page à sa place ; le délai laisse l'ouverture apparaître
+   en fondu par-dessus l'écran avant qu'il disparaisse. */
+#main {
+  contain-intrinsic-block-size: auto none;
+  transition: content-visibility 0s 0s allow-discrete;
+}
+body:has(> #opening.open) #main,
+body:has(> #walkout.open) #main {
+  content-visibility: hidden;
+  transition-delay: 0.35s;
+}
+
+/* 3. Mode allégé (classe fx-lite sur <html>) : plus aucun effet continu sur les cartes des listes ni sur les
+   boosters de la boutique. Les cartes en grand gardent les leurs. Mesuré sur la collection d'un petit
+   téléphone : 15 images/s avec ces effets, 25 sans (les mettre seulement en pause ne gagnait rien). */
+.fx-lite
+  .card:not(#opening .op-card .card, #walkout .card, .insp-card > .card, #fullcard .card)
+  :is(.c-frame, .c-inner, .c-rays, .c-foil, .c-spark, .c-art, .c-vs),
+.fx-lite .card:not(#opening .op-card .card, #walkout .card, .insp-card > .card, #fullcard .card) :is(.c-frame, .c-inner, .c-foil)::after {
   animation: none !important;
 }
 .fx-lite :not(#opening *) > :is(.pk-dodge, .pk-shine, .pk-beam, .pk-tw, .pack-shine) {
   animation: none !important;
-}
-/* Le flou d'arrière-plan coûte cher sur un petit processeur graphique : fond uni à la place. */
-.fx-lite * {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
 }

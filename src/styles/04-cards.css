@@ -10,11 +10,13 @@
   container-type: inline-size;
   cursor: pointer;
   user-select: none;
-  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
   transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-  transform-style: preserve-3d;
 }
+/* La perspective 3D seulement pendant l'inclinaison : posée sur chaque carte au repos, elle faisait de chaque
+   carte d'une liste un calque à part pour le processeur graphique (mémoire et composition en plus à chaque image). */
 .card.tilting {
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
   transition: transform 0.08s linear;
 }
 .c-frame {
@@ -279,23 +281,33 @@
     0 0 14px rgba(168, 85, 247, 0.45),
     0 6px 16px rgba(0, 0, 0, 0.5);
 }
+/* Reflet qui balaie le cadre : un calque 2,5 fois plus large glisse (translate, animé par le processeur
+   graphique) ; le cadre le découpe. Décaler son fond (background-position) redessinait la carte à chaque image. */
+.r-EPIQUE .c-frame,
+.r-LEGENDAIRE .c-frame,
+.r-PEPITE .c-frame {
+  overflow: hidden;
+}
 .r-EPIQUE .c-frame::after,
 .r-LEGENDAIRE .c-frame::after {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%) -200% 0 / 250% 100% no-repeat;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 250%;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  translate: -120% 0;
   animation: frameSweep 3.5s infinite;
   pointer-events: none;
 }
 @keyframes frameSweep {
   0%,
   50% {
-    background-position: 200% 0;
+    translate: -120% 0;
   }
   100% {
-    background-position: -100% 0;
+    translate: 60% 0;
   }
 }
 .r-LEGENDAIRE .c-frame {
@@ -383,8 +395,8 @@
   width: 220%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
-  background: repeating-conic-gradient(from var(--ang), rgba(255, 255, 255, 0.16) 0 6deg, transparent 6deg 18deg);
-  animation: spin 20s linear infinite;
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.16) 0 6deg, transparent 6deg 18deg);
+  animation: turn 20s linear infinite;
   border-radius: 50%;
   -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 65%);
   mask-image: radial-gradient(circle, #000 20%, transparent 65%);

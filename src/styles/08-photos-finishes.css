@@ -1,4 +1,7 @@
 /* ================================================================ v7.1 : PHOTOS */
+/* .ph-ok / .ph-loading : posées par features/photos/photos.js sur la carte et le cadre de la photo selon l'état de
+   l'image (elles remplacent « :has(.c-photo.ok) », coûteux à revérifier pendant le défilement). La classe est
+   écrite deux fois pour garder exactement le poids de l'ancien sélecteur dans la cascade. */
 .c-tint {
   position: absolute;
   inset: 0;
@@ -14,16 +17,16 @@
     color-mix(in srgb, var(--rc) 35%, rgba(3, 5, 12, 0.9)) 82%
   );
 }
-.card:has(.c-photo.ok) .c-tint {
+.card.ph-ok.ph-ok .c-tint {
   opacity: 1;
 }
-.card:has(.c-photo.ok) .c-ghost {
+.card.ph-ok.ph-ok .c-ghost {
   opacity: 0;
 }
-.c-art:has(> .c-photo.ok) > .cav {
+.c-art.ph-ok.ph-ok > .cav {
   opacity: 0;
 }
-.card:not(.t-rivalite):has(.c-photo.ok) .c-art {
+.card:not(.t-rivalite).ph-ok.ph-ok .c-art {
   top: 0;
   height: 80%;
 }
@@ -39,21 +42,22 @@
 .c-photo.ok {
   animation: photoIn 0.6s ease-out;
 }
+/* Apparition en fondu et léger zoom seulement (animés par le processeur graphique) : le flou qui s'estompait
+   redessinait chaque carte à chaque image, pendant que les photos arrivent au fil du défilement. */
 @keyframes photoIn {
   from {
     opacity: 0;
     transform: scale(1.06);
-    filter: blur(4px);
   }
 }
 .cbg {
   transition: opacity 0.5s;
 }
-.card:has(.c-photo.ok) .cbg {
+.card.ph-ok.ph-ok .cbg {
   opacity: 0.45;
 }
 /* Moment : photo plein cadre, étalonnage doré façon archive */
-.t-moment:has(.c-photo.ok) .c-art {
+.t-moment.ph-ok.ph-ok .c-art {
   top: 0;
   height: 100%;
 }
@@ -63,7 +67,7 @@
   object-position: 50% 30%;
   filter: sepia(0.35) saturate(1.15) contrast(1.12) brightness(0.95);
 }
-.t-moment:has(.c-photo.ok) .c-year {
+.t-moment.ph-ok.ph-ok .c-year {
   z-index: 2;
   top: auto;
   bottom: 22%;
@@ -71,7 +75,7 @@
   -webkit-text-stroke: 0.45cqw rgba(253, 230, 138, 0.7);
   text-shadow: 0 0 6cqw rgba(0, 0, 0, 0.6);
 }
-.t-moment:has(.c-photo.ok) .c-film {
+.t-moment.ph-ok.ph-ok .c-film {
   z-index: 3;
   background:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 4px),
@@ -135,7 +139,7 @@
   width: 64%;
   object-position: 70% 18%;
 }
-.c-half:has(.c-photo.ok) .cav {
+.c-half.ph-ok.ph-ok .cav {
   opacity: 0;
 }
 .t-rivalite .c-art {
@@ -203,9 +207,12 @@
 .r-PEPITE .c-frame::after {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.6) 50%, transparent 65%) -200% 0 / 250% 100% no-repeat;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 250%;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.6) 50%, transparent 65%);
+  translate: -120% 0;
   animation: frameSweep 3s infinite;
   pointer-events: none;
 }
@@ -466,7 +473,7 @@
   font-size: 13cqw;
   bottom: 38%;
 }
-.t-icone:has(.c-photo.ok) .c-laurel {
+.t-icone.ph-ok.ph-ok .c-laurel {
   opacity: 0.55;
 }
 
@@ -628,35 +635,38 @@
   -webkit-mask-image: linear-gradient(#000 62%, transparent 98%);
   mask-image: linear-gradient(#000 62%, transparent 98%);
 }
-.c-art:has(> .c-photo.loading)::before,
-.c-half:has(> .c-photo.loading)::before {
+.c-art.ph-loading.ph-loading::before,
+.c-half.ph-loading.ph-loading::before {
   opacity: 0.85;
 }
-.card:not(.t-rivalite):has(.c-photo.loading) .c-art {
+.card:not(.t-rivalite).ph-loading.ph-loading .c-art {
   top: 0;
   height: 80%;
 }
-.t-moment:has(.c-photo.loading) .c-art {
+.t-moment.ph-loading.ph-loading .c-art {
   height: 100%;
 }
-.c-art:has(> .c-photo.loading) > .cav,
-.c-half:has(> .c-photo.loading) > .cav,
-.card:has(.c-photo.loading) .c-ghost {
+.c-art.ph-loading.ph-loading > .cav,
+.c-half.ph-loading.ph-loading > .cav,
+.card.ph-loading.ph-loading .c-ghost {
   opacity: 0;
 }
 /* Sans aperçu connu : un reflet qui passe (squelette) */
-.c-art:not([style*='--ph']):has(> .c-photo.loading)::before {
+.c-art:not([style*='--ph']).ph-loading.ph-loading::before {
   opacity: 1;
   filter: none;
-  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.09) 50%, transparent 70%) 0 0 / 250% 100%;
+  right: auto;
+  width: 250%;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.09) 50%, transparent 70%);
   animation: photoSkel 1.3s linear infinite;
 }
+/* Le reflet glisse (translate) au lieu de décaler son fond : pas de nouveau dessin à chaque image */
 @keyframes photoSkel {
   from {
-    background-position: 125% 0;
+    translate: -75% 0;
   }
   to {
-    background-position: -125% 0;
+    translate: 75% 0;
   }
 }
 .cav {
@@ -674,7 +684,7 @@
   filter: sepia(0.12) saturate(1.1) contrast(1.1) brightness(0.98);
 }
 /* Fondu dans la carte : vignettage léger et couleur de la rareté qui remonte du bas */
-.card:not(.t-moment):has(.c-photo.ok) .c-tint {
+.card:not(.t-moment).ph-ok.ph-ok .c-tint {
   background:
     radial-gradient(130% 95% at 50% 32%, transparent 58%, rgba(3, 5, 12, 0.5)),
     linear-gradient(
@@ -685,7 +695,7 @@
       color-mix(in srgb, var(--rc) 38%, rgba(3, 5, 12, 0.9)) 80%
     );
 }
-.card:not(.t-rivalite):has(.c-photo.ok) .c-art {
+.card:not(.t-rivalite).ph-ok.ph-ok .c-art {
   background: radial-gradient(90% 70% at 50% 35%, color-mix(in srgb, var(--rc) 22%, transparent), transparent 75%);
 }
 .c-photo.action.ok {
