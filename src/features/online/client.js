@@ -281,6 +281,20 @@ export const O = (SM.online = {
     await O.loadPseudo();
     return q.get('type') || 'magiclink';
   },
+  // Deletes the account on the server (needs the « Suppression de compte (v9.9) » part of supabase.sql),
+  // then signs out. This device's save is kept and no longer belongs to any account.
+  async deleteAccount() {
+    try {
+      await O.req('/rest/v1/rpc/delete_my_account', { method: 'POST', body: '{}', noRetry: true });
+    } catch (e) {
+      if (e.status === 404 || /delete_my_account|PGRST202/.test(e.message))
+        throw new Error("La suppression n'est pas encore activée sur le serveur. Écris-nous, on s'en occupe.", { cause: e });
+      throw e;
+    }
+    diag('account-deleted', {}, { now: true });
+    cfg.owner = '';
+    O.logout('compte-supprime');
+  },
   logout(cause = 'player') {
     diag('logout', { cause }, { now: true });
     cfg.session = null;

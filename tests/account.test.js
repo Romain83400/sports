@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { authError, checkEmail, checkPassword, checkSignup } from '../src/features/online/account-rules.js';
+import { authError, checkEmail, checkPassword, checkSignup, deleteConfirmed } from '../src/features/online/account-rules.js';
 
 const ok = { pseudo: 'Champion_42', email: 'joueur@exemple.fr', password: 'motdepasse1', age: true, terms: true };
 
@@ -37,5 +37,14 @@ describe('Supabase errors in French', () => {
     expect(authError('captcha protection: request disallowed')).toMatch(/anti-robot/);
     expect(authError('Failed to fetch')).toMatch(/injoignable/);
     expect(authError('Autre chose')).toBe('Autre chose');
+  });
+});
+
+describe('delete account confirmation', () => {
+  it('unlocks only when the pseudo is typed', () => {
+    expect(deleteConfirmed('', 'Champion_42')).toBe(false);
+    expect(deleteConfirmed('champion', 'Champion_42')).toBe(false);
+    expect(deleteConfirmed(' champion_42 ', 'Champion_42')).toBe(true);
+    expect(deleteConfirmed('x', '')).toBe(false);
   });
 });

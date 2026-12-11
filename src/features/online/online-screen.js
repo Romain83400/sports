@@ -5,6 +5,7 @@ import { duelBind, duelView } from './duels.js';
 import { marketBind, marketView } from './market.js';
 import { ui } from '../../ui/ui.js';
 import { authBind, authView, serverBind, serverView } from './auth-screen.js';
+import { deleteBind, deleteButton } from './account-delete.js';
 
 export async function onlineView() {
   const tab = ui.sub.online || 'compte';
@@ -26,7 +27,7 @@ export async function onlineView() {
       `<div class="on-box"><h3>👤 ${U.esc(O.pseudo())}</h3><p class="muted">Dernière sauvegarde en ligne : ${cfg.lastSync ? new Date(cfg.lastSync).toLocaleString('fr-FR') : 'jamais'}</p>
       <div class="row"><button class="btn green" id="onPush">☁️ Sauvegarder maintenant</button><button class="btn ghost" id="onPull">⬇️ Récupérer ma sauvegarde</button></div>
       <p class="muted small">La sauvegarde se fait aussi toute seule toutes les 2 minutes. « Récupérer » remplace la collection de cet appareil par celle du serveur (utile sur un nouveau téléphone).</p>
-      <button class="btn red" id="onOut">Se déconnecter</button></div>`
+      <div class="row"><button class="btn red" id="onOut">Se déconnecter</button>${deleteButton()}</div></div>`
     );
   if (tab === 'classement') return head + `<div class="on-box" id="onLb"><p class="muted">Chargement…</p></div>`;
   if (tab === 'marche') return head + marketView();
@@ -64,9 +65,8 @@ export async function onlineBind() {
   if (!O.logged())
     authBind(main, {
       afterLogin: async () => {
-        const cloud = await O.pullSave();
-        if (cloud && cloud.data && cloud.data.coll && Object.keys(cloud.data.coll).length > SM.uniqueCount()) restoreModal(cloud);
-        else await O.pushSave();
+        // same rules as the sign-in screen: keep this device's cards or the account's, asking when both have progress
+        await SM.gate.signedInFromGame();
         ui.toast('✅ Connecté', 'green');
         ui.render();
       },
@@ -98,6 +98,7 @@ export async function onlineBind() {
     };
   const out = U.$('#onOut', main);
   if (out) out.onclick = () => O.logout(); // the sign-in gate takes over (see features/auth-gate)
+  deleteBind(main);
   if (O.logged() && tab === 'classement') {
     const box = U.$('#onLb', main);
     try {

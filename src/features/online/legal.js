@@ -40,7 +40,8 @@ const PAGES = {
       <h3>Pourquoi</h3><p>Uniquement pour faire fonctionner le jeu en ligne : te connecter, sauvegarder ta collection, t'envoyer les e-mails de confirmation et de mot de passe. Aucune publicité, aucune revente, aucun pistage.</p>
       <h3>Où</h3><p>Les données sont hébergées par Supabase (base de données et comptes). Le site est servi par GitHub Pages. La vérification anti-robot est faite par Cloudflare Turnstile. Les photos sont chargées depuis Wikipédia.</p>
       <h3>Combien de temps</h3><p>Tant que ton compte existe. À sa suppression, tes données sont effacées.</p>
-      <h3>Tes droits</h3><p>Tu peux demander à consulter, corriger ou supprimer tes données, ou supprimer ton compte : ${contact}. Tu peux aussi saisir la CNIL (cnil.fr).</p>`,
+      <h3>Supprimer ton compte</h3><p>Tu peux le faire toi-même à tout moment : En ligne → Compte → « Supprimer mon compte ». Tout ce qui est en ligne est effacé aussitôt.</p>
+      <h3>Tes droits</h3><p>Tu peux demander à consulter, corriger ou supprimer tes données : ${contact}. Tu peux aussi saisir la CNIL (cnil.fr).</p>`,
   },
 };
 

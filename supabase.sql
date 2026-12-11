@@ -181,3 +181,24 @@ drop policy if exists "envoyer son draft du jour" on public.drafts;
 create policy "envoyer son draft du jour" on public.drafts for insert
   with check (auth.uid() = user_id and day between current_date - 1 and current_date + 1);
 create index if not exists drafts_day_score on public.drafts (day, score desc);
+
+-- ======================= Suppression de compte (v9.9) =======================
+-- À exécuter une fois, même si la base existe déjà (sans danger si relancé).
+-- Obligatoire pour publier sur l'App Store et Google Play : le joueur supprime lui-même son compte depuis le jeu
+-- (En ligne → Compte → Supprimer mon compte). Effacé avec le compte : profil, sauvegarde, ventes et offres
+-- d'échange publiées, scores du Draft du jour. Dans les ventes et échanges conclus avec d'autres joueurs,
+-- le compte supprimé est simplement retiré (l'autre joueur garde sa carte ou ses pièces).
+create or replace function public.delete_my_account()
+returns void
+language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then
+    raise exception 'not signed in';
+  end if;
+  update public.trades set taker_id = null where taker_id = me;
+  update public.listings set buyer_id = null where buyer_id = me;
+  delete from auth.users where id = me;
+end; $$;
+revoke execute on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

@@ -8,6 +8,7 @@ describe('sign-in gate', () => {
   it('requires an account to play', () => {
     expect(needsAuth({ logged: false })).toBe(true);
     expect(needsAuth({ logged: true })).toBe(false);
+    expect(needsAuth({ logged: false, guest: true })).toBe(false);
   });
 
   it('counts owned cards only', () => {
