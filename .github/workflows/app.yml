@@ -93,7 +93,18 @@ jobs:
       - name: Compilation (simulateur, sans signature)
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.testflight) }}
         working-directory: ios/App
-        run: xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -n 40
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -n 40
+          cd "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator" && zip -qr "$RUNNER_TEMP/SportsMasters-simulateur.zip" App.app
+      # Essai gratuit sans compte Apple : envoyer ce zip sur appetize.io (iPhone dans le navigateur)
+      - uses: actions/upload-artifact@v4
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.testflight) }}
+        with:
+          name: ios-simulateur
+          path: ${{ runner.temp }}/SportsMasters-simulateur.zip
+          retention-days: 14
       - name: Envoi sur TestFlight
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.testflight }}
         working-directory: ios/App
