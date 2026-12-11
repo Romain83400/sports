@@ -1018,3 +1018,19 @@
     grid-template-columns: repeat(6, 1fr);
   }
 }
+
+/* Pseudo of another player: opens the report / block menu (features/online/moderation.js) */
+.pl-tag {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.mod-reasons {
+  display: grid;
+  gap: 8px;
+}

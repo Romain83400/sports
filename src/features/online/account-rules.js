@@ -42,3 +42,10 @@ export const authError = (msg) => {
   const hit = ERRORS.find(([re]) => re.test(String(msg || '')));
   return hit ? hit[1] : String(msg || 'Erreur inconnue.');
 };
+
+/* The delete-account button unlocks only once the player has typed their pseudo (case and spaces ignored). */
+export const deleteConfirmed = (typed, pseudo) =>
+  !!pseudo &&
+  String(typed || '')
+    .trim()
+    .toLowerCase() === String(pseudo).trim().toLowerCase();

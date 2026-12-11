@@ -181,3 +181,41 @@ drop policy if exists "envoyer son draft du jour" on public.drafts;
 create policy "envoyer son draft du jour" on public.drafts for insert
   with check (auth.uid() = user_id and day between current_date - 1 and current_date + 1);
 create index if not exists drafts_day_score on public.drafts (day, score desc);
+
+-- ======================= Suppression de compte (v9.9) =======================
+-- À exécuter une fois, même si la base existe déjà (sans danger si relancé).
+-- Obligatoire pour publier sur l'App Store et Google Play : le joueur supprime lui-même son compte depuis le jeu
+-- (En ligne → Compte → Supprimer mon compte). Effacé avec le compte : profil, sauvegarde, ventes et offres
+-- d'échange publiées, scores du Draft du jour. Dans les ventes et échanges conclus avec d'autres joueurs,
+-- le compte supprimé est simplement retiré (l'autre joueur garde sa carte ou ses pièces).
+create or replace function public.delete_my_account()
+returns void
+language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then
+    raise exception 'not signed in';
+  end if;
+  update public.trades set taker_id = null where taker_id = me;
+  update public.listings set buyer_id = null where buyer_id = me;
+  delete from auth.users where id = me;
+end; $$;
+revoke execute on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
+
+-- ======================= Signalements (v9.9) =======================
+-- À exécuter une fois, même si la base existe déjà (sans danger si relancé).
+-- Demandé par Apple : un joueur peut signaler un autre joueur (appui sur son pseudo).
+-- Les signalements se lisent dans Table Editor → reports ; personne ne peut les lire depuis le jeu.
+create table if not exists public.reports (
+  id bigint generated always as identity primary key,
+  reporter_id uuid not null references auth.users(id) on delete cascade,
+  target_id uuid not null references auth.users(id) on delete cascade,
+  reason text not null check (reason in ('pseudo', 'triche', 'arnaque', 'autre')),
+  created_at timestamptz default now()
+);
+alter table public.reports enable row level security;
+drop policy if exists "signaler un joueur" on public.reports;
+create policy "signaler un joueur" on public.reports for insert
+  with check (auth.uid() = reporter_id and reporter_id <> target_id);
+create index if not exists reports_target on public.reports (target_id, created_at desc);

@@ -7,3 +7,5 @@ public/icons/
 src/data/
 .cache/
 scripts/photos-a-verifier.md
+android/
+ios/

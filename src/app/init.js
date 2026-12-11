@@ -3,6 +3,7 @@ import { SM } from '../core/sm.js';
 import { U } from '../core/utils.js';
 import { ui } from '../ui/ui.js';
 import { watchUpdates } from './update.js';
+import { isNative } from './platform.js';
 
 /* PWA : installation + service worker (ignoré si non supporté, ex. aperçu intégré) */
 let deferred = null;
@@ -23,7 +24,8 @@ window.addEventListener('beforeinstallprompt', (e) => {
   deferred = e;
 });
 // sw.js is generated at build time (see vite.config.js), so only register it in production builds.
-if (import.meta.env.PROD && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+// Not in the store app: its files are already on the phone, and updates come from the store.
+if (import.meta.env.PROD && !isNative() && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register(import.meta.env.BASE_URL + 'sw.js')

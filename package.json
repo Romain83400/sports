@@ -1,6 +1,6 @@
 {
   "name": "sportsmasters",
-  "version": "9.8.0",
+  "version": "9.9.0",
   "private": true,
   "type": "module",
   "description": "SportsMasters — jeu de collection de cartes sportives (PWA)",
@@ -17,6 +17,7 @@
     "check": "npm run lint && npm run format:check && npm test && npm run build"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.1.1",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
@@ -27,6 +28,14 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.1.1",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
     "@supabase/realtime-js": "^2.120.0"
   }
 }

@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['dist/', 'dist-single/', 'coverage/', 'node_modules/', '.cache/'] },
+  { ignores: ['dist/', 'dist-single/', 'coverage/', 'node_modules/', '.cache/', 'android/', 'ios/'] },
   js.configs.recommended,
   {
     files: ['**/*.js'],

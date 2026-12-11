@@ -11,6 +11,7 @@ import { on } from '../../core/bus.js';
 import { TIMEOUT_MS, backoff, shouldRetry } from './net-rules.js';
 import { diag } from '../../app/diag.js';
 import { expiresSoon, refreshFailure } from './token-rules.js';
+import { WEB_URL, isNative } from '../../app/platform.js';
 
 // La partie a changé sur cet appareil depuis le dernier envoi au serveur
 let changed = true;
@@ -79,7 +80,7 @@ export const resetCfg = () => {
   saveCfg();
 };
 // Where Supabase sends players back after the links in its e-mails (account confirmation, new password).
-const backUrl = () => encodeURIComponent(location.origin + location.pathname);
+const backUrl = () => encodeURIComponent(isNative() ? WEB_URL : location.origin + location.pathname);
 // Cloudflare Turnstile token, when the anti-robot check is enabled in Supabase.
 const security = (captcha) => (captcha ? { gotrue_meta_security: { captcha_token: captcha } } : {});
 const logoutHooks = [];
@@ -280,6 +281,20 @@ export const O = (SM.online = {
     saveCfg();
     await O.loadPseudo();
     return q.get('type') || 'magiclink';
+  },
+  // Deletes the account on the server (needs the « Suppression de compte (v9.9) » part of supabase.sql),
+  // then signs out. This device's save is kept and no longer belongs to any account.
+  async deleteAccount() {
+    try {
+      await O.req('/rest/v1/rpc/delete_my_account', { method: 'POST', body: '{}', noRetry: true });
+    } catch (e) {
+      if (e.status === 404 || /delete_my_account|PGRST202/.test(e.message))
+        throw new Error("La suppression n'est pas encore activée sur le serveur. Écris-nous, on s'en occupe.", { cause: e });
+      throw e;
+    }
+    diag('account-deleted', {}, { now: true });
+    cfg.owner = '';
+    O.logout('compte-supprime');
   },
   logout(cause = 'player') {
     diag('logout', { cause }, { now: true });

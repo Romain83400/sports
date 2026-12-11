@@ -3,6 +3,7 @@ import { U } from '../../core/utils.js';
 import { rand } from '../extras-state.js';
 import { ROLES, myTeam, statOf, synergy } from '../league/league.js';
 import { O } from './client.js';
+import { hideBlocked, moderationBind, playerTag } from './moderation.js';
 import { DS, DUEL_MAX } from './duel-state.js';
 import { ui } from '../../ui/ui.js';
 
@@ -45,7 +46,7 @@ export async function duelBind(main) {
     await O.pushProfile().catch(() => {});
     const rows = await O.req(`/rest/v1/profiles?select=id,pseudo,level,score,team&id=neq.${O.uid()}&order=updated_at.desc&limit=80`);
     const me = DS().elo;
-    const opps = (rows || [])
+    const opps = hideBlocked(rows, (p) => p.id)
       .map((p) => ({ p, cards: oppTeam(p), elo: oppElo(p) }))
       .filter((o) => o.cards)
       .sort((a, b) => Math.abs(a.elo - me) - Math.abs(b.elo - me))
@@ -55,11 +56,12 @@ export async function duelBind(main) {
       ? opps
           .map(
             (o, i) =>
-              `<div class="du-opp"><div class="du-oi"><b>${U.esc(o.p.pseudo)}</b><small>Niv. ${o.p.level} • Cote ${o.elo} • Puissance ${power(o.cards)}</small><div class="du-ot">${o.cards.map((x) => `<div class="du-oc">${SM.cardHTML(x.c, { fin: x.fin })}</div>`).join('')}</div></div><button class="btn ${mine ? 'green' : 'ghost'}" data-duel="${i}" ${mine ? '' : 'disabled'}>Défier</button></div>`
+              `<div class="du-opp"><div class="du-oi"><b>${playerTag(o.p.id, o.p.pseudo)}</b><small>Niv. ${o.p.level} • Cote ${o.elo} • Puissance ${power(o.cards)}</small><div class="du-ot">${o.cards.map((x) => `<div class="du-oc">${SM.cardHTML(x.c, { fin: x.fin })}</div>`).join('')}</div></div><button class="btn ${mine ? 'green' : 'ghost'}" data-duel="${i}" ${mine ? '' : 'disabled'}>Défier</button></div>`
           )
           .join('')
       : '<p class="muted">Aucun adversaire pour l\'instant. Les autres joueurs apparaissent ici dès qu\'ils ont une équipe de Ligue complète et une sauvegarde en ligne.</p>';
     SM.hydrate(box);
+    moderationBind(box, () => duelBind(main));
     U.$$('[data-duel]', box).forEach((b) => (b.onclick = () => duelMatch(opps[+b.dataset.duel])));
   } catch (e) {
     box.innerHTML = `<p class="muted">${U.esc(e.message === 'Failed to fetch' ? 'Serveur injoignable.' : e.message)}</p>`;

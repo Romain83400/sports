@@ -3,6 +3,7 @@ import { SM } from '../../core/sm.js';
 import { U } from '../../core/utils.js';
 import { s } from '../extras-state.js';
 import { O, cardName } from './client.js';
+import { hideBlocked, moderationBind, playerTag } from './moderation.js';
 import { ui } from '../../ui/ui.js';
 
 const refPrice = (id, fin) => {
@@ -114,13 +115,13 @@ export async function marketBind(main) {
     const c = SM.cardById[l.card];
     if (!c) return '';
     const sp = SM.sportById[c.sport];
-    return `<div class="omk-item"><div class="omk-c" data-full="${c.id}" data-fin="${l.fin || 'STANDARD'}">${SM.cardHTML(c, { fin: l.fin || 'STANDARD' })}</div><div class="omk-info"><b>${U.esc(cardName(c.id))}</b><small>${sp.icon} ${U.esc(sp.name)} • ${SM.RARITIES[c.rarity].label}${l.fin && l.fin !== 'STANDARD' ? ' • ✨ ' + SM.FINISHES[l.fin].label : ''}</small><small class="muted">${l.seller_pseudo ? 'par ' + U.esc(l.seller_pseudo) : ''}${!SM.owned(c.id) && l.seller_id !== O.uid() ? ' • <span class="mk-new">Pas dans ta collection</span>' : ''}</small><div class="omk-price">${U.fmt(l.price)} 🪙</div>${act}</div></div>`;
+    return `<div class="omk-item"><div class="omk-c" data-full="${c.id}" data-fin="${l.fin || 'STANDARD'}">${SM.cardHTML(c, { fin: l.fin || 'STANDARD' })}</div><div class="omk-info"><b>${U.esc(cardName(c.id))}</b><small>${sp.icon} ${U.esc(sp.name)} • ${SM.RARITIES[c.rarity].label}${l.fin && l.fin !== 'STANDARD' ? ' • ✨ ' + SM.FINISHES[l.fin].label : ''}</small><small class="muted">${l.seller_pseudo ? 'par ' + playerTag(l.seller_id, l.seller_pseudo) : ''}${!SM.owned(c.id) && l.seller_id !== O.uid() ? ' • <span class="mk-new">Pas dans ta collection</span>' : ''}</small><div class="omk-price">${U.fmt(l.price)} 🪙</div>${act}</div></div>`;
   };
   const draw = () => {
     const box = U.$('#mkList', main);
     if (!box) return;
     const nq = (f.q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
-    let L = all
+    let L = hideBlocked(all, (l) => l.seller_id)
       .filter((l) => l.seller_id !== O.uid())
       .filter((l) => {
         const c = SM.cardById[l.card];
@@ -146,6 +147,7 @@ export async function marketBind(main) {
       ? `<div class="omk-grid">${L.map((l) => row(l, `<button class="btn ${s().coins >= l.price ? 'green' : 'ghost'}" data-buy="${l.id}" ${s().coins >= l.price ? '' : 'disabled'}>Acheter</button>`)).join('')}</div>`
       : '<p class="muted">Aucune carte en vente avec ces filtres.</p>';
     SM.hydrate(box);
+    moderationBind(box, draw);
     U.$$('[data-buy]', box).forEach(
       (b) =>
         (b.onclick = async () => {
