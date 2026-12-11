@@ -1,6 +1,7 @@
 /* SportsMasters v9 — écran d'accueil & transitions entre onglets */
 import { SM } from '../core/sm.js';
 import { U } from '../core/utils.js';
+import { readResume } from '../features/resume/resume-rules.js';
 import { version } from '../../package.json';
 
 // Numéro affiché sur l'écran d'accueil : vient de package.json (une seule source).
@@ -21,6 +22,10 @@ const queued = [];
 
 function splash() {
   if (new URLSearchParams(location.search).has('nosplash')) return;
+  // Page rechargée dans le même onglet (rechargement inattendu) : on reprend la partie sans l'écran d'accueil
+  try {
+    if (readResume(sessionStorage.getItem.bind(sessionStorage), ['shop', 'coll', 'play', 'quests', 'forge'])) return;
+  } catch (e) {}
   splashOpen = true;
   const se = SM.season ? SM.season() : null;
   const nSports = SM.SPORTS.length,
