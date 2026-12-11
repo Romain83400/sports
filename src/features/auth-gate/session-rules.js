@@ -1,7 +1,7 @@
 /* Rules of the sign-in gate (no screen, tested in tests/auth-gate.test.js). */
 
-/* The sign-in screen shows until the player is signed in or chose « Jouer sans compte ». */
-export const needsAuth = ({ logged, guest }) => !logged && !guest;
+/* The game is only playable signed in. */
+export const needsAuth = ({ logged }) => !logged;
 
 /* Which save to keep when a player signs in on this device.
    - local:      the save of this device ({ coll } at least)

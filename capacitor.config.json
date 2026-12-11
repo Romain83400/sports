@@ -1,0 +1,23 @@
+{
+  "appId": "fr.sportsmasters.app",
+  "appName": "SportsMasters",
+  "webDir": "dist",
+  "backgroundColor": "#0b1411",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 800,
+      "backgroundColor": "#0b1411",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "iconColor": "#e8b84a"
+    }
+  }
+}

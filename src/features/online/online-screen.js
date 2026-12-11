@@ -66,8 +66,9 @@ export async function onlineBind() {
   if (!O.logged())
     authBind(main, {
       afterLogin: async () => {
-        // same rules as the sign-in screen: keep this device's cards or the account's, asking when both have progress
-        await SM.gate.signedInFromGame();
+        const cloud = await O.pullSave();
+        if (cloud && cloud.data && cloud.data.coll && Object.keys(cloud.data.coll).length > SM.uniqueCount()) restoreModal(cloud);
+        else await O.pushSave();
         ui.toast('✅ Connecté', 'green');
         ui.render();
       },

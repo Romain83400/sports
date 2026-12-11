@@ -4,6 +4,7 @@ import { U } from '../../core/utils.js';
 import { M } from '../modes.js';
 import { ui } from '../../ui/ui.js';
 import { diagText } from '../../app/diag.js';
+import { isNative } from '../../app/platform.js';
 
 M.settings = () => {
   const s = SM.save.settings;
@@ -16,7 +17,7 @@ M.settings = () => {
       ${tog('photos', 'Photos des athlètes', 'Charge automatiquement les photos Wikipédia / Commons des athlètes et des moments. Nécessite internet.')}
       <div class="set-block row"><button class="btn gold" id="atelier">🖼️ Atelier photos</button><button class="btn ghost" id="clrPh">🔄 Recharger les photos</button></div>
       <div class="set-block row"><button class="btn ghost" id="autoFr">🙂 Recadrage auto sur le visage : ${SM.save.settings.autoFrame === false ? 'non' : 'oui'}</button></div>
-      <div class="set-block">${SM.pwa.canInstall() ? '<button class="btn blue wide" id="install">📲 Installer l\'appli</button>' : `<p class="muted">📲 Pour installer l'appli : sur iPhone, bouton Partager puis « Sur l'écran d'accueil » ; sur Android ou ordinateur, menu du navigateur puis « Installer l'application ».</p>`}</div>
+      ${isNative() ? '' : `<div class="set-block">${SM.pwa.canInstall() ? '<button class="btn blue wide" id="install">📲 Installer l\'appli</button>' : `<p class="muted">📲 Pour installer l'appli : sur iPhone, bouton Partager puis « Sur l'écran d'accueil » ; sur Android ou ordinateur, menu du navigateur puis « Installer l'application ».</p>`}</div>`}
       <div class="set-block row"><button class="btn ghost" id="exp">💾 Exporter</button><button class="btn ghost" id="imp">📂 Importer</button></div>
       <div class="set-block row"><button class="btn ghost" id="test">🛠️ Mode test</button><button class="btn red" id="reset">🗑️ Réinitialiser</button></div>
       <p class="muted small">SportsMasters v7 • ${SM.CARDS.length} cartes • ${SM.SPORTS.length} sports. Noms d'athlètes réels, photos issues de Wikipédia / Wikimedia Commons, aucun logo officiel.</p>

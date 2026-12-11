@@ -11,6 +11,7 @@ import { on } from '../../core/bus.js';
 import { TIMEOUT_MS, backoff, shouldRetry } from './net-rules.js';
 import { diag } from '../../app/diag.js';
 import { expiresSoon, refreshFailure } from './token-rules.js';
+import { WEB_URL, isNative } from '../../app/platform.js';
 
 // La partie a changé sur cet appareil depuis le dernier envoi au serveur
 let changed = true;
@@ -79,7 +80,7 @@ export const resetCfg = () => {
   saveCfg();
 };
 // Where Supabase sends players back after the links in its e-mails (account confirmation, new password).
-const backUrl = () => encodeURIComponent(location.origin + location.pathname);
+const backUrl = () => encodeURIComponent(isNative() ? WEB_URL : location.origin + location.pathname);
 // Cloudflare Turnstile token, when the anti-robot check is enabled in Supabase.
 const security = (captcha) => (captcha ? { gotrue_meta_security: { captcha_token: captcha } } : {});
 const logoutHooks = [];

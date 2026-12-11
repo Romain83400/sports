@@ -60,4 +60,5 @@ import './ui/splash.js';
 import './ui/transitions.js';
 import './ui/fullscreen.js';
 import './features/auth-gate/gate.js';
+import './features/native/native.js';
 import './app/init.js';

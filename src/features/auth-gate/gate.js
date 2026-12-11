@@ -1,14 +1,13 @@
-/* Écran de connexion au démarrage : tant que le joueur n'a ni compte connecté ni choisi « Jouer sans compte »,
-   il ne voit que lui (pas de HUD, de navigation, de boutique ni d'accueil). Réutilise les formulaires de features/online.
-   Sans compte, on joue en solo sur cet appareil ; le jeu en ligne (marché, duels…) demande un compte.
+/* Écran de connexion obligatoire : tant que le joueur n'est pas connecté, il ne voit que lui
+   (pas de HUD, de navigation, de boutique ni d'accueil). Réutilise les formulaires de features/online.
    index.html démarre avec <body class="gate-loading"> : rien du jeu n'apparaît avant la décision. */
 import { SM } from '../../core/sm.js';
 import { U } from '../../core/utils.js';
 import { ui } from '../../ui/ui.js';
-import { O, cfg, saveCfg } from '../online/client.js';
+import { O } from '../online/client.js';
 import { authBind, authView, serverBind, serverView } from '../online/auth-screen.js';
 import { consumeEmailLink, newPasswordModal } from '../online/auth-links.js';
-import { chooseSave, countCards, needsAuth } from './session-rules.js';
+import { chooseSave, countCards } from './session-rules.js';
 import { diag, shortStack } from '../../app/diag.js';
 
 let box = null;
@@ -24,13 +23,10 @@ const setState = (st) => {
 function draw() {
   box.innerHTML = `<div class="gate-card">
       <div class="gate-logo">SPORTS<span>MASTERS</span></div>
-      <p class="gate-sub muted">Connecte-toi : ta collection est sauvegardée sur ton compte et te suit sur tous tes appareils.</p>
-      ${O.configured() ? authView() : serverView()}
-      <div class="gate-guest"><button class="btn ghost wide" type="button" id="gateGuest">Jouer sans compte</button>
-      <p class="muted small">Ta collection reste sur cet appareil. Tu pourras créer un compte plus tard (Jouer → En ligne) pour la sauvegarder et jouer contre les autres.</p></div></div>`;
+      <p class="gate-sub muted">Connecte-toi pour jouer : ta collection est sauvegardée sur ton compte et te suit sur tous tes appareils.</p>
+      ${O.configured() ? authView() : serverView()}</div>`;
   if (O.configured()) authBind(box, { afterLogin: onSignedIn, redraw: draw });
   else serverBind(box, draw);
-  U.$('#gateGuest', box).onclick = playAsGuest;
   box.scrollTop = 0;
 }
 
@@ -89,17 +85,7 @@ async function attachSave() {
   } catch (e) {}
 }
 
-const setGuest = (on) => {
-  cfg.guest = !!on;
-  saveCfg();
-};
-function playAsGuest() {
-  setGuest(true);
-  enter({ reason: 'guest' });
-}
-
 async function onSignedIn() {
-  setGuest(false);
   await attachSave();
   enter({ reason: 'signed-in' });
 }
@@ -131,8 +117,7 @@ async function start(h) {
   const link = await consumeEmailLink();
   const st = await O.checkSession();
   diag('gate:start', { session: st, link: link || '' }, { now: true });
-  if (st === 'ok' && cfg.guest) setGuest(false);
-  if (needsAuth({ logged: st !== 'none', guest: cfg.guest })) return lock('no-session');
+  if (st === 'none') return lock('no-session');
   if (st === 'ok' && O.owner() !== O.uid()) await attachSave();
   enter({ recovery: link === 'recovery' });
 }
@@ -141,16 +126,10 @@ async function start(h) {
 function sync() {
   if (!hooks || document.body.classList.contains('gate-loading')) return;
   diag('gate:sync', { logged: O.logged(), locked });
-  if (!locked && needsAuth({ logged: O.logged(), guest: cfg.guest })) lock('other-tab-signed-out');
+  if (!O.logged() && !locked) lock('other-tab-signed-out');
   // the other tab already tied the save of this browser to the account
   else if (O.logged() && locked && O.owner() === O.uid()) enter({ reason: 'other-tab-signed-in' });
 }
 
 O.onLogout((cause) => lock(cause));
-/* Signing in from the game itself (Jouer → En ligne) while playing without an account. */
-async function signedInFromGame() {
-  setGuest(false);
-  await attachSave();
-}
-
-SM.gate = { start, lock, sync, signedInFromGame, isLocked: () => locked || document.body.classList.contains('gate-loading') };
+SM.gate = { start, lock, sync, isLocked: () => locked || document.body.classList.contains('gate-loading') };

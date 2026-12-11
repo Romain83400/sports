@@ -102,12 +102,3 @@ body.gate-locked #walkout {
   padding: 6px;
   cursor: pointer;
 }
-.gate-guest {
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  text-align: center;
-}
-.gate-guest .small {
-  margin: 8px 0 0;
-}
