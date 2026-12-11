@@ -98,7 +98,10 @@ function init() {
 // Once signed in (or with a valid session already stored).
 function startGame() {
   SM.modes.ensureQuests();
-  ui.go('shop');
+  // Après un rechargement inattendu, on revient sur l'écran où l'on était (features/resume)
+  const back = SM.resumeTarget ? SM.resumeTarget() : null;
+  if (back) ui.go(back.tab, back.sub);
+  else ui.go('shop');
   setInterval(tick, 1000);
   tick();
 }
