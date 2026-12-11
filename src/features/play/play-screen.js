@@ -17,7 +17,7 @@ M.renderPlay = () => {
   const m = SM.save.mini;
   const earned = m.date === U.today() ? m.earned : 0;
   const wheelFree = SM.save.wheel.date !== U.today();
-  return `<h2 class="sec-title">🎮 Jouer</h2>
+  return `<h2 class="sec-title">Jouer</h2>
       <div class="modes">
         <button class="mode m-arena" data-mode="arena"><span class="m-ico">⚔️</span><b>Arène</b><small>Duel 3 manches avec ton équipe • ${getDivision(SM.save.arena.pts).name}</small></button>
         <button class="mode m-hl" data-mode="hl"><span class="m-ico">📊</span><b>Plus ou Moins</b><small>Devine qui a la meilleure note. Encaisse avant de tout perdre !</small></button>

@@ -60,7 +60,7 @@ export function arenaView() {
   const owned = SM.CARDS.filter((c) => SM.owned(c.id) && !SM.save.arena.team.includes(c.id))
     .sort((a, b) => b.ovr - a.ovr)
     .slice(0, 40);
-  return `${back()}<div class="arena-head"><h2>⚔️ Arène</h2><div class="div-badge">${div.name} • ${SM.save.arena.pts} pts${nextDiv ? ` <small>(${nextDiv.min - SM.save.arena.pts} pts avant ${nextDiv.name})</small>` : ''}</div></div>
+  return `${back()}<div class="arena-head"><h2>Arène</h2><div class="div-badge">${div.name} • ${SM.save.arena.pts} pts${nextDiv ? ` <small>(${nextDiv.min - SM.save.arena.pts} pts avant ${nextDiv.name})</small>` : ''}</div></div>
       <p class="muted">Compose une équipe de 3. À chaque manche, choisis la statistique qui affronte la carte adverse. Les synergies (même sport, même pays, cartes spéciales) et les finitions donnent des bonus.</p>
       <div class="team tilt-zone">${[0, 1, 2].map((i) => (team[i] ? `<div class="team-slot filled" data-rm="${i}">${SM.cardHTML(team[i])}</div>` : `<div class="team-slot">Emplacement ${i + 1}</div>`)).join('')}</div>
       <div class="chips">${syn.chips.map((c) => `<span class="chip">${c}</span>`).join('') || '<span class="muted">Astuce : 3 cartes du même sport ou du même pays = bonus</span>'}</div>

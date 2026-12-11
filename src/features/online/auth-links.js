@@ -9,7 +9,7 @@ import { PASSWORD_MIN, authError, checkPassword } from './account-rules.js';
 
 export function newPasswordModal() {
   const sh = ui.modal(
-    `<h2>🔑 Nouveau mot de passe</h2><form class="au-form" id="npForm" novalidate>
+    `<h2>Nouveau mot de passe</h2><form class="au-form" id="npForm" novalidate>
       <label class="au-field" for="npPass"><span>Nouveau mot de passe</span><input id="npPass" type="password" autocomplete="new-password" minlength="${PASSWORD_MIN}" required/></label>
       <label class="au-field" for="npPass2"><span>Encore une fois</span><input id="npPass2" type="password" autocomplete="new-password" required/></label>
       <button class="btn green wide" type="submit">Enregistrer</button><p class="muted small" id="npMsg" role="status"></p></form>`,

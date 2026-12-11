@@ -17,7 +17,7 @@ function hlNew() {
 }
 export function hlView() {
   if (!hl) hl = hlNew();
-  return `${back()}<h2>📊 Plus ou Moins</h2><p class="muted">La carte de droite a-t-elle une note plus haute ou plus basse ? Chaque bonne réponse grossit la cagnotte.</p>
+  return `${back()}<h2>Plus ou Moins</h2><p class="muted">La carte de droite a-t-elle une note plus haute ou plus basse ? Chaque bonne réponse grossit la cagnotte.</p>
       <div class="hl-stats"><span>🔥 Série <b>${hl.streak}</b></span><span>💰 Cagnotte <b>${hl.pot} 🪙</b></span><button class="btn gold sm" id="hlCash" ${hl.pot ? '' : 'disabled'}>Encaisser</button></div>
       <div class="duel tilt-zone"><div class="duel-side">${SM.cardHTML(hl.a)}</div><div class="vs">?</div><div class="duel-side">${SM.cardHTML(hl.b, { cls: hl.shown ? '' : 'hide-ovr' })}</div></div>
       <div class="hl-btns"><button class="btn green" data-hl="up">⬆ Plus haute</button><button class="btn red" data-hl="down">⬇ Plus basse</button></div>

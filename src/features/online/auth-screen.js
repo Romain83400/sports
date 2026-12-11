@@ -132,7 +132,7 @@ export function authBind(main, { afterLogin, redraw }) {
         if (r === 'confirm') {
           ui.sub.auth = 'login';
           ui.modal(
-            `<h2>📧 Vérifie ta boîte mail</h2><p>Un lien de confirmation vient d'être envoyé à <b>${U.esc(email)}</b>. Clique dessus pour activer ton compte : tu reviendras ici, déjà connecté.</p><p class="muted small">Rien reçu ? Regarde dans les indésirables.</p>`
+            `<h2>Vérifie ta boîte mail</h2><p>Un lien de confirmation vient d'être envoyé à <b>${U.esc(email)}</b>. Clique dessus pour activer ton compte : tu reviendras ici, déjà connecté.</p><p class="muted small">Rien reçu ? Regarde dans les indésirables.</p>`
           );
           rerender();
           return;

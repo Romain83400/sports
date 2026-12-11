@@ -66,7 +66,7 @@ M.atelier = async (i = 0, extra = '', id = null) => {
   const status = !own.length ? 'aucune photo retenue' : own[0].k === 'a' ? 'photo d’action retenue' : 'portrait seulement';
   const sh = ui.modal(
     `<div id="atelier">
-      <div class="at-head"><h2>🖼️ Atelier photos</h2><span class="muted">${Object.keys(picks).length} choix à exporter</span></div>
+      <div class="at-head"><h2>Atelier photos</h2><span class="muted">${Object.keys(picks).length} choix à exporter</span></div>
       <div class="row at-filter">
         <select id="atFl">${Object.entries(FILTERS)
           .map(([k, v]) => `<option value="${k}" ${k === filter ? 'selected' : ''}>${v}</option>`)

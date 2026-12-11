@@ -1,0 +1,408 @@
+/* ==========================================================================
+   Thème « Nocturne » (suite) : les écrans. Surfaces plates de la couleur de la pelouse, filets à la craie ;
+   chaque sport ou mode garde sa couleur, mais en tranche (comme le dos d'un classeur) au lieu d'un dégradé plein.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- BOUTIQUE */
+.ltd-hero {
+  border-radius: 20px;
+  background: radial-gradient(110% 120% at 0% 50%, color-mix(in srgb, var(--sc) 38%, transparent), transparent 62%), var(--panel);
+  border-color: color-mix(in srgb, var(--sc) 55%, transparent);
+  box-shadow: none;
+}
+.ltd-info small {
+  letter-spacing: 0.4px;
+  font-weight: 700;
+  font-size: 12px;
+}
+.ltd-info h2 {
+  font-size: 30px;
+}
+.ltd-info p {
+  color: #c4d1ca;
+}
+.ltd-timer {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 18px;
+  color: #ffb4a8;
+}
+.pack-tile {
+  border-radius: 18px;
+  background: var(--panel);
+  border-color: var(--line);
+}
+.pack-tile.hl {
+  background: var(--panel);
+  border-color: color-mix(in srgb, var(--green) 60%, transparent);
+  box-shadow: inset 0 3px 0 var(--green);
+}
+.pack-tile.lux {
+  background: var(--panel);
+  border-color: color-mix(in srgb, var(--gold) 50%, transparent);
+  box-shadow: inset 0 3px 0 var(--gold);
+}
+.pt-name {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 0.2px;
+}
+.pt-tag {
+  color: var(--muted);
+}
+.inv-count {
+  font-family: var(--display);
+  font-size: 16px;
+  background: var(--red);
+  border-radius: 8px;
+}
+.pity {
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: var(--r);
+}
+.pity-top b {
+  font-family: var(--display);
+  font-size: 22px;
+}
+.p-epic .bar i,
+.p-leg .bar i,
+.p-spe .bar i {
+  background: var(--chalk);
+}
+.rates {
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: var(--r);
+}
+
+/* ---------------------------------------------------------------- COLLECTION */
+.coll-head {
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: 18px;
+}
+.ch-txt b {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 34px;
+  line-height: 1;
+}
+.ch-txt .score {
+  color: var(--gold);
+}
+.vitrine {
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 18px;
+}
+.vit-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 20px;
+}
+.vit-title small {
+  font-family: Inter, 'Inter Fallback', sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+}
+.vit-slot {
+  border: 1.5px dashed var(--line2);
+  border-radius: 10px;
+  color: var(--line2);
+}
+.seg {
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: 12px;
+}
+.seg-btn {
+  border-radius: 9px;
+  font-weight: 700;
+}
+.seg-btn.on {
+  background: var(--chalk);
+  color: #102019;
+}
+/* Les classeurs par sport : tranche de couleur du sport à gauche, le reste sobre. */
+.binder {
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: inset 5px 0 0 var(--c1);
+  padding: 12px 12px 12px 16px;
+}
+.binder.done {
+  border-color: var(--gold);
+  box-shadow:
+    inset 5px 0 0 var(--gold),
+    0 0 0 1px var(--gold);
+}
+.bi-name {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.2px;
+}
+.bi-prog {
+  height: 4px;
+  background: rgba(237, 242, 236, 0.1);
+}
+.bi-prog i {
+  background: var(--c1);
+}
+.bi-num {
+  color: var(--muted);
+}
+.sport-head {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c1) 28%, transparent), transparent 70%), var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: inset 5px 0 0 var(--c1);
+}
+.sh-main h2 {
+  font-size: 30px;
+}
+.tier {
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 10px;
+}
+.tier b {
+  font-family: var(--display);
+  font-size: 19px;
+}
+.tier.ready {
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------- JOUER */
+/* Chaque mode a sa couleur (--mc) en liseré sur le haut et autour de l'icône ; la tuile elle-même reste sobre. */
+.mode {
+  --mc: var(--chalk);
+  border-radius: 16px;
+  min-height: 140px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 3px 0 var(--mc);
+  padding: 16px 14px 14px;
+}
+.m-league,
+.m-online,
+.m-arena,
+.m-hl,
+.m-quiz,
+.m-wheel {
+  background: var(--panel) !important;
+}
+.m-league {
+  --mc: var(--gold);
+}
+.m-online {
+  --mc: #4fc3d9;
+}
+.m-arena {
+  --mc: #ef6a5a;
+}
+.m-hl {
+  --mc: var(--green);
+}
+.m-quiz {
+  --mc: #b48cf2;
+}
+.m-wheel {
+  --mc: #f29a4a;
+}
+.mode::after {
+  content: none;
+}
+.mode .m-ico {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--mc) 70%, transparent);
+  background: color-mix(in srgb, var(--mc) 12%, transparent);
+  margin-bottom: 4px;
+}
+.mode b {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: 0.2px;
+}
+.mode small {
+  color: var(--muted);
+  opacity: 1;
+  line-height: 1.35;
+}
+.div-badge {
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+/* ---------------------------------------------------------------- DÉFIS */
+.pass-banner {
+  border-radius: var(--r);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sc) 30%, transparent), transparent 75%), var(--panel);
+  border-color: color-mix(in srgb, var(--sc) 50%, transparent);
+  box-shadow: inset 4px 0 0 var(--sc);
+}
+.pass-banner b {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 21px;
+}
+.pass-banner small {
+  color: #c4d1ca;
+}
+.lvl-card {
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: 18px;
+}
+/* Le niveau comme un numéro de maillot : chiffre condensé sur pastille d'or. */
+.lvl-badge {
+  border-radius: 14px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 38px;
+  background: var(--gold);
+  color: #1d1505;
+  box-shadow: 0 3px 0 #8a6416;
+}
+.lvl-txt b {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 22px;
+}
+.track-step {
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: 12px;
+}
+.track-step b {
+  font-family: var(--display);
+  font-size: 17px;
+  color: var(--gold);
+}
+.track-step span {
+  color: #c4d1ca;
+}
+.quest {
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: var(--r);
+}
+.quest.chest {
+  background: var(--panel);
+  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  box-shadow: inset 4px 0 0 var(--gold);
+}
+
+/* ---------------------------------------------------------------- FORGE ET MARCHÉ */
+.forge {
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: 18px;
+}
+.fr {
+  border-radius: 10px;
+  background: transparent;
+  border-color: var(--line);
+}
+.fr.on {
+  box-shadow: inset 0 0 0 1px var(--rc);
+  background: color-mix(in srgb, var(--rc) 12%, transparent);
+}
+.fs {
+  border: 1.5px dashed var(--line2);
+  color: var(--line2);
+}
+.fs.ok {
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------- MESSAGES */
+.toast {
+  background: var(--panel2);
+  border-color: var(--line2);
+  border-radius: 12px;
+}
+.toast.gold {
+  background: var(--panel2);
+  border-color: var(--gold);
+  box-shadow:
+    inset 4px 0 0 var(--gold),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.toast.green {
+  border-color: var(--green);
+  box-shadow:
+    inset 4px 0 0 var(--green),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------------------------------------------------------------- OUVERTURE, ACCUEIL */
+.op-title {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 30px;
+  letter-spacing: 0.6px;
+  text-transform: none;
+}
+.op-close {
+  background: transparent;
+  border: 1px solid var(--line2);
+}
+#opening {
+  background: #050a08;
+}
+#splash {
+  background:
+    radial-gradient(70% 45% at 50% 0%, rgba(236, 246, 226, 0.14), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 64px, transparent 64px 128px), var(--bg);
+}
+.sp-title h1 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 54px;
+  line-height: 0.95;
+  letter-spacing: 0.5px;
+}
+.sp-title h1 span {
+  color: var(--gold);
+}
+.sp-title p {
+  color: var(--muted);
+}
+.sp-play {
+  border-radius: 14px;
+  background: var(--gold);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 28px;
+  letter-spacing: 1.5px;
+  box-shadow: 0 5px 0 #8a6416;
+}
+.sp-play:not(:disabled):active {
+  box-shadow: 0 1px 0 #8a6416;
+}
+.sp-bar {
+  height: 4px;
+  background: rgba(237, 242, 236, 0.12);
+}
+.sp-bar i {
+  background: var(--gold);
+}
+.filters > * {
+  min-width: 0;
+  width: 100%;
+}
+.mode .b-dot {
+  top: 10px;
+  right: 10px;
+}

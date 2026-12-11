@@ -49,7 +49,7 @@ function askSave(cloud) {
     const d = cloud.data || {};
     const when = cloud.updated_at ? new Date(cloud.updated_at).toLocaleString('fr-FR') : '?';
     const sh = ui.modal(
-      `<h2>☁️ Deux sauvegardes</h2>
+      `<h2>Deux sauvegardes</h2>
       <p>Sur cet appareil : <b>${countCards(SM.save)} cartes</b>, niveau ${U.esc(SM.save.level)}.<br>Sur ton compte (${U.esc(when)}) : <b>${countCards(d)} cartes</b>, niveau ${U.esc(d.level)}.</p>
       <p class="muted small">La sauvegarde que tu ne gardes pas est remplacée.</p>
       <div class="row"><button class="btn ghost" type="button" id="gsLocal">Garder cet appareil</button><button class="btn green" type="button" id="gsCloud">Reprendre mon compte</button></div>`,

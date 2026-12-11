@@ -21,7 +21,7 @@ M.dailyModal = () => {
   if (!claimed && s.daily.last && U.daysBetween(s.daily.last, today) > 1) streak = 0;
   const dayIdx = claimed ? (streak - 1) % 7 : streak % 7;
   const sheet = ui.modal(
-    `<h2 class="center">📅 Récompenses quotidiennes</h2><p class="muted center">Connecte-toi chaque jour : le 7e jour, un booster Légendes t'attend !</p>
+    `<h2 class="center">Récompenses quotidiennes</h2><p class="muted center">Connecte-toi chaque jour : le 7e jour, un booster Légendes t'attend !</p>
       <div class="cal">${DAILY.map((r, i) => `<div class="cal-day ${i < dayIdx || (claimed && i === dayIdx) ? 'got' : ''} ${i === dayIdx && !claimed ? 'today' : ''} ${i === 6 ? 'big' : ''}"><small>Jour ${i + 1}</small><span class="cal-ico">${r.packs ? '🎴' : r.shards && !r.coins ? '💎' : '🪙'}</span><b>${SM.rewardText(r)}</b></div>`).join('')}</div>
       <button class="btn gold wide" id="claimDaily" ${claimed ? 'disabled' : ''}>${claimed ? 'Reviens demain !' : 'Récupérer'}</button>`,
     { cls: 'daily-sheet' }
