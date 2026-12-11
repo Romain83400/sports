@@ -6,7 +6,9 @@ import { ATHLETES_RAW } from '../src/data/athletes.js';
 import { ATHLETES_EXTRA } from '../src/data/extra.js';
 import { ATHLETES_WIKIDATA } from '../src/data/athletes/index.js';
 import { SPORTS, COUNTRIES } from '../src/data/sports.js';
-import { ACTION_PHOTOS } from '../src/data/action-photos.js';
+import { readActionPhotos } from './lib/action-photos-io.mjs';
+
+const ACTION_PHOTOS = await readActionPhotos();
 
 export const MIN_PER_SPORT = 100;
 const slug = (s) =>

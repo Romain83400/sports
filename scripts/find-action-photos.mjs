@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* SportsMasters — sélection des photos d'action (Wikimedia Commons, licences libres uniquement).
    Lancé à la main, jamais au build :
-     node scripts/find-action-photos.mjs                 tout (athlètes + Moments), écrit src/data/action-photos.js
+     node scripts/find-action-photos.mjs                 tout (athlètes + Moments), écrit src/data/action-photos/<sport>.js
      node scripts/find-action-photos.mjs --sample        échantillon de contrôle, affiche les choix sans rien écrire
      node scripts/find-action-photos.mjs --only id1,id2  quelques cartes, affiche les choix sans rien écrire (--write : écrit quand même)
      node scripts/find-action-photos.mjs --new --batch 500 --write
-                                                         seulement les athlètes absents de action-photos.js, par lots de 500 :
+                                                         seulement les athlètes absents de action-photos/, par lots de 500 :
                                                          chaque lot est ajouté au fichier, relancer pour le lot suivant ;
                                                          une seule photo par carte (--keep N pour en garder plus)
    Les réponses de l'API sont gardées dans .cache/commons/ (ignoré par git) : on peut interrompre et relancer. */
@@ -20,13 +20,12 @@ import { ATHLETES_EXTRA, MOMENTS_EXTRA, WIKI, MOMENT_QUERY } from '../src/data/e
 import { MOMENTS_RAW } from '../src/data/specials.js';
 import { MOMENT_PHOTO } from '../src/data/moment-photos.js';
 import { ATHLETES_WIKIDATA } from '../src/data/athletes/index.js';
-import { ACTION_PHOTOS } from '../src/data/action-photos.js';
+import { readActionPhotos, writeActionPhotos, ACTION_DIR } from './lib/action-photos-io.mjs';
 import { SPORT_EN, scorePhoto, preScore, freeLicense, cleanAuthor, plainText, rankPhotos } from '../src/features/photos/photo-score.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Cache des réponses (compressé) ; PHOTO_CACHE=D:/... pour le mettre sur un autre disque
 const CACHE = process.env.PHOTO_CACHE || join(ROOT, '.cache', 'commons');
-const OUT = join(ROOT, 'src', 'data', 'action-photos.js');
 const REPORT = join(ROOT, 'scripts', 'photos-a-verifier.md');
 const UA = 'SportsMastersPhotoCurator/1.0 (hand-run photo curation for a hobby card game; a few requests per second, cached)';
 const PAUSE = 120; // ms entre deux appels réseau (les réponses en cache n'attendent pas)
@@ -406,11 +405,12 @@ const SAMPLE = [
 ];
 
 async function main() {
+  const ACTION_PHOTOS = await readActionPhotos();
   const all = athletes();
   const byKey = Object.fromEntries(all.map((a) => [a.id, a]));
   const moms = moments(byKey);
   const only = args.includes('--sample') ? SAMPLE : opt('--only') ? opt('--only').split(',') : null;
-  /* --new : seulement les athlètes qui n'ont encore aucune ligne dans action-photos.js (reprise : relancer pour le lot suivant) */
+  /* --new : seulement les athlètes qui n'ont encore aucune ligne dans src/data/action-photos/ (reprise : relancer pour le lot suivant) */
   const fresh = args.includes('--new');
   const batch = +opt('--batch') || Infinity;
   /* photos gardées par carte : une seule pour les nouveaux athlètes (≈ 10 000 cartes, le fichier doit rester léger) */
@@ -464,25 +464,7 @@ async function main() {
   const inGame = new Set([...all, ...moms].map((c) => c.id));
   if (fresh) for (const [id, list] of Object.entries(ACTION_PHOTOS)) if (!(id in result) && inGame.has(id)) result[id] = list;
 
-  const lines = Object.keys(result)
-    .sort()
-    .map(
-      (id) =>
-        `  ${JSON.stringify(id)}: [${result[id].map((e) => '\n    ' + JSON.stringify(e)).join(',')}${result[id].length ? '\n  ' : ''}],`
-    );
-  writeFileSync(
-    OUT,
-    `/* Photos d'action des cartes : fichiers Wikimedia Commons sous licence libre (CC0, domaine public, CC BY, CC BY-SA).
-   Généré par scripts/find-action-photos.mjs (lancé à la main), puis retouché à la main si besoin.
-   Par carte : les meilleures photos, de la meilleure à la moins bonne.
-   file : nom du fichier Commons ; p : dossier de l'image sur upload.wikimedia.org ; author, license, licenseUrl : crédit ;
-   w, h : taille d'origine ; s : score ; k : « a » = en action, « p » = portrait (secours).
-   Liste vide : aucune photo libre correcte, la carte garde son dessin. */
-export const ACTION_PHOTOS = {
-${lines.join('\n')}
-};
-`
-  );
+  const files = writeActionPhotos(result);
   if (fresh) {
     for (const k of Object.keys(stats)) stats[k] = 0;
     check.length = 0;
@@ -508,12 +490,12 @@ Généré par \`node scripts/find-action-photos.mjs\` le ${new Date().toISOStrin
 - Athlètes pas encore traités : ${all.filter((a) => !result[a.id]).length}
 - Moments : ${mstats.action} avec une photo d'action, ${mstats.portrait} avec une photo de secours, ${mstats.rien} sans photo
 
-Pour corriger une carte : Réglages → Atelier photos (ou « 🔬 Atelier » dans la fiche de la carte), choisir la photo, « Exporter », coller la ligne dans \`src/data/action-photos.js\`.
+Pour corriger une carte : Réglages → Atelier photos (ou « 🔬 Atelier » dans la fiche de la carte), choisir la photo, « Exporter », coller la ligne dans \`src/data/action-photos/<sport>.js\`.
 
 ${check.join('\n')}
 `
   );
-  console.log(`Écrit : ${OUT} et ${REPORT}`);
+  console.log(`Écrit : ${files} fichiers dans ${ACTION_DIR} et ${REPORT}`);
 }
 main().catch((e) => {
   console.error(e);

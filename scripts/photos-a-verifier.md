@@ -8,7 +8,7 @@ Généré par `node scripts/find-action-photos.mjs` le 2026-12-09.
 - Athlètes pas encore traités : 8473
 - Moments : 0 avec une photo d'action, 0 avec une photo de secours, 0 sans photo
 
-Pour corriger une carte : Réglages → Atelier photos (ou « 🔬 Atelier » dans la fiche de la carte), choisir la photo, « Exporter », coller la ligne dans `src/data/action-photos.js`.
+Pour corriger une carte : Réglages → Atelier photos (ou « 🔬 Atelier » dans la fiche de la carte), choisir la photo, « Exporter », coller la ligne dans `src/data/action-photos/<sport>.js`.
 
 - [ ] `foot-paolo-maldini` Paolo Maldini (foot) — portrait
 - [ ] `foot-romario` Romário (foot) — portrait
