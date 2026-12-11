@@ -51,6 +51,12 @@
   padding: 0;
   -webkit-tap-highlight-color: transparent;
 }
+/* Pas de « tirer pour rafraîchir » ni de rebond de page : dans un jeu, glisser vers le bas (déchirer un
+   booster, toucher une carte) rechargeait parfois toute la page et ramenait à l'accueil. */
+html,
+body {
+  overscroll-behavior-y: none;
+}
 html {
   background: var(--bg);
 }
