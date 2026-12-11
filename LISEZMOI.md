@@ -1,4 +1,4 @@
-# SportsMasters v9.7
+# SportsMasters v9.8
 
 Jeu de collection de cartes sportives (web app installable / PWA), 1 809 cartes, 48 sports.
 
@@ -69,6 +69,7 @@ src/
     collection/        collection, fiche carte, recadrage, dos des cartes, album
     quests/            quêtes, succès, récompense du jour, écran Défis
     play/              écran Jouer, Arène, Plus ou Moins, Qui suis-je, Roue
+    draft/             Draft du jour : tirage du jour, score, classement (règles pures dans draft-rules.js)
     forge/             forge et marché local
     seasons/           saisons et passe
     league/            ligue
@@ -231,6 +232,10 @@ Elles ne s'obtiennent que pendant la saison : booster « Édition limitée » (5
 
 - Photos d'action : les cartes montrent l'athlète en action dans son sport, avec le crédit de la photo (détails : section « Photos »).
 - Démarrage plus rapide, délais et nouvelles tentatives sur le réseau, synchronisation du compte plus économe.
+
+## Nouveautés v9.8
+
+- Nouveau mode **Draft du jour** (Jouer) : garde 1 carte sur 3, onze fois, pour bâtir une équipe. Même tirage pour tout le monde chaque jour, liens bonus (même pays +3 par paire, même sport +2 par paire), score comparé au score parfait du jour et classement entre joueurs (partie « Draft du jour » de supabase.sql à lancer une fois).
 
 ## Nouveautés v9.7
 
