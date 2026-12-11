@@ -37,9 +37,8 @@
   gap: 1.4cqw;
   border: 0.45cqw solid #fde68a;
   border-radius: 2cqw;
-  background: rgba(10, 10, 10, 0.82);
+  background: rgba(10, 10, 10, 0.86);
   box-shadow: 0 1cqw 2cqw rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(2px);
 }
 .c-ltd span {
   font-size: 3.6cqw;
@@ -48,7 +47,7 @@
 .c-ltd b {
   font-size: 3.8cqw;
 }
-.card:has(.c-photo.ok) .c-ltd {
+.card.ph-ok.ph-ok .c-ltd {
   opacity: 1;
   top: 4.6cqw;
 }
@@ -63,8 +62,7 @@
   justify-content: center;
   gap: 14px;
   padding: 16px;
-  background: radial-gradient(80% 60% at 50% 45%, rgba(30, 41, 80, 0.92), rgba(3, 5, 12, 0.97));
-  backdrop-filter: blur(8px);
+  background: radial-gradient(80% 60% at 50% 45%, rgba(30, 41, 80, 0.96), rgba(3, 5, 12, 0.98));
   opacity: 0;
   transition: opacity 0.28s;
 }

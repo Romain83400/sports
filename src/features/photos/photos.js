@@ -418,12 +418,34 @@ function setImg(key, url) {
   ims.forEach(measure);
   ims.forEach((im) => paint(im, key, url, e));
 }
+/* État de la photo recopié en classes sur son cadre (.c-art, .c-half) et sur la carte : ph-loading, ph-ok.
+   La feuille de style s'en sert au lieu de « .card:has(.c-photo.ok) » : avec :has(), chaque photo qui arrivait
+   pendant le défilement faisait revérifier le style de toutes les cartes affichées. */
+function markPhoto(im) {
+  const box = im.parentElement;
+  if (box) {
+    box.classList.toggle('ph-ok', im.classList.contains('ok'));
+    box.classList.toggle('ph-loading', im.classList.contains('loading'));
+  }
+  const card = im.closest('.card');
+  if (!card) return;
+  const ims = card.querySelectorAll('img.c-photo');
+  let ok = false,
+    loading = false;
+  ims.forEach((x) => {
+    ok = ok || x.classList.contains('ok');
+    loading = loading || x.classList.contains('loading');
+  });
+  card.classList.toggle('ph-ok', ok);
+  card.classList.toggle('ph-loading', loading);
+}
 function paint(im, key, url, e) {
   applyFrame(im, key);
   if (im.getAttribute('src') !== url) {
     // Aperçu flou (vignette de 60 px) pendant le chargement
     if (e && im.parentElement) im.parentElement.style.setProperty('--ph', `url("${thumbUrl(e, 60)}")`);
     im.classList.add('loading');
+    markPhoto(im);
     im.classList.toggle('action', !!e && e.k === 'a');
     if (e) {
       im.sizes = sizeOf(im);
@@ -432,12 +454,14 @@ function paint(im, key, url, e) {
     im.onload = () => {
       im.classList.remove('loading');
       im.classList.add('ok');
+      markPhoto(im);
       im.closest('.c-art') && im.closest('.card').classList.add('has-photo');
       applyFrame(im, key);
       if (SM.onPhotoLoad && !frames[key]) SM.onPhotoLoad(key, url);
     };
     im.onerror = () => {
       im.classList.remove('ok', 'loading');
+      markPhoto(im);
       if (photoCache[key] === url) {
         delete photoCache[key];
         try {

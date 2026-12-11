@@ -33,14 +33,14 @@
   width: 180vmax;
   height: 180vmax;
   transform: translate(-50%, -50%);
-  background: repeating-conic-gradient(from var(--ang), rgba(255, 255, 255, 0.07) 0 8deg, transparent 8deg 22deg);
-  animation: spin 30s linear infinite;
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.07) 0 8deg, transparent 8deg 22deg);
+  animation: turn 30s linear infinite;
   -webkit-mask-image: radial-gradient(circle, #000 5%, transparent 55%);
   mask-image: radial-gradient(circle, #000 5%, transparent 55%);
 }
 #opening.hot .op-rays {
   animation-duration: 6s;
-  background: repeating-conic-gradient(from var(--ang), rgba(253, 230, 138, 0.16) 0 8deg, transparent 8deg 22deg);
+  background: repeating-conic-gradient(rgba(253, 230, 138, 0.16) 0 8deg, transparent 8deg 22deg);
 }
 #opening[data-best='3'] .op-glow {
   background: radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.25), transparent 50%);
@@ -96,9 +96,15 @@
   cursor: grab;
   animation: breathe 2.2s ease-in-out infinite;
 }
+.pack.big,
+.pack.big[data-style] {
+  filter: drop-shadow(0 0 26px color-mix(in srgb, var(--pa) 65%, transparent)) drop-shadow(0 14px 18px rgba(0, 0, 0, 0.55));
+}
+/* Le booster « respire » (propriété scale, animée par le processeur graphique) ; animer son filtre d'ombre
+   le redessinait entièrement à chaque image pendant toute la déchirure. */
 @keyframes breathe {
   50% {
-    filter: drop-shadow(0 0 30px color-mix(in srgb, var(--pa) 70%, transparent)) drop-shadow(0 14px 18px rgba(0, 0, 0, 0.55));
+    scale: 1.025;
   }
 }
 .pack-half {
@@ -305,8 +311,19 @@
   letter-spacing: 1.2cqw;
   color: rgba(255, 255, 255, 0.6);
 }
-.cback.tease {
+/* Halo des cartes rares encore face cachée : l'ombre est dessinée une fois, seule son opacité pulse
+   (animer box-shadow redessinait la carte et son voisinage à chaque image). */
+.cback.tease::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 0 50px var(--rg),
+    0 0 90px var(--rg);
+  opacity: 0;
   animation: teaseGlow 1.4s ease-in-out infinite;
+  pointer-events: none;
 }
 .cback.tease.t3 {
   box-shadow: 0 0 20px var(--rg);
@@ -319,15 +336,16 @@
 .op-card.top .cback.tease.t4,
 .op-card.top .cback.tease.t5,
 .op-card.top .cback.tease.t6 {
-  animation:
-    teaseGlow 1s ease-in-out infinite,
-    rattle 2s infinite;
+  animation: rattle 2s infinite;
+}
+.op-card.top .cback.tease.t4::after,
+.op-card.top .cback.tease.t5::after,
+.op-card.top .cback.tease.t6::after {
+  animation-duration: 1s;
 }
 @keyframes teaseGlow {
   50% {
-    box-shadow:
-      0 0 50px var(--rg),
-      0 0 90px var(--rg);
+    opacity: 1;
   }
 }
 @keyframes rattle {
@@ -443,8 +461,8 @@
   width: 200vmax;
   height: 200vmax;
   transform: translate(-50%, -50%);
-  background: repeating-conic-gradient(from var(--ang), color-mix(in srgb, var(--rg) 40%, transparent) 0 5deg, transparent 5deg 15deg);
-  animation: spin 8s linear infinite;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--rg) 40%, transparent) 0 5deg, transparent 5deg 15deg);
+  animation: turn 8s linear infinite;
   -webkit-mask-image: radial-gradient(circle, #000 2%, transparent 50%);
   mask-image: radial-gradient(circle, #000 2%, transparent 50%);
 }

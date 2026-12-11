@@ -16,6 +16,14 @@
   inherits: false;
   initial-value: 0deg;
 }
+/* Rotation confiée au processeur graphique : on fait tourner l'élément (propriété rotate) au lieu de redessiner
+   son dégradé conique à chaque image (animation de --ang). Réservé aux éléments ronds ou carrés masqués en
+   cercle (rayons), pour lesquels tourner l'élément ou son dégradé donne exactement la même image. */
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
 :root {
   --bg: #070a14;
   --bg2: #0d1224;
@@ -46,6 +54,19 @@
 html {
   background: var(--bg);
 }
+/* Fond d'écran fixe sur un calque à part : avec « background-attachment: fixed » sur body, le navigateur
+   repeignait tout l'écran à chaque image du défilement (et ne pouvait pas faire défiler hors du fil principal). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(59, 130, 246, 0.18), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(168, 85, 247, 0.16), transparent 60%),
+    radial-gradient(800px 600px at 50% 120%, rgba(245, 158, 11, 0.1), transparent 60%), var(--bg);
+}
 body {
   font-family:
     Inter,
@@ -59,11 +80,7 @@ body {
   color: var(--txt);
   min-height: 100vh;
   overflow-x: hidden;
-  background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(59, 130, 246, 0.18), transparent 60%),
-    radial-gradient(900px 500px at 110% 10%, rgba(168, 85, 247, 0.16), transparent 60%),
-    radial-gradient(800px 600px at 50% 120%, rgba(245, 158, 11, 0.1), transparent 60%), var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
   padding: calc(var(--hud-h) + var(--safe-t) + 10px) 0 calc(var(--nav-h) + var(--safe-b) + 20px);
 }
 body.noscroll {

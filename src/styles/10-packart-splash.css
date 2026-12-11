@@ -26,9 +26,14 @@
 .pk-prestige .pk-tex {
   mix-blend-mode: normal;
 }
+/* Reflet holographique : un calque deux fois plus haut que le booster glisse de haut en bas (translate, animé
+   par le processeur graphique) au lieu de décaler son fond (background-position redessinait le booster). */
 .pk-dodge {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 220%;
   background: linear-gradient(
     160deg,
     transparent 20%,
@@ -38,7 +43,6 @@
     rgba(0, 160, 255, 0.25) 65%,
     transparent 80%
   );
-  background-size: 100% 220%;
   mix-blend-mode: color-dodge;
   animation: pkHolo 6s ease-in-out infinite alternate;
 }
@@ -48,11 +52,8 @@
   background: radial-gradient(70% 45% at 50% 52%, rgba(46, 16, 101, 0.45), transparent 75%);
 }
 @keyframes pkHolo {
-  from {
-    background-position: 0 0;
-  }
   to {
-    background-position: 0 100%;
+    translate: 0 -54.5%;
   }
 }
 .pk-crimp {

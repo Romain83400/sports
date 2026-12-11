@@ -903,7 +903,7 @@
   font-size: 4.4cqw;
   color: #fff;
 }
-.card:has(.c-photo.ok) .c-ltd {
+.card.ph-ok.ph-ok .c-ltd {
   opacity: 0.92;
 }
 .ltd-hero {
@@ -925,9 +925,13 @@
 .ltd-hero::before {
   content: '';
   position: absolute;
-  inset: -50%;
-  background: conic-gradient(from var(--ang), transparent, color-mix(in srgb, var(--sc) 25%, transparent), transparent 25%);
-  animation: spin 8s linear infinite;
+  left: 50%;
+  top: 50%;
+  width: 200%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(transparent, color-mix(in srgb, var(--sc) 25%, transparent), transparent 25%);
+  animation: turn 8s linear infinite;
   pointer-events: none;
 }
 .ltd-pack {
